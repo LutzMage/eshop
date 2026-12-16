@@ -15,12 +15,12 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 - [x] `.env.example`
 - [x] One smoke test per app
 - [x] `npm run dev` serves both apps; `lint`, `test`, `build` pass (`npm ci` from a clean checkout is proven by CI in Phase 2)
-- [ ] User commits: `chore: scaffold monorepo with api and web apps`
+- [x] User commits: `chore: scaffold monorepo with api and web apps`
 
 ## Phase 2: Continuous integration
 
-- [ ] `.github/workflows/ci.yml`: triggers, read-only permissions, concurrency, `npm ci`, audit, lint, test, build
-- [ ] Coverage summary of both apps written to the job summary
+- [x] `.github/workflows/ci.yml`: triggers, read-only permissions, concurrency, `npm ci`, audit, lint, test, build (actions pinned to commit SHAs)
+- [x] Coverage summary of both apps written to the job summary (`scripts/coverage-summary.mjs`)
 - [ ] User commits `ci: add audit, lint, test, coverage and build workflow`, pushes and opens a draft PR
 - [ ] CI run is green on the draft PR
 - [ ] User turns on branch protection for `main`, requiring the CI check
