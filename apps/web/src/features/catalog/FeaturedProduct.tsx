@@ -1,0 +1,46 @@
+import type { Ref } from 'react';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { Button } from '../../shared/Button';
+import { formatCop } from '../../shared/formatCop';
+import { started } from '../checkout/checkoutSlice';
+import type { Product } from './catalogApi';
+import { quantityDecremented, quantityIncremented } from './catalogSlice';
+import styles from './FeaturedProduct.module.css';
+import { Hoop } from './Hoop';
+import { QuantityStepper } from './QuantityStepper';
+import { StockTally } from './StockTally';
+
+type FeaturedProductProps = { product: Product; headingRef: Ref<HTMLHeadingElement> };
+
+export function FeaturedProduct({ product, headingRef }: FeaturedProductProps) {
+  const dispatch = useAppDispatch();
+  const quantity = useAppSelector((state) => state.catalog.quantity);
+  const inStock = product.stock > 0;
+
+  return (
+    <article className={styles.featured}>
+      <Hoop size="featured" />
+      <h2 className={styles.name} ref={headingRef} tabIndex={-1}>
+        {product.name}
+      </h2>
+      <p className={styles.description}>{product.description}</p>
+      {/* A new key restarts the stitch-in animation when another product is featured. */}
+      <StockTally key={product.id} stock={product.stock} />
+      <div className={styles.buy}>
+        <p className={styles.price}>{formatCop(product.priceInCents)}</p>
+        {inStock && (
+          <QuantityStepper
+            value={quantity}
+            onDecrement={() => dispatch(quantityDecremented())}
+            onIncrement={() => dispatch(quantityIncremented(product.stock))}
+          />
+        )}
+      </div>
+      {inStock && (
+        <Button onClick={() => dispatch(started({ productId: product.id, quantity }))}>
+          Pay with credit card
+        </Button>
+      )}
+    </article>
+  );
+}

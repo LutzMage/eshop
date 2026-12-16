@@ -48,15 +48,15 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 5: Product page
 
-- [ ] `catalogApi.getProducts`
-- [ ] `catalogSlice` with clamped quantity and `selectFeaturedProduct`
-- [ ] `Hoop`, `StockTally`, `QuantityStepper`, `FeaturedProduct` (sold-out view), `ProductRow`, `ProductList`
-- [ ] `ProductPage` with loading, error (Try again), empty and loaded states
-- [ ] Row selection: scroll (respecting reduced motion) and focus on the product name
-- [ ] Pay button dispatches `checkout/started`
-- [ ] Responsive layout: 320px without overflow; centered column and grid from 720px
-- [ ] Tests for reducers, selectors, components and states; web coverage at 80% or more
-- [ ] User commits: `feat(web): add product page with featured product and catalog list`
+- [x] `catalogApi.getProducts`
+- [x] `catalogSlice` with clamped quantity and `selectFeaturedProduct`
+- [x] `Hoop`, `StockTally`, `QuantityStepper`, `FeaturedProduct` (sold-out view), `ProductList` with its rows
+- [x] `ProductPage` with loading, error (Try again), empty and loaded states
+- [x] Row selection: scroll (respecting reduced motion) and focus on the product name
+- [x] Pay button dispatches `checkout/started`
+- [x] Responsive layout: 320px without overflow; centered column and grid from 720px
+- [x] Tests for reducers, selectors, components and states; web coverage at 80% or more (99%)
+- [x] User commits: `feat(web): add product page with featured product and catalog list`
 
 ## Phase 6: Product images
 

@@ -7,7 +7,7 @@ description: Visual design system for the shop's UI ("Sampler", cross-stitch on 
 
 The shop looks like a cross-stitch sampler: purple thread on lavender linen, with products shown in embroidery hoops. Whimsy lives in the details; the layout stays calm. Reference mockup: `docs/design/mockups-round-2.html`, direction D.
 
-Working shop name: **Hexcraft** (placeholder until the user names the shop).
+Shop name: **Yuno**.
 
 ## Principles
 

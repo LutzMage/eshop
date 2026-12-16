@@ -1,0 +1,38 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 2px dashed var(--stitch);
+  border-radius: var(--radius-pill);
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--thread);
+  cursor: pointer;
+}
+
+.step svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* Side room so a focused button's ring doesn't cover the number. */
+.value {
+  min-width: 2ch;
+  padding-inline: var(--space-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

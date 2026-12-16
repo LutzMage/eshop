@@ -15,8 +15,8 @@ export function configureApp(app: INestApplication): void {
   );
 
   const config = new DocumentBuilder()
-    .setTitle('Hexcraft API')
-    .setDescription('Catalog and stock of the Hexcraft shop.')
+    .setTitle('Yuno API')
+    .setDescription('Catalog and stock of the Yuno shop.')
     .setVersion('1')
     .build();
   SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, config));

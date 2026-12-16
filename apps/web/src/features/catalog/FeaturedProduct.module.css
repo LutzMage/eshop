@@ -1,0 +1,39 @@
+.featured {
+  max-width: 480px;
+  margin: 0 auto;
+  /* Room above the hoop for its clasp. */
+  padding: var(--space-7) 0 var(--space-6);
+  text-align: center;
+}
+
+.name {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.description {
+  max-width: 42ch;
+  margin: 0 auto var(--space-4);
+  color: var(--ink-muted);
+}
+
+.buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+/* Sold out: the price stands alone, centered. */
+.buy > :only-child {
+  margin-inline: auto;
+}
+
+.price {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}

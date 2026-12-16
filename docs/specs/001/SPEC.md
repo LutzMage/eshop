@@ -20,7 +20,7 @@ Sets up the monorepo, the hexagonal NestJS API, the React SPA and CI, and ships 
 | Lint and format | ESLint (flat config) + Prettier | Clean-code bonus; no style debates in review |
 | Config | `.env.example` with `PORT=3000`; real `.env` is gitignored | No secrets exist yet, but the pattern is set |
 
-The shop name **Hexcraft** is a working name kept in one constant (`SHOP_NAME`), so renaming it is a one-line change.
+The shop is named **Yuno**. The name lives in one constant (`SHOP_NAME`), so renaming it is a one-line change.
 
 ### API architecture
 

@@ -100,7 +100,7 @@ Goal: the styled, empty app with its store, ready for the product page.
 2. `styles/global.css`: linen weave background, base type, focus ring, and the reduced-motion reset.
 3. Fontsource variable fonts (Pixelify Sans, Hanken Grotesk, Latin subset), imported once in `main.tsx`.
 4. Shared pieces:
-   - `shared/config.ts`: `SHOP_NAME = 'Hexcraft'`, `API_BASE = '/api/v1'`.
+   - `shared/config.ts`: `SHOP_NAME = 'Yuno'`, `API_BASE = '/api/v1'`.
    - `shared/formatCop.ts`: `Intl` with `es-CO`, COP, no decimals, input in cents.
    - `shared/Button`: primary and secondary styles, as the design skill defines them.
 5. Store:
@@ -119,7 +119,7 @@ Commit: `feat(web): add app shell, design tokens and store`
 
 Goal: the first screen of the checkout, with every state.
 
-1. `catalogApi.getProducts`, through `injectEndpoints` on the base API.
+1. `catalogApi.getProducts`, through `injectEndpoints` on the base API. The base URL is built on the page's own origin (`location.origin + '/api/v1'`): the same requests in the browser, and RTK Query builds a `Request` before calling `fetch`, which Node's `Request` in the tests only accepts with an absolute URL.
 2. `catalogSlice`:
    - State: `selectedProductId` and `quantity`.
    - `productSelected` resets the quantity to 1.
@@ -130,12 +130,12 @@ Goal: the first screen of the checkout, with every state.
    - `StockTally`: 10 cells with X stitches. `aria-hidden`, with the count as text. It stitches in on mount and whenever the product changes.
    - `QuantityStepper`: 44px buttons, value in an `aria-live` output, never goes past its bounds.
    - `FeaturedProduct`: shows "Sold out" instead of the stepper and Pay button when stock is 0.
-   - `ProductRow` (the whole row is one button) and `ProductList`.
+   - `ProductList`, whose rows are each one button (kept in the same file, since nothing else uses a row).
    - `ProductPage`: the loading, error ("Try again" refetches), empty and loaded states.
 4. Choosing a row:
-   - Dispatches `productSelected`.
-   - Scrolls the featured product into view (`behavior` depends on reduced motion).
-   - Moves focus to the product name (`tabIndex={-1}`).
+   - Dispatches `productSelected` inside `flushSync`, so the new product is on screen before focus moves.
+   - Scrolls to the top (`behavior` depends on reduced motion).
+   - Moves focus to the product name (`tabIndex={-1}`, `preventScroll` so it doesn't cut the smooth scroll short).
 5. "Pay with credit card" dispatches `checkout/started` with the featured product and quantity.
 6. Responsive CSS: no overflow from 320px. From 720px, a centered 480px column and the list as a grid (page max 1040px).
 7. Tests:
