@@ -24,7 +24,7 @@ Decided on 2026-12-16. Change a row here before changing the code that depends o
 | Visual design | "Sampler" direction: cross-stitch on lavender linen, purple thread, products in embroidery hoops. Rules and tokens in `.claude/skills/sampler-design` | Chosen by the user from 6 mockups |
 | Fonts | Pixelify Sans (headings) + Hanken Grotesk (body), self-hosted via Fontsource | No third-party font origin in the CSP |
 | Images | Photos supplied by the user, converted at build time to AVIF / WebP in 2–3 widths (`vite-imagetools`), `srcset`, fixed aspect ratio, lazy below the fold | Fast-images rubric |
-| Tests | Jest on both apps (`ts-jest`; jsdom + Testing Library on web), `coverageThreshold` 80% global | Required, enforced |
+| Tests | Jest on both apps with `ts-jest`, `coverageThreshold` 80% global. The API runs as native ESM (Nest 12 is ESM-only); the web app uses jsdom + Testing Library | Required, enforced |
 | Lint | ESLint + Prettier | Clean code |
 | CI | GitHub Actions on every PR and push to `main`: lint, unit tests and the 80% coverage gate on both apps. From spec 4, also the DynamoDB adapter tests against DynamoDB Local as a service container | Coverage checked on every change; free for public repos |
 | CD | On merge to `main`, GitHub Actions runs `cdk deploy` with an IAM role assumed through GitHub OIDC. No AWS keys stored in GitHub; provider keys stay in SSM | Live app always matches `main`; no long-lived credentials |

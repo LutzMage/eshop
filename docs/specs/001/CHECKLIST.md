@@ -8,13 +8,13 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 1: Monorepo and tooling
 
-- [ ] Root `package.json` with workspaces, `engines`, and `dev` / `lint` / `format` / `test` / `build` scripts
-- [ ] `tsconfig.base.json`, `.nvmrc`, `.editorconfig`, `.gitattributes`, `.prettierrc`, root ESLint flat config; TypeScript pinned to `~6.0`
-- [ ] `apps/api` scaffolded with Nest 12; samples and per-app lint config removed; Jest with 80% threshold; polling watch
-- [ ] `apps/web` scaffolded with Vite `react-ts`; samples and per-app lint config removed; Jest (jsdom) with 80% threshold; `/api` proxy; polling watch
-- [ ] `.env.example`
-- [ ] One smoke test per app
-- [ ] `npm ci && npm run dev` serves both apps; `lint`, `test`, `build` pass
+- [x] Root `package.json` with workspaces, `engines`, and `dev` / `lint` / `format` / `test` / `build` scripts
+- [x] `tsconfig.base.json`, `.nvmrc`, `.editorconfig`, `.gitattributes`, `.prettierrc`, root ESLint flat config; TypeScript pinned to `~6.0`
+- [x] `apps/api` scaffolded with Nest 12; samples and per-app lint config removed; Jest with 80% threshold; polling watch
+- [x] `apps/web` scaffolded with Vite `react-ts`; samples and per-app lint config removed; Jest (jsdom) with 80% threshold; `/api` proxy; polling watch
+- [x] `.env.example`
+- [x] One smoke test per app
+- [x] `npm run dev` serves both apps; `lint`, `test`, `build` pass (`npm ci` from a clean checkout is proven by CI in Phase 2)
 - [ ] User commits: `chore: scaffold monorepo with api and web apps`
 
 ## Phase 2: Continuous integration

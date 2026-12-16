@@ -6,6 +6,7 @@ coverage/
 cdk.out/
 *.tsbuildinfo
 *.log
+*.local
 
 # secrets: provider keys and URLs live only here
 .env

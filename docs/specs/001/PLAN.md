@@ -34,14 +34,15 @@ Goal: an empty but working repo, where one install gives `dev`, `lint`, `test` a
    - `test`, `build`: run in every workspace.
 2. Shared config: `tsconfig.base.json` (`strict`), `.nvmrc` (24), `.editorconfig`, `.gitattributes` (`* text=auto eol=lf`, so line endings never show up as diffs), `.prettierrc`, and a root ESLint flat config (typescript-eslint, react-hooks and react-refresh for the web app, eslint-config-prettier). TypeScript pinned to `~6.0` at the root.
 3. `apps/api`: scaffold with the Nest 12 CLI (`--strict`, `--skip-git`, npm), then:
-   - Remove the sample controller and service, and the generated lint config.
-   - Jest (ts-jest) with an 80% global `coverageThreshold`. Only `main.ts` and `*.module.ts` (pure wiring) are excluded from coverage.
-   - `tsconfig` `watchOptions` set to polling, so edits from any editor are picked up.
+   - Remove the samples, plus what the generator adds by default that the brief or our decisions replace: Vitest (Jest is required), oxlint (we use ESLint), and the `@nestjs/observe` telemetry module.
+   - Nest 12 is ESM-only, so Jest runs the API tests as native ESM (`--experimental-vm-modules`, ts-jest `useESM`). Tests inject fakes through constructors, so ESM's limits on module mocking don't matter.
+   - 80% global `coverageThreshold`. Only `main.ts` is excluded from coverage; modules are exercised by tests that compile them.
+   - `tsconfig` `watchOptions` set to fixed-interval polling, so edits from any editor are picked up within about 2 seconds.
 4. `apps/web`: scaffold with Vite's `react-ts` template, then:
-   - Remove the sample assets and the generated lint config.
-   - Jest (ts-jest, jsdom) with the same 80% threshold, `identity-obj-proxy` for CSS Modules, a file stub for images, and `@testing-library/jest-dom` in the setup file.
+   - Remove the sample assets and the generated oxlint config.
+   - Jest (jsdom) with the same 80% threshold. ts-jest only transpiles (CommonJS output); type checks run in `tsc -b`, which also covers the test files through `tsconfig.test.json`. `identity-obj-proxy` handles CSS Modules, a file stub handles images, and `@testing-library/jest-dom` loads in the setup file.
    - Vite `server.proxy` sends `/api` to `http://localhost:3000`, so the browser only ever talks to one origin. `server.watch.usePolling` is on.
-5. `.env.example` with `PORT=3000`.
+5. `apps/api/.env.example` with `PORT=3000`; `main.ts` loads `apps/api/.env` when it exists.
 6. One smoke test per app, so the coverage gate passes from the first commit.
 
 Done when: `npm ci && npm run dev` serves the API on 3000 and the web app on 5173 (AC-01), and `npm run lint`, `npm test` and `npm run build` all pass.
