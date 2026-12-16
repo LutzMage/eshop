@@ -23,10 +23,10 @@ Decided on 2026-12-16. Change a row here before changing the code that depends o
 | Styling | CSS Modules + design tokens (custom properties), flex / grid, no UI kit | CSS bonus |
 | Visual design | "Sampler" direction: cross-stitch on lavender linen, purple thread, products in embroidery hoops. Rules and tokens in `.claude/skills/sampler-design` | Chosen by the user from 6 mockups |
 | Fonts | Pixelify Sans (headings) + Hanken Grotesk (body), self-hosted via Fontsource | No third-party font origin in the CSP |
-| Images | Photos supplied by the user, converted at build time to AVIF / WebP in 2–3 widths (`vite-imagetools`), `srcset`, fixed aspect ratio, lazy below the fold | Fast-images rubric |
-| Tests | Jest on both apps with `ts-jest`, `coverageThreshold` 80% global. The API runs as native ESM (Nest 12 is ESM-only); the web app uses jsdom + Testing Library | Required, enforced |
+| Images | The owner's photos, cropped square to 960px JPEGs without metadata, converted at build time (`vite-imagetools`) to AVIF and WebP at 1× and 2× for each hoop size. `width` / `height` set, `fetchpriority="high"` on the featured photo, list photos lazy | Fast-images rubric |
+| Tests | Jest on both apps with `ts-jest`, `coverageThreshold` 80% global. The API runs as native ESM (Nest 12 is ESM-only); the web app uses jsdom with Node's `fetch` (`jest-fixed-jsdom`) + Testing Library | Required, enforced |
 | Lint | ESLint + Prettier | Clean code |
-| CI | GitHub Actions on every PR and push to `main`: lint, unit tests and the 80% coverage gate on both apps. From spec 4, also the DynamoDB adapter tests against DynamoDB Local as a service container | Coverage checked on every change; free for public repos |
+| CI | GitHub Actions on every PR and push to `main`: dependency audit, lint, unit tests with the 80% coverage gate on both apps, and build. From spec 4, also the DynamoDB adapter tests against DynamoDB Local as a service container | Coverage checked on every change; free for public repos |
 | CD | On merge to `main`, GitHub Actions runs `cdk deploy` with an IAM role assumed through GitHub OIDC. No AWS keys stored in GitHub; provider keys stay in SSM | Live app always matches `main`; no long-lived credentials |
 | Containers | No Docker image for the app. Docker only runs DynamoDB Local inside CI | Lambda runs a zip bundle and the SPA is static files; a container would be a second runtime nobody deploys |
 | Infra | AWS CDK (TypeScript): DynamoDB tables + seed, Lambda (NestJS via `@codegenie/serverless-express`) behind API Gateway HTTP API, S3 + CloudFront (OAC) for the SPA | IaC, HTTPS everywhere, always-free tier |

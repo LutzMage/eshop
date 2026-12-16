@@ -139,7 +139,7 @@ Built with the `sampler-design` skill; layout and look follow the chosen mockup 
 | `helmet` on the API | Security headers (nosniff, frame options, no `X-Powered-By`) |
 | One origin, CORS left off | No cross-origin access to the API at all; nothing to misconfigure |
 | `ParseUUIDPipe` on ids; global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`) | Every input is validated at the boundary, ready for the bodies spec 002 adds |
-| Generic 500s, no stack traces | No internals leak in errors |
+| Generic server-error messages (`503` when the product store fails), no stack traces; details go to the server log only | No internals leak in errors |
 | `npm audit --audit-level=high` in CI | Known-vulnerable dependencies fail the build (OWASP A06) |
 | React's escaping, no `dangerouslySetInnerHTML`; self-hosted fonts | No HTML injection; the spec 004 CSP can stay `'self'` |
 
@@ -147,7 +147,7 @@ Built with the `sampler-design` skill; layout and look follow the chosen mockup 
 
 - Jest on both apps with an 80% global `coverageThreshold` (statements, branches, functions, lines). The run fails below it.
 - **API:** use cases tested with a fake repository (both tracks of every railway), the controller through Nest's testing module, and the in-memory adapter on its own.
-- **Web:** reducers and selectors as plain functions; components with Testing Library and a preloaded store; the network mocked at the `fetch` level. `import.meta`-only modules (image map, env) sit behind one small module that tests replace.
+- **Web:** reducers and selectors as plain functions; components with Testing Library and a preloaded store; the network mocked at the `fetch` level, in jsdom with Node's `fetch` added (`jest-fixed-jsdom`). The image map is the only module that uses `import.meta`, and tests replace it with a stub.
 - **CI** (`.github/workflows/ci.yml`): runs on every PR and push to `main` with Node 24: `npm ci`, `npm audit`, lint, test with coverage, build. The coverage table goes to the job summary. The user turns on branch protection so a failing run blocks the merge.
 
 ## Acceptance criteria
@@ -179,4 +179,4 @@ Built with the `sampler-design` skill; layout and look follow the chosen mockup 
 - DynamoDB, CDK, deployment, CD, the CloudFront CSP and API Gateway throttling (spec 004).
 - Creating or editing products: the brief rules it out.
 - Buying several different products at once (one product per purchase), pagination, search, filters and categories.
-- Translations: the UI is in English, with prices formatted for Colombia.
+- Translations: the UI is in English, product descriptions are the owner's Spanish text, and prices are formatted for Colombia.

@@ -71,36 +71,36 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 7: Documentation
 
-- [ ] `README.md`: overview, stack, setup, scripts, structure, endpoints, Swagger link, data model, coverage table, CI badge
-- [ ] `SPEC.md`, `PLAN.md`, `docs/DECISIONS.md` match what was built
-- [ ] User commits: `docs: add readme for spec 001`
+- [x] `README.md`: overview, stack, setup, scripts, structure, endpoints, Swagger link, data model, coverage table, CI badge
+- [x] `SPEC.md`, `PLAN.md`, `docs/DECISIONS.md` match what was built (also `docs/ROADMAP.md`); the real-catalog scope change recorded in `CLARIFICATION_01.md`
+- [x] User commits: `docs: add readme for spec 001`
 
 ## Phase 8: Quality gates
 
-- [ ] `npm run lint` clean
-- [ ] `npm test` passes at 80% or more on both apps
-- [ ] `npm run build` passes
-- [ ] `npm audit --audit-level=high` reports nothing
-- [ ] Naming check and local-only rule checks pass
-- [ ] Lighthouse mobile on the preview build: performance 90 or more, CLS below 0.1
-- [ ] CI green on the PR
+- [x] `npm run lint` clean
+- [x] `npm test` passes at 80% or more on both apps (API 100% on all four metrics; web 99.29 / 95.74 / 100 / 100)
+- [x] `npm run build` passes
+- [x] `npm audit --audit-level=high` reports nothing (1 low and 18 moderate, all in dev tooling)
+- [x] Naming check and local-only rule checks pass
+- [x] Lighthouse mobile on the preview build: performance 90 or more, CLS below 0.1 (100, CLS 0.001)
+- [x] CI green on the PR
 
 ## Phase 9: Manual acceptance (user only)
 
-- [ ] AC-01 `npm run dev` starts the API on 3000 and the web app on 5173
-- [ ] AC-02 `GET /api/v1/products` returns the 6 products with every field
-- [ ] AC-03 `GET /api/v1/products/{id}` returns it; unknown UUID gives 404, `abc` gives 400
-- [ ] AC-04 `GET /api/v1/products/{id}/stock` returns `{ productId, available }`, with the same 404 / 400
-- [ ] AC-05 Swagger at `/api/docs` documents the endpoints, schema and errors
-- [ ] AC-06 Helmet headers present, no `X-Powered-By`, no CORS header for a foreign origin
-- [ ] AC-07 Product page at 375 × 667 with the Pay button visible without scrolling
-- [ ] AC-08 Stepper stays between 1 and stock, and resets on product change
-- [ ] AC-09 Choosing a row features it, scrolls to the top and focuses its name
-- [ ] AC-10 Sold-out product shows "Sold out" with no stepper or Pay button
-- [ ] AC-11 Pay dispatches `checkout/started` with product and quantity
-- [ ] AC-12 Error with "Try again", loading and empty states all show correctly
-- [ ] AC-13 No overflow at 320, 375, 768 and 1280px; centered column and grid from 720px
-- [ ] AC-14 Keyboard-only use with visible focus; reduced motion stops all animation
-- [ ] AC-15 AVIF / WebP at 1× and 2×, lazy list images, Lighthouse CLS below 0.1 and performance 90+
-- [ ] AC-16 Lint clean; tests at 80%+ on both apps
-- [ ] AC-17 CI runs on the PR and passes with audit, lint, test and build steps
+- [x] AC-01 `npm run dev` starts the API on 3000 and the web app on 5173
+- [x] AC-02 `GET /api/v1/products` returns the 6 products with every field
+- [x] AC-03 `GET /api/v1/products/{id}` returns it; unknown UUID gives 404, `abc` gives 400
+- [x] AC-04 `GET /api/v1/products/{id}/stock` returns `{ productId, available }`, with the same 404 / 400
+- [x] AC-05 Swagger at `/api/docs` documents the endpoints, schema and errors
+- [x] AC-06 Helmet headers present, no `X-Powered-By`, no CORS header for a foreign origin
+- [x] AC-07 Product page at 375 × 667 with the Pay button visible without scrolling
+- [x] AC-08 Stepper stays between 1 and stock, and resets on product change
+- [x] AC-09 Choosing a row features it, scrolls to the top and focuses its name
+- [x] AC-10 Sold-out product shows "Sold out" with no stepper or Pay button
+- [x] AC-11 Pay dispatches `checkout/started` with product and quantity
+- [x] AC-12 Error with "Try again", loading and empty states all show correctly
+- [x] AC-13 No overflow at 320, 375, 768 and 1280px; centered column and grid from 720px
+- [x] AC-14 Keyboard-only use with visible focus; reduced motion stops all animation
+- [x] AC-15 AVIF / WebP at 1× and 2×, lazy list images, Lighthouse CLS below 0.1 and performance 90+
+- [x] AC-16 Lint clean; tests at 80%+ on both apps
+- [x] AC-17 CI runs on the PR and passes with audit, lint, test and build steps

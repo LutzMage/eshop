@@ -7,9 +7,9 @@ Four specs. Each one is a branch + PR, leaves the app runnable, and keeps covera
 Goal: browse the shop locally.
 
 - Monorepo, ESLint + Prettier, Jest with the 80% threshold on both apps.
-- API: hexagonal skeleton, `neverthrow` error mapping, products domain, in-memory adapter seeded with the user's handcrafted items, `GET /products`, `GET /products/:id`, Swagger, helmet, CORS, validation.
+- API: hexagonal skeleton, `neverthrow` error mapping, products domain, in-memory adapter seeded with the user's handcrafted items, `GET /products`, `GET /products/:id`, `GET /products/:id/stock`, Swagger, helmet, one origin (no CORS), validation.
 - Web: Vite + React + Redux Toolkit / RTK Query, design tokens from the design skill, product page (catalog with price, stock, quantity picker, "Pay with credit card" button), optimized photos.
-- CI: GitHub Actions on every PR and every push to `main`: install, lint, and unit tests with the 80% coverage gate on both apps. The user turns on branch protection so a failing check blocks the merge.
+- CI: GitHub Actions on every PR and every push to `main`: install, dependency audit, lint, unit tests with the 80% coverage gate on both apps, and build. The user turns on branch protection so a failing check blocks the merge.
 
 Done when: tests pass at 80%+ on both apps, the CI check is green on the PR, and the product page loads from the API on iPhone SE and desktop widths with nothing overflowing.
 
