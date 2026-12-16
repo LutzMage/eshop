@@ -1,0 +1,67 @@
+# Roadmap
+
+Four specs. Each one is a branch + PR, leaves the app runnable, and keeps coverage at 80% or more on both apps. Technical choices are in [DECISIONS.md](DECISIONS.md); the brief is in [INTENT.md](INTENT.md).
+
+## Spec 1: Foundations & catalog
+
+Goal: browse the shop locally.
+
+- Monorepo, ESLint + Prettier, Jest with the 80% threshold on both apps.
+- API: hexagonal skeleton, `neverthrow` error mapping, products domain, in-memory adapter seeded with the user's handcrafted items, `GET /products`, `GET /products/:id`, Swagger, helmet, CORS, validation.
+- Web: Vite + React + Redux Toolkit / RTK Query, design tokens from the design skill, product page (catalog with price, stock, quantity picker, "Pay with credit card" button), optimized photos.
+
+Done when: tests pass at 80%+ on both apps, and the product page loads from the API on iPhone SE and desktop widths with nothing overflowing.
+
+## Spec 2: Card, delivery & summary
+
+Goal: the customer gets from a product to a ready-to-pay summary, and a refresh never loses progress.
+
+- Modal with the card form (Luhn, expiry, CVC, holder) and live VISA / Mastercard logo, plus the delivery form, all validated.
+- Card tokenized against the provider sandbox with the public key; provider terms fetched and accepted by the customer.
+- `POST /customers` (validated, upsert by email).
+- Summary backdrop: product amount × quantity + base fee + delivery fee, and the Pay button.
+- Progress saved (whitelisted slice, TTL) and restored on load.
+
+Done when: a refresh at any step comes back to that step, and no card number or CVC appears in storage or in requests to our API.
+
+## Spec 3: Payment & fulfillment
+
+Goal: the whole checkout works end to end against the sandbox.
+
+- `POST /transactions`: validate, reserve stock, create `PENDING`, charge through the provider adapter (integrity signature), return the transaction number.
+- `GET /transactions/:id`: syncs with the provider while pending, then finalizes once (status; stock released on failure; delivery created on approval).
+- `GET /deliveries/:id`.
+- Final status screen, then back to the product page with fresh stock.
+- Error paths: out of stock, declined card, provider down or slow, double submit (idempotency key).
+
+Done when: approved and declined sandbox cards both finish correctly, and stock is right after each.
+
+## Spec 4: Ship it
+
+Goal: deployed, secure, documented.
+
+- DynamoDB adapters, passing the same port tests as the in-memory ones; seed.
+- CDK: tables, Lambda + HTTP API (throttling), S3 + CloudFront (OAC, security headers, SPA fallback), SSM secrets.
+- Responsive and cross-browser pass (Chrome, Safari / WebKit, Firefox; iPhone SE up to desktop), Mozilla Observatory scan.
+- README: setup, architecture, data model, API docs link, coverage results, deployed URLs.
+
+Done when: the public URLs work end to end over HTTPS and the README is complete.
+
+Needs: an AWS account and a configured AWS CLI (the user is creating the account).
+
+## Rubric coverage
+
+| Rubric item | Spec |
+| --- | --- |
+| README (5) | 4 |
+| Fast images, nothing out of bounds (5) | 1, checked again in 4 |
+| Full checkout flow (20) | 2, 3 |
+| API works (20) | 1, 2, 3 |
+| 80%+ coverage (30) | every spec |
+| Deployed (20) | 4 |
+| Bonus: OWASP, HTTPS, headers (5) | 1 (helmet, validation), 4 (headers, HTTPS) |
+| Bonus: responsive + cross-browser (5) | every spec, verified in 4 |
+| Bonus: CSS skills (10) | 1, 2 |
+| Bonus: clean code (10) | every spec |
+| Bonus: hexagonal (10) | 1 onward |
+| Bonus: ROP (10) | 1 onward |

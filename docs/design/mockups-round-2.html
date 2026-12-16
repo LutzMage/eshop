@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexcraft product page: round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Grenze+Gotisch:wght@500;700&family=Grenze:wght@400;600&family=Hanken+Grotesk:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E3E0E8;color:#2A2630;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.intro{max-width:72ch;margin:0 auto;padding:40px 24px 0;text-align:center}
+.intro h1{font-size:22px;font-weight:600;margin:0 0 4px}
+.intro p{margin:0;color:#5D5866}
+.board{display:flex;flex-wrap:wrap;gap:56px 44px;justify-content:center;padding:44px 24px 72px}
+figure{margin:0;width:375px}
+.screen{width:375px;height:667px;overflow-y:auto;scrollbar-width:none;border-radius:30px;box-shadow:0 0 0 10px #1F1C24,0 24px 48px rgba(31,28,36,.28);position:relative;isolation:isolate}
+figcaption{margin-top:30px;padding:0 4px}
+figcaption strong{display:block;font-size:17px;font-weight:600}
+figcaption span{color:#5D5866}
+button{font:inherit;cursor:pointer}
+h2,h3,h4,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* D. Sampler */
+.sampler{--linen:#F0EBF5;--hole:#D6CAE5;--thread:#5E2A84;--floss:#B48FD6;--hoop:#CFA273;--hoop-dark:#9E744A;--ink:#2E1A3F;--muted:#5F5178;
+  background-color:var(--linen);background-image:radial-gradient(circle at 3.5px 3.5px,var(--hole) 1.1px,transparent 1.6px);background-size:7px 7px;
+  color:var(--ink);font-family:"Hanken Grotesk",sans-serif}
+.sampler header{display:flex;align-items:baseline;justify-content:space-between;margin:0 18px;padding:24px 2px 12px;border-bottom:2px dashed var(--floss)}
+.sampler .logo{font:700 28px/1 "Pixelify Sans",sans-serif;color:var(--thread)}
+.sampler header p{font-size:13px;color:var(--muted)}
+.sampler .feature{padding:34px 22px 28px;text-align:center}
+.sampler .hoop{position:relative;width:236px;aspect-ratio:1;margin:0 auto 24px;border-radius:50%;padding:11px;background:var(--hoop);box-shadow:0 0 0 3px var(--hoop-dark),inset 0 0 0 3px var(--hoop-dark)}
+.sampler .hoop::before{content:"";position:absolute;left:50%;top:-15px;width:30px;height:20px;margin-left:-15px;border-radius:5px;background:var(--hoop-dark)}
+.sampler .hoop::after{content:"";position:absolute;left:50%;top:-24px;width:10px;height:12px;margin-left:-5px;border-radius:3px;background:#8A8F99}
+.sampler .hoop svg,.sampler .mini svg{display:block;width:100%;height:100%;border-radius:50%;background:#E3D5F1}
+.sampler h2{font:700 30px/1.1 "Pixelify Sans",sans-serif;color:var(--thread);margin-bottom:8px}
+.sampler .desc{margin:0 auto 18px;max-width:30ch;color:var(--muted);line-height:1.55}
+.sampler .stock{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:22px;font-weight:600;font-size:14px}
+.sampler .tally path{fill:none;stroke:var(--thread);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;animation:stitch .3s ease-out both;animation-delay:calc(var(--i) * 110ms + 400ms)}
+.sampler .tally circle{fill:#BFAFD6}
+@keyframes stitch{from{stroke-dashoffset:1}}
+.sampler .buy{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sampler .price{font-size:24px;font-weight:600}
+.sampler .qty{display:flex;align-items:center;border:2px dashed var(--floss);border-radius:999px;padding:2px}
+.sampler .qty button{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--thread);font-size:20px}
+.sampler .qty output{min-width:28px;text-align:center;font-weight:600}
+.sampler .pay{width:100%;padding:17px;border:0;border-radius:14px;background:var(--thread);color:var(--linen);font-weight:600;font-size:17px;outline:2px dashed var(--floss);outline-offset:-7px}
+.sampler button:focus-visible{box-shadow:0 0 0 3px var(--linen),0 0 0 6px var(--thread)}
+.sampler .more{margin:0 18px;padding:20px 0 30px;border-top:2px dashed var(--floss)}
+.sampler .more h3{font:700 18px/1.2 "Pixelify Sans",sans-serif;color:var(--thread);margin-bottom:8px}
+.sampler .row{display:flex;align-items:center;gap:16px;padding:10px 0}
+.sampler .mini{flex:none;width:76px;aspect-ratio:1;border-radius:50%;padding:6px;background:var(--hoop);box-shadow:0 0 0 2px var(--hoop-dark),inset 0 0 0 2px var(--hoop-dark)}
+.sampler .row h4{font-size:16px;font-weight:600}
+.sampler .row p{margin-top:2px;font-size:14px;color:var(--muted)}
+.sampler .row p span{margin-left:12px}
+
+/* E. Riso zine */
+.riso{--paper:#F5F3F8;--purple:#5B3FA0;--ink:#47297F;--pink:#FF4FA3;
+  background-color:var(--paper);color:var(--ink);font-family:"Archivo",sans-serif;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .63 .22 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.riso header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 20px 0}
+.riso .logo{font:800 26px/1 "Archivo",sans-serif;font-stretch:70%}
+.riso header p{max-width:19ch;font-size:12px;line-height:1.3;text-align:right}
+.riso .feature{padding:30px 20px 26px}
+.riso .collage{position:relative;width:256px;margin-left:auto;transform:rotate(-3deg)}
+.riso .collage::before{content:"";position:absolute;inset:0;background:var(--pink);transform:translate(10px,10px)}
+.riso .collage svg{position:relative;display:block;width:100%;height:auto;background:var(--paper)}
+.riso .tape{position:absolute;z-index:1;top:-10px;left:26px;width:72px;height:22px;background:rgba(255,79,163,.5);transform:rotate(-7deg)}
+.riso h2{position:relative;width:min-content;margin:-58px 0 16px;font:900 96px/.8 "Archivo",sans-serif;font-stretch:62%;letter-spacing:-.01em;color:var(--purple)}
+.riso h2::after{content:attr(data-text);position:absolute;inset:0;color:var(--pink);mix-blend-mode:multiply;transform:translate(4px,3px);animation:register .7s cubic-bezier(.2,.7,.2,1) .35s both}
+@keyframes register{from{transform:translate(0,0)}}
+.riso .desc{max-width:32ch;margin-bottom:20px;line-height:1.5}
+.riso .buy{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.riso .price{font:800 32px/1 "Archivo",sans-serif;font-stretch:72%}
+.riso .stock{position:relative;padding:4px 10px;font-weight:700;font-size:15px}
+.riso .stock svg{position:absolute;left:-8px;top:-6px;width:calc(100% + 16px);height:calc(100% + 12px);overflow:visible}
+.riso .stock path{fill:none;stroke:var(--pink);stroke-width:2.5;stroke-linecap:round}
+.riso .qty{display:flex;margin-left:auto;border:2px solid var(--purple)}
+.riso .qty button{width:40px;height:40px;border:0;background:transparent;color:var(--purple);font-size:20px}
+.riso .qty output{width:34px;display:grid;place-items:center;font-weight:800;border-inline:2px solid var(--purple)}
+.riso .pay{width:100%;padding:18px;border:0;background:var(--purple);color:var(--paper);font:800 21px/1 "Archivo",sans-serif;font-stretch:80%;box-shadow:5px 5px 0 var(--pink)}
+.riso button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.riso .more{padding:14px 20px 34px}
+.riso .more h3{margin-bottom:10px;font:900 34px/1 "Archivo",sans-serif;font-stretch:62%;color:var(--purple)}
+.riso .row{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:2px solid var(--pink)}
+.riso .thumb{position:relative;flex:none;width:74px;aspect-ratio:1}
+.riso .thumb::before{content:"";position:absolute;inset:0;background:var(--pink);transform:translate(5px,5px)}
+.riso .thumb svg{position:relative;display:block;width:100%;height:100%;background:var(--paper)}
+.riso .row h4{font:800 22px/1.05 "Archivo",sans-serif;font-stretch:70%}
+.riso .row p{margin-top:4px;font-size:14px}
+.riso .row p span{margin-left:12px;font-weight:700}
+
+/* F. Stained glass */
+.glass{--stone:#ECE7F1;--lead:#2B2236;--amethyst:#6A2C9E;--violet:#9D6BD6;--teal:#2E8C86;--amber:#E3A33A;--muted:#594E68;--pane:#F5F0FA;
+  background:var(--stone);color:var(--lead);font:16px/1.6 "Grenze",serif}
+.glass header{padding:20px 20px 0;text-align:center}
+.glass .logo{font:700 34px/1 "Grenze Gotisch",serif;color:var(--amethyst)}
+.glass header p{margin-top:4px;color:var(--muted)}
+.glass .feature{padding:16px 24px 28px;text-align:center}
+.glass .window{display:block;width:196px;height:auto;margin:0 auto 12px}
+.glass .sweep{animation:sweep 1.9s ease-in-out .5s both}
+@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(620px)}}
+.glass h2{margin-bottom:4px;font:700 36px/1.05 "Grenze Gotisch",serif;color:var(--amethyst)}
+.glass .desc{margin:0 auto 14px;max-width:30ch;color:var(--muted)}
+.glass .stock{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;font-weight:600}
+.glass .jewel{width:16px;height:16px;transform:rotate(45deg);background:var(--amber);border:3px solid var(--lead)}
+.glass .buy{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.glass .price{font-size:24px;font-weight:600}
+.glass .qty{display:flex;align-items:center;border:3px solid var(--lead);border-radius:6px;background:var(--pane)}
+.glass .qty button{width:38px;height:38px;border:0;background:transparent;color:var(--amethyst);font-size:20px}
+.glass .qty output{width:26px;text-align:center;font-weight:600}
+.glass .pay{width:100%;padding:14px;border:3px solid var(--lead);border-radius:6px;background:var(--amethyst);color:var(--pane);font:600 20px/1.2 "Grenze",serif;box-shadow:inset 0 0 0 3px var(--violet)}
+.glass button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.glass .more{margin:0 22px;padding:20px 0 32px;border-top:3px solid var(--lead)}
+.glass .more h3{margin-bottom:8px;font:700 24px/1.2 "Grenze Gotisch",serif;color:var(--amethyst);text-align:center}
+.glass .row{display:flex;align-items:center;gap:16px;padding:10px 0}
+.glass .thumb{flex:none;width:64px;height:84px;border:3px solid var(--lead);border-radius:32px 32px 4px 4px;overflow:hidden;background:var(--pane)}
+.glass .thumb svg{display:block;width:100%;height:100%}
+.glass .row h4{font-size:18px;font-weight:600;line-height:1.2}
+.glass .row p{margin-top:2px;color:var(--muted)}
+.glass .row p span{margin-left:12px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="r-dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.75" fill="#5B3FA0"/></pattern>
+    <symbol id="mug" viewBox="0 0 120 120">
+      <path d="M50 26q-6-7 0-14M64 26q-6-7 0-14" style="fill:none;stroke:var(--ill-b);stroke-width:4;stroke-linecap:round"/>
+      <path d="M86 46h5a14 14 0 0 1 0 28h-5" style="fill:none;stroke:var(--ill-a);stroke-width:8"/>
+      <rect x="30" y="32" width="58" height="62" rx="9" style="fill:var(--ill-a)"/>
+      <circle cx="59" cy="62" r="13" style="fill:var(--ill-b)"/>
+      <circle cx="65" cy="57" r="12" style="fill:var(--ill-a)"/>
+    </symbol>
+    <symbol id="candle" viewBox="0 0 120 120">
+      <path d="M60 12c9 11 9 20 0 27c-9-7-9-16 0-27z" style="fill:var(--ill-b)"/>
+      <path d="M60 39v7" style="stroke:var(--ill-a);stroke-width:3"/>
+      <rect x="41" y="46" width="38" height="60" rx="5" style="fill:var(--ill-a)"/>
+      <path d="M41 51h38v7c0 5-6 5-6 0c0 9-7 9-7 0c0 5-6 5-6 0c0 12-8 12-8 0c0 5-6 5-6 0z" style="fill:var(--ill-b)"/>
+    </symbol>
+    <symbol id="cat" viewBox="0 0 120 120">
+      <path d="M88 98c18-2 20-20 10-28" style="fill:none;stroke:var(--ill-a);stroke-width:7;stroke-linecap:round"/>
+      <ellipse cx="60" cy="86" rx="30" ry="22" style="fill:var(--ill-a)"/>
+      <path d="M40 42l3-22l14 12zM80 42l-3-22l-14 12z" style="fill:var(--ill-a)"/>
+      <circle cx="60" cy="52" r="23" style="fill:var(--ill-a)"/>
+      <circle cx="51" cy="51" r="3.5" style="fill:var(--ill-b)"/>
+      <circle cx="69" cy="51" r="3.5" style="fill:var(--ill-b)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<section class="intro">
+  <h1>Hexcraft product page: round 2</h1>
+  <p>Three new directions at iPhone SE size (375 × 667). Photos are placeholders until the real ones arrive. Each phone scrolls.</p>
+</section>
+
+<main class="board">
+
+  <!-- D. Sampler -->
+  <figure>
+    <div class="screen sampler">
+      <header><p class="logo">Hexcraft</p><p>Handmade, lightly enchanted</p></header>
+      <article class="feature">
+        <div class="hoop"><svg viewBox="0 0 120 120" role="img" aria-label="Moon mug" style="--ill-a:#7A4BA6;--ill-b:#F0EBF5"><use href="#mug"/></svg></div>
+        <h2>Moon mug</h2>
+        <p class="desc">Thrown by hand and glazed under a full moon. Holds 350 ml of tea, or of courage.</p>
+        <p class="stock">
+          <svg class="tally" viewBox="0 0 160 14" width="192" height="17" aria-hidden="true">
+            <path pathLength="1" style="--i:0" d="M1 1l12 12M13 1L1 13"/>
+            <path pathLength="1" style="--i:1" transform="translate(16 0)" d="M1 1l12 12M13 1L1 13"/>
+            <path pathLength="1" style="--i:2" transform="translate(32 0)" d="M1 1l12 12M13 1L1 13"/>
+            <path pathLength="1" style="--i:3" transform="translate(48 0)" d="M1 1l12 12M13 1L1 13"/>
+            <path pathLength="1" style="--i:4" transform="translate(64 0)" d="M1 1l12 12M13 1L1 13"/>
+            <path pathLength="1" style="--i:5" transform="translate(80 0)" d="M1 1l12 12M13 1L1 13"/>
+            <path pathLength="1" style="--i:6" transform="translate(96 0)" d="M1 1l12 12M13 1L1 13"/>
+            <circle cx="119" cy="7" r="2.5"/><circle cx="135" cy="7" r="2.5"/><circle cx="151" cy="7" r="2.5"/>
+          </svg>
+          <span>7 left</span>
+        </p>
+        <div class="buy">
+          <p class="price">$48.000</p>
+          <div class="qty"><button aria-label="Remove one">&minus;</button><output aria-label="Quantity">1</output><button aria-label="Add one">+</button></div>
+        </div>
+        <button class="pay">Pay with credit card</button>
+      </article>
+      <section class="more">
+        <h3>More from the workshop</h3>
+        <article class="row">
+          <div class="mini"><svg viewBox="0 0 120 120" role="img" aria-label="Wishing candle" style="--ill-a:#7A4BA6;--ill-b:#E9B44C"><use href="#candle"/></svg></div>
+          <div><h4>Wishing candle</h4><p>$32.000<span>12 left</span></p></div>
+        </article>
+        <article class="row">
+          <div class="mini"><svg viewBox="0 0 120 120" role="img" aria-label="Crocheted familiar" style="--ill-a:#7A4BA6;--ill-b:#F0EBF5"><use href="#cat"/></svg></div>
+          <div><h4>Crocheted familiar</h4><p>$65.000<span>2 left</span></p></div>
+        </article>
+      </section>
+    </div>
+    <figcaption><strong>D. Sampler</strong><span>Cross-stitch on lavender linen. Photos sit in embroidery hoops, and stock is stitched in as X marks.</span></figcaption>
+  </figure>
+
+  <!-- E. Riso zine -->
+  <figure>
+    <div class="screen riso">
+      <header><p class="logo">hexcraft</p><p>Handmade, with small and mostly harmless spells</p></header>
+      <article class="feature">
+        <div class="collage">
+          <span class="tape"></span>
+          <svg viewBox="0 0 150 120" role="img" aria-label="Moon mug">
+            <use href="#mug" x="15" width="120" height="120" transform="translate(4 3)" style="--ill-a:#FF4FA3;--ill-b:#FF4FA3"/>
+            <use href="#mug" x="15" width="120" height="120" style="--ill-a:url(#r-dots);--ill-b:#5B3FA0;mix-blend-mode:multiply"/>
+          </svg>
+        </div>
+        <h2 data-text="moon mug">moon mug</h2>
+        <p class="desc">Thrown by hand and glazed under a full moon. Holds 350 ml of tea, or of courage.</p>
+        <div class="buy">
+          <p class="price">$48.000</p>
+          <p class="stock"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M10 22C5 9 42 3 72 6c24 3 28 17 16 23C74 36 30 37 13 29C4 24 7 13 20 9"/></svg>7 left</p>
+          <div class="qty"><button aria-label="Remove one">&minus;</button><output aria-label="Quantity">1</output><button aria-label="Add one">+</button></div>
+        </div>
+        <button class="pay">Pay with credit card</button>
+      </article>
+      <section class="more">
+        <h3>More from the workshop</h3>
+        <article class="row">
+          <div class="thumb"><svg viewBox="0 0 120 120" role="img" aria-label="Wishing candle" style="--ill-a:url(#r-dots);--ill-b:#5B3FA0"><use href="#candle"/></svg></div>
+          <div><h4>wishing candle</h4><p>$32.000<span>12 left</span></p></div>
+        </article>
+        <article class="row">
+          <div class="thumb"><svg viewBox="0 0 120 120" role="img" aria-label="Crocheted familiar" style="--ill-a:url(#r-dots);--ill-b:#5B3FA0"><use href="#cat"/></svg></div>
+          <div><h4>crocheted familiar</h4><p>$65.000<span>2 left</span></p></div>
+        </article>
+      </section>
+    </div>
+    <figcaption><strong>E. Riso zine</strong><span>A two-ink print: purple and fluorescent pink, slightly out of register. Loud, handmade, a little punk.</span></figcaption>
+  </figure>
+
+  <!-- F. Stained glass -->
+  <figure>
+    <div class="screen glass">
+      <header><p class="logo">Hexcraft</p><p>Handmade things for small, everyday magic</p></header>
+      <article class="feature">
+        <svg class="window" viewBox="-8 -4 316 412" role="img" aria-label="Moon mug in a stained-glass window">
+          <defs>
+            <clipPath id="g-outer"><path d="M0 390V160A200 200 0 0 1 150 0A200 200 0 0 1 300 160V390Z"/></clipPath>
+            <clipPath id="g-inner"><path d="M28 390V170A172 172 0 0 1 150 30A172 172 0 0 1 272 170V390Z"/></clipPath>
+            <pattern id="g-quarry" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <g stroke="#2B2236" stroke-width="1.6">
+                <rect width="12" height="12" fill="#6A2C9E"/><rect x="12" width="12" height="12" fill="#9D6BD6"/><rect x="24" width="12" height="12" fill="#6A2C9E"/>
+                <rect y="12" width="12" height="12" fill="#9D6BD6"/><rect x="12" y="12" width="12" height="12" fill="#E3A33A"/><rect x="24" y="12" width="12" height="12" fill="#9D6BD6"/>
+                <rect y="24" width="12" height="12" fill="#6A2C9E"/><rect x="12" y="24" width="12" height="12" fill="#9D6BD6"/><rect x="24" y="24" width="12" height="12" fill="#2E8C86"/>
+              </g>
+            </pattern>
+            <linearGradient id="g-light" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="300" height="390" fill="url(#g-quarry)" clip-path="url(#g-outer)"/>
+          <path d="M28 390V170A172 172 0 0 1 150 30A172 172 0 0 1 272 170V390Z" fill="#F5F0FA" stroke="#2B2236" stroke-width="5"/>
+          <g clip-path="url(#g-inner)"><use href="#mug" x="50" y="150" width="200" height="200" style="--ill-a:#6A2C9E;--ill-b:#E3A33A"/></g>
+          <g clip-path="url(#g-outer)"><g transform="skewX(-20)"><rect class="sweep" x="-130" width="130" height="390" fill="url(#g-light)"/></g></g>
+          <path d="M0 390V160A200 200 0 0 1 150 0A200 200 0 0 1 300 160V390Z" fill="none" stroke="#2B2236" stroke-width="6"/>
+          <rect x="-6" y="388" width="312" height="16" rx="2" fill="#CFC6DA" stroke="#2B2236" stroke-width="3"/>
+        </svg>
+        <h2>Moon mug</h2>
+        <p class="desc">Thrown by hand and glazed under a full moon. Holds 350 ml of tea, or of courage.</p>
+        <p class="stock"><span class="jewel" aria-hidden="true"></span>7 left</p>
+        <div class="buy">
+          <p class="price">$48.000</p>
+          <div class="qty"><button aria-label="Remove one">&minus;</button><output aria-label="Quantity">1</output><button aria-label="Add one">+</button></div>
+        </div>
+        <button class="pay">Pay with credit card</button>
+      </article>
+      <section class="more">
+        <h3>More from the workshop</h3>
+        <article class="row">
+          <div class="thumb"><svg viewBox="10 10 100 130" role="img" aria-label="Wishing candle" style="--ill-a:#6A2C9E;--ill-b:#E3A33A"><use href="#candle" width="120" height="120" y="12"/></svg></div>
+          <div><h4>Wishing candle</h4><p>$32.000<span>12 left</span></p></div>
+        </article>
+        <article class="row">
+          <div class="thumb"><svg viewBox="10 10 100 130" role="img" aria-label="Crocheted familiar" style="--ill-a:#6A2C9E;--ill-b:#F5F0FA"><use href="#cat" width="120" height="120" y="12"/></svg></div>
+          <div><h4>Crocheted familiar</h4><p>$65.000<span>2 left</span></p></div>
+        </article>
+      </section>
+    </div>
+    <figcaption><strong>F. Stained glass</strong><span>Products shown through a gothic window of glass panes. Light sweeps across the glass once on load.</span></figcaption>
+  </figure>
+
+</main>
+</body>
+</html>

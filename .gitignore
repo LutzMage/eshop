@@ -1,0 +1,25 @@
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+cdk.out/
+*.tsbuildinfo
+*.log
+
+# secrets: provider keys and URLs live only here
+.env
+.env.*
+!.env.example
+
+# local-only agent files
+.claude/settings.local.json
+.claude/launch.json
+.claude/skills/provider-naming/
+.claude/skills/local-shell/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
