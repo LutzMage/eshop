@@ -1,0 +1,103 @@
+# Checklist 001: Foundations & catalog
+
+| Spec | Plan | Branch |
+| --- | --- | --- |
+| [SPEC.md](SPEC.md) | [PLAN.md](PLAN.md) | `feature/001-foundation-and-catalog` |
+
+Checking the first item moves the spec to `In progress`. When the last item is checked and everything is committed, the spec becomes `Done`. Agents check items as they finish them; only the user checks Phase 9.
+
+## Phase 1: Monorepo and tooling
+
+- [ ] Root `package.json` with workspaces, `engines`, and `dev` / `lint` / `format` / `test` / `build` scripts
+- [ ] `tsconfig.base.json`, `.nvmrc`, `.editorconfig`, `.gitattributes`, `.prettierrc`, root ESLint flat config; TypeScript pinned to `~6.0`
+- [ ] `apps/api` scaffolded with Nest 12; samples and per-app lint config removed; Jest with 80% threshold; polling watch
+- [ ] `apps/web` scaffolded with Vite `react-ts`; samples and per-app lint config removed; Jest (jsdom) with 80% threshold; `/api` proxy; polling watch
+- [ ] `.env.example`
+- [ ] One smoke test per app
+- [ ] `npm ci && npm run dev` serves both apps; `lint`, `test`, `build` pass
+- [ ] User commits: `chore: scaffold monorepo with api and web apps`
+
+## Phase 2: Continuous integration
+
+- [ ] `.github/workflows/ci.yml`: triggers, read-only permissions, concurrency, `npm ci`, audit, lint, test, build
+- [ ] Coverage summary of both apps written to the job summary
+- [ ] User commits `ci: add audit, lint, test, coverage and build workflow`, pushes and opens a draft PR
+- [ ] CI run is green on the draft PR
+- [ ] User turns on branch protection for `main`, requiring the CI check
+
+## Phase 3: Products API
+
+- [ ] Domain: `Product`, `ProductError`
+- [ ] Application: `ProductRepository` port; `ListProducts`, `GetProduct`, `GetProductStock` as `ResultAsync` chains
+- [ ] Infrastructure: `InMemoryProductRepository` and the 6-item seed (fixed UUIDs, all stock states)
+- [ ] Interface: `ProductsController` with `ParseUUIDPipe`, response DTOs, Swagger decorators, `toHttpException`
+- [ ] `configureApp`: `/api` prefix, URI versioning, helmet, `ValidationPipe`, Swagger at `/api/docs`, no CORS
+- [ ] Tests: use cases on both tracks, adapter, HTTP (codes, shape, headers, no CORS)
+- [ ] API coverage at 80% or more
+- [ ] User commits: `feat(api): add products catalog and stock endpoints`
+
+## Phase 4: Web shell and design tokens
+
+- [ ] `tokens.css` and `global.css` (weave, type, focus ring, reduced-motion reset)
+- [ ] Fontsource fonts imported once
+- [ ] `config.ts`, `formatCop.ts`, `Button`
+- [ ] Store, base API, `checkoutSlice` with `started`
+- [ ] `Header`; `index.html` lang, title, viewport, theme color
+- [ ] Tests for `formatCop`, checkout slice, `Button`, `Header`; web coverage at 80% or more
+- [ ] User commits: `feat(web): add app shell, design tokens and store`
+
+## Phase 5: Product page
+
+- [ ] `catalogApi.getProducts`
+- [ ] `catalogSlice` with clamped quantity and `selectFeaturedProduct`
+- [ ] `Hoop`, `StockTally`, `QuantityStepper`, `FeaturedProduct` (sold-out view), `ProductRow`, `ProductList`
+- [ ] `ProductPage` with loading, error (Try again), empty and loaded states
+- [ ] Row selection: scroll (respecting reduced motion) and focus on the product name
+- [ ] Pay button dispatches `checkout/started`
+- [ ] Responsive layout: 320px without overflow; centered column and grid from 720px
+- [ ] Tests for reducers, selectors, components and states; web coverage at 80% or more
+- [ ] User commits: `feat(web): add product page with featured product and catalog list`
+
+## Phase 6: Product images
+
+- [ ] 6 placeholder PNGs at `apps/web/src/assets/products/{slug}.png`
+- [ ] `vite-imagetools` plugin; `productImages.ts` (AVIF + WebP, 236 / 472 and 76 / 152) with a Jest stub
+- [ ] `Hoop` renders `<picture>` with sizes, `fetchpriority` on the featured image, lazy list images
+- [ ] Tests for `Hoop` with and without an image
+- [ ] User commits: `feat(web): add responsive product images`
+
+## Phase 7: Documentation
+
+- [ ] `README.md`: overview, stack, setup, scripts, structure, endpoints, Swagger link, data model, coverage table, CI badge
+- [ ] `SPEC.md`, `PLAN.md`, `docs/DECISIONS.md` match what was built
+- [ ] User commits: `docs: add readme for spec 001`
+
+## Phase 8: Quality gates
+
+- [ ] `npm run lint` clean
+- [ ] `npm test` passes at 80% or more on both apps
+- [ ] `npm run build` passes
+- [ ] `npm audit --audit-level=high` reports nothing
+- [ ] Naming check and local-only rule checks pass
+- [ ] Lighthouse mobile on the preview build: performance 90 or more, CLS below 0.1
+- [ ] CI green on the PR
+
+## Phase 9: Manual acceptance (user only)
+
+- [ ] AC-01 `npm run dev` starts the API on 3000 and the web app on 5173
+- [ ] AC-02 `GET /api/v1/products` returns the 6 products with every field
+- [ ] AC-03 `GET /api/v1/products/{id}` returns it; unknown UUID gives 404, `abc` gives 400
+- [ ] AC-04 `GET /api/v1/products/{id}/stock` returns `{ productId, available }`, with the same 404 / 400
+- [ ] AC-05 Swagger at `/api/docs` documents the endpoints, schema and errors
+- [ ] AC-06 Helmet headers present, no `X-Powered-By`, no CORS header for a foreign origin
+- [ ] AC-07 Product page at 375 × 667 with the Pay button visible without scrolling
+- [ ] AC-08 Stepper stays between 1 and stock, and resets on product change
+- [ ] AC-09 Choosing a row features it, scrolls to the top and focuses its name
+- [ ] AC-10 Sold-out product shows "Sold out" with no stepper or Pay button
+- [ ] AC-11 Pay dispatches `checkout/started` with product and quantity
+- [ ] AC-12 Error with "Try again", loading and empty states all show correctly
+- [ ] AC-13 No overflow at 320, 375, 768 and 1280px; centered column and grid from 720px
+- [ ] AC-14 Keyboard-only use with visible focus; reduced motion stops all animation
+- [ ] AC-15 AVIF / WebP at 1× and 2×, lazy list images, Lighthouse CLS below 0.1 and performance 90+
+- [ ] AC-16 Lint clean; tests at 80%+ on both apps
+- [ ] AC-17 CI runs on the PR and passes with audit, lint, test and build steps
