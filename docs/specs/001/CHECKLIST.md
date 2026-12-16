@@ -38,13 +38,13 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 4: Web shell and design tokens
 
-- [ ] `tokens.css` and `global.css` (weave, type, focus ring, reduced-motion reset)
-- [ ] Fontsource fonts imported once
-- [ ] `config.ts`, `formatCop.ts`, `Button`
-- [ ] Store, base API, `checkoutSlice` with `started`
-- [ ] `Header`; `index.html` lang, title, viewport, theme color
-- [ ] Tests for `formatCop`, checkout slice, `Button`, `Header`; web coverage at 80% or more
-- [ ] User commits: `feat(web): add app shell, design tokens and store`
+- [x] `tokens.css` and `global.css` (weave, type, focus ring, reduced-motion reset)
+- [x] Fontsource fonts imported once
+- [x] `config.ts`, `formatCop.ts`, `Button`
+- [x] Store, base API, `checkoutSlice` with `started`
+- [x] `Header`; `index.html` lang, title, viewport, theme color
+- [x] Tests for `formatCop`, checkout slice, `Button`, `Header`; web coverage at 80% or more (100%)
+- [x] User commits: `feat(web): add app shell, design tokens and store`
 
 ## Phase 5: Product page
 

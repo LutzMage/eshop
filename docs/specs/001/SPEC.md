@@ -93,7 +93,7 @@ type Product = {
 
 ```
 apps/web/src/
-  app/               store, RTK Query base API
+  app/               store, RTK Query base API, Header
   features/catalog/  catalogApi (getProducts), catalogSlice, ProductPage and its components
   features/checkout/ checkoutSlice (checkout/started only, filled in by spec 002)
   shared/            Button, formatCop, config (SHOP_NAME, API base path)

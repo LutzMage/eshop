@@ -104,11 +104,13 @@ Goal: the styled, empty app with its store, ready for the product page.
    - `shared/formatCop.ts`: `Intl` with `es-CO`, COP, no decimals, input in cents.
    - `shared/Button`: primary and secondary styles, as the design skill defines them.
 5. Store:
-   - `app/store.ts`: `configureStore` with the RTK Query middleware; DevTools on in dev.
+   - `app/store.ts`: a `createStore()` factory with the RTK Query middleware, so each test gets a fresh store; the app uses one instance. Redux DevTools stay at RTK's default (on), so reviewers can see `checkout/started` on the deployed app too (AC-11). The store never holds card data.
    - `app/api.ts`: the base `createApi` on `API_BASE`.
    - `features/checkout/checkoutSlice.ts`: the `started({ productId, quantity })` action only.
-6. `Header` (shop name and tagline). `index.html` gets `lang="en"`, the title, the viewport meta and a `theme-color`.
+6. `app/Header` (shop name and tagline). `index.html` gets `lang="en"`, the title, the viewport meta, a description and a `theme-color`.
 7. Tests for `formatCop`, the checkout slice, `Button` and `Header`.
+   - Web tests run in `jest-fixed-jsdom`: jsdom plus Node's own `fetch`, `Request`, `Response` and `AbortController`, which RTK Query needs and plain jsdom lacks.
+   - `tsconfig.test.json` keeps `vite/client` in its `types`, so the type check understands CSS Module imports.
 
 Done when: the dev server shows the header on linen with both fonts, and web coverage is 80% or more.
 Commit: `feat(web): add app shell, design tokens and store`

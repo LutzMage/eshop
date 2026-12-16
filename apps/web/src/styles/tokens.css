@@ -1,0 +1,44 @@
+/* Sampler design tokens. Source of truth: .claude/skills/sampler-design/SKILL.md */
+:root {
+  /* color */
+  --linen: #f0ebf5; /* page background */
+  --linen-hole: #d6cae5; /* aida-cloth dots */
+  --thread: #5e2a84; /* primary: headings, buttons, stitches */
+  --stitch: #8e66b8; /* control borders */
+  --floss: #b48fd6; /* decoration only: dividers, inner button stitch */
+  --ink: #2e1a3f; /* body text */
+  --ink-muted: #5f5178; /* supporting text */
+  --hoop: #cfa273;
+  --hoop-dark: #9e744a;
+  --hoop-screw: #8a8f99;
+  --photo-bg: #e3d5f1; /* behind photos while they load */
+  --tally-hole: #bfafd6;
+  --error: #a8323a;
+  --success: #2f6b3a;
+
+  /* type */
+  --font-display: 'Pixelify Sans Variable', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+
+  /* space (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* shape and motion */
+  --radius-field: 10px;
+  --radius-button: 14px;
+  --radius-pill: 999px;
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* shared rules */
+  --running-stitch: 2px dashed var(--floss);
+  --focus-ring: 0 0 0 3px var(--linen), 0 0 0 6px var(--thread);
+}
