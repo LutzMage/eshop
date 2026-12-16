@@ -84,8 +84,10 @@ Goal: the catalog and stock endpoints, built in hexagonal layers with Railway Or
    - No `enableCors`, on purpose.
 6. **Tests:**
    - Every use case on both tracks, with a fake repository.
-   - The in-memory adapter.
-   - HTTP tests with supertest against a fully configured app: status codes, response shape, helmet headers, no `X-Powered-By`, and no `Access-Control-Allow-Origin` for a foreign `Origin`.
+   - The in-memory adapter, plus the seed's invariants (unique v4 ids and slugs, whole-cent COP prices, every stock state).
+   - `toHttpException` on its own, including that a repository failure is logged but never sent to the client.
+   - HTTP tests with supertest against a fully configured app: status codes, response shape, helmet headers, no `X-Powered-By`, no `Access-Control-Allow-Origin` for a foreign `Origin`, the Swagger document, and a `503` from a failing repository.
+   - The API's tsconfig leaves `isolatedModules` off. With it on, TypeScript wraps every injected class in a runtime type check that coverage counts as an untested branch. Nest builds with `tsc`, which doesn't need the flag.
 
 Done when: AC-02 to AC-06 pass against the local API, and API coverage is 80% or more.
 Commit: `feat(api): add products catalog and stock endpoints`

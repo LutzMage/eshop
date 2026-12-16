@@ -29,12 +29,12 @@ Each business area is a Nest module with the four hexagonal layers inside. Spec 
 ```
 apps/api/src/
   products/
-    domain/          Product entity, ProductError (not found, invalid id)
+    domain/          Product entity, ProductError (not found, repository failure)
     application/     ProductRepository port, use cases: ListProducts, GetProduct, GetProductStock
     infrastructure/  InMemoryProductRepository, seed data
     interface/       ProductsController, response DTOs (Swagger schemas)
-  shared/            toHttpException (domain error → HTTP), config
-  main.ts            prefix, versioning, helmet, validation, Swagger
+  shared/            toHttpException (domain error → HTTP)
+  configure-app.ts   prefix, versioning, helmet, validation, Swagger (shared by main.ts and tests)
 ```
 
 ```mermaid

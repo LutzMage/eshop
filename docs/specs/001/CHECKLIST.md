@@ -21,20 +21,20 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 - [x] `.github/workflows/ci.yml`: triggers, read-only permissions, concurrency, `npm ci`, audit, lint, test, build (actions pinned to commit SHAs)
 - [x] Coverage summary of both apps written to the job summary (`scripts/coverage-summary.mjs`)
-- [ ] User commits `ci: add audit, lint, test, coverage and build workflow`, pushes and opens a draft PR
-- [ ] CI run is green on the draft PR
-- [ ] User turns on branch protection for `main`, requiring the CI check
+- [x] User commits `ci: add audit, lint, test, coverage and build workflow`, pushes and opens a draft PR
+- [x] CI run is green on the draft PR
+- [x] User turns on branch protection for `main`, requiring the CI check
 
 ## Phase 3: Products API
 
-- [ ] Domain: `Product`, `ProductError`
-- [ ] Application: `ProductRepository` port; `ListProducts`, `GetProduct`, `GetProductStock` as `ResultAsync` chains
-- [ ] Infrastructure: `InMemoryProductRepository` and the 6-item seed (fixed UUIDs, all stock states)
-- [ ] Interface: `ProductsController` with `ParseUUIDPipe`, response DTOs, Swagger decorators, `toHttpException`
-- [ ] `configureApp`: `/api` prefix, URI versioning, helmet, `ValidationPipe`, Swagger at `/api/docs`, no CORS
-- [ ] Tests: use cases on both tracks, adapter, HTTP (codes, shape, headers, no CORS)
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): add products catalog and stock endpoints`
+- [x] Domain: `Product`, `ProductError`
+- [x] Application: `ProductRepository` port; `ListProducts`, `GetProduct`, `GetProductStock` as `ResultAsync` chains
+- [x] Infrastructure: `InMemoryProductRepository` and the 6-item seed (fixed UUIDs, all stock states)
+- [x] Interface: `ProductsController` with `ParseUUIDPipe`, response DTOs, Swagger decorators, `toHttpException`
+- [x] `configureApp`: `/api` prefix, URI versioning, helmet, `ValidationPipe`, Swagger at `/api/docs`, no CORS
+- [x] Tests: use cases on both tracks, adapter, HTTP (codes, shape, headers, no CORS)
+- [x] API coverage at 80% or more (100% on all four metrics)
+- [x] User commits: `feat(api): add products catalog and stock endpoints`
 
 ## Phase 4: Web shell and design tokens
 
