@@ -5,34 +5,37 @@ import type { Product, ProductStock } from '../domain/product.js';
 
 @ApiSchema({ name: 'Product' })
 export class ProductDto implements Product {
-  @ApiProperty({ format: 'uuid', example: 'e3bcfdaa-8a5e-4392-940b-37617202a881' })
+  @ApiProperty({ format: 'uuid', example: '1b5abcae-afb2-4198-9ffd-57a3410b2338' })
   id: string;
 
-  @ApiProperty({ example: 'moon-mug', description: 'Unique kebab-case name; also names the image' })
+  @ApiProperty({
+    example: 'jimin-bts',
+    description: 'Unique kebab-case name; also names the image',
+  })
   slug: string;
 
-  @ApiProperty({ example: 'Moon mug' })
+  @ApiProperty({ example: 'Jimin BTS' })
   name: string;
 
-  @ApiProperty({ example: 'Thrown by hand and glazed under a full moon.' })
+  @ApiProperty({ example: 'Amigurumi Jimin 13 CM. Hecho con hilo de algodón' })
   description: string;
 
-  @ApiProperty({ example: 4_800_000, description: 'Integer COP cents: 4800000 is $ 48.000' })
+  @ApiProperty({ example: 13_000_000, description: 'Integer COP cents: 13000000 is $ 130.000' })
   priceInCents: number;
 
   @ApiProperty({ enum: ['COP'], example: 'COP' })
   currency: 'COP';
 
-  @ApiProperty({ minimum: 0, example: 7, description: 'Units available' })
+  @ApiProperty({ minimum: 0, example: 3, description: 'Units available' })
   stock: number;
 }
 
 @ApiSchema({ name: 'ProductStock' })
 export class ProductStockDto implements ProductStock {
-  @ApiProperty({ format: 'uuid', example: 'e3bcfdaa-8a5e-4392-940b-37617202a881' })
+  @ApiProperty({ format: 'uuid', example: '1b5abcae-afb2-4198-9ffd-57a3410b2338' })
   productId: string;
 
-  @ApiProperty({ minimum: 0, example: 7 })
+  @ApiProperty({ minimum: 0, example: 3 })
   available: number;
 }
 

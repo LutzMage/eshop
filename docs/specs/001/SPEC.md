@@ -86,7 +86,7 @@ type Product = {
 ### Data
 
 - `InMemoryProductRepository` loads the seed at startup. The same seed file will fill DynamoDB in spec 004.
-- The seed has 6 placeholder handcrafted items, kept until real data arrives in spec 004. They cover every stock state the UI must handle: plenty (12 or more), normal, low (2) and sold out (0).
+- The seed has the shop's 6 real handcrafted items, with the owner's names, Spanish descriptions, prices and stock. Being handmade, stock is small: low is 1 or 2, normal is 3 or more, and the catalog covers both plus sold out (0). Descriptions render with `lang="es"` so screen readers read them in Spanish.
 - Prices are integers in cents, and the API never does float math on money.
 
 ### Web architecture and state
@@ -127,7 +127,7 @@ Built with the `sampler-design` skill; layout and look follow the chosen mockup 
 
 ### Images and fonts
 
-- Placeholder images are raster files (PNG) of simple drawings, so they run through the same pipeline real photos will. Swapping in photos in spec 004 is a file replace with the same slug.
+- Product photos are the shop's own, cropped square around the product and saved as 960 × 960 JPEGs named by slug (`apps/web/src/assets/products/{slug}.jpg`). Saving them strips their metadata, including any location.
 - `vite-imagetools` makes AVIF and WebP at 236 and 472px for the featured hoop and at 76 and 152px for list rows, served with `<picture>`, `width` / `height` and `decoding="async"`. The featured image loads first (`fetchpriority="high"`); list images are lazy.
 - A product with no image shows an empty hoop rather than a broken image.
 - Fonts are self-hosted with Fontsource (Pixelify Sans, Hanken Grotesk; Latin subset only).
@@ -177,7 +177,6 @@ Built with the `sampler-design` skill; layout and look follow the chosen mockup 
 - Card and delivery modal, summary backdrop, progress kept across refresh (spec 002).
 - Customers, transactions and deliveries endpoints; any stock write (specs 002 and 003).
 - DynamoDB, CDK, deployment, CD, the CloudFront CSP and API Gateway throttling (spec 004).
-- Real product list and photos: placeholders stay until spec 004.
 - Creating or editing products: the brief rules it out.
 - Buying several different products at once (one product per purchase), pagination, search, filters and categories.
 - Translations: the UI is in English, with prices formatted for Colombia.

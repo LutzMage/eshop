@@ -17,7 +17,7 @@ Versions, checked on 2026-12-16: Node 24, NestJS 12, React 19, Vite 8, Redux Too
 | 3. Products API | Catalog and stock endpoints, Swagger, security basics | AC-02 to AC-06 |
 | 4. Web shell and design tokens | Styled app shell, store, shared pieces | — |
 | 5. Product page | Featured product, list, stepper, states | AC-07 to AC-14 |
-| 6. Product images | Placeholder images through the AVIF / WebP pipeline | AC-15 |
+| 6. Product images | The real products, their photos through the AVIF / WebP pipeline | AC-02, AC-15 |
 | 7. Documentation | README, updated docs | — |
 | 8. Quality gates | Lint, coverage, build, audit, naming and performance checks | AC-16 |
 | 9. Manual acceptance | The user verifies every criterion | AC-01 to AC-17 |
@@ -148,16 +148,17 @@ Commit: `feat(web): add product page with featured product and catalog list`
 
 ## Phase 6: Product images
 
-Goal: fast, correctly sized images, with placeholders the real photos can replace in spec 004.
+Goal: the shop's real products, with fast, correctly sized photos. The real catalog arrived early, so it replaces the placeholders here instead of in spec 004.
 
-1. Draw 6 simple placeholder pictures and render each once to a 960 × 960 PNG at `apps/web/src/assets/products/{slug}.png`, using `sharp`, which ships with `vite-imagetools`. Only the PNGs are kept.
+1. Add the real products one at a time: name, description, price, stock and photo, agreed with the user. Each photo is cropped square around the product and saved as a 960 × 960 JPEG at `apps/web/src/assets/products/{slug}.jpg` with `sharp`, which ships with `vite-imagetools` and strips metadata such as location. The seed in `apps/api` gets the product data.
 2. Add the `vite-imagetools` plugin.
 3. `shared/productImages.ts` maps each slug to its picture set via `import.meta.glob`, with AVIF and WebP at 236 / 472 and 76 / 152. It's the only module that touches `import.meta`, and Jest maps it to a stub.
 4. `Hoop` renders `<picture>` with AVIF and WebP sources, a fallback `<img>` with `width`, `height`, `sizes` and `decoding="async"`. The featured image is eager with `fetchpriority="high"`; list images are `loading="lazy"`.
 5. Tests for `Hoop` with and without an image.
+6. The descriptions are in Spanish, so the featured description carries `lang="es"`. Handmade stock is small, so the owner set the states: low is 1 or 2, normal is 3 or more. The seed test checks normal, low and sold out, and the placeholder-era "12 or more" state is gone.
 
 Done when: AC-15 passes on `npm run build` + `vite preview`.
-Commit: `feat(web): add responsive product images`
+Commit: `feat(catalog): add the shop's real products with responsive photos`
 
 ## Phase 7: Documentation
 

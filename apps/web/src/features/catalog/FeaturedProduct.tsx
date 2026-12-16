@@ -19,11 +19,14 @@ export function FeaturedProduct({ product, headingRef }: FeaturedProductProps) {
 
   return (
     <article className={styles.featured}>
-      <Hoop size="featured" />
+      <Hoop size="featured" slug={product.slug} alt={product.name} />
       <h2 className={styles.name} ref={headingRef} tabIndex={-1}>
         {product.name}
       </h2>
-      <p className={styles.description}>{product.description}</p>
+      {/* shortcut: the shop writes every description in Spanish; add a language field to Product if that changes */}
+      <p className={styles.description} lang="es">
+        {product.description}
+      </p>
       {/* A new key restarts the stitch-in animation when another product is featured. */}
       <StockTally key={product.id} stock={product.stock} />
       <div className={styles.buy}>

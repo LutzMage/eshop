@@ -60,11 +60,14 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 6: Product images
 
-- [ ] 6 placeholder PNGs at `apps/web/src/assets/products/{slug}.png`
-- [ ] `vite-imagetools` plugin; `productImages.ts` (AVIF + WebP, 236 / 472 and 76 / 152) with a Jest stub
-- [ ] `Hoop` renders `<picture>` with sizes, `fetchpriority` on the featured image, lazy list images
-- [ ] Tests for `Hoop` with and without an image
-- [ ] User commits: `feat(web): add responsive product images`
+- [x] Real products added one at a time (data in the API seed, 960 × 960 JPEG at `apps/web/src/assets/products/{slug}.jpg`)
+- [x] `vite-imagetools` plugin; `productImages.ts` (AVIF + WebP, 236 / 472 and 76 / 152) with a Jest stub
+- [x] `Hoop` renders `<picture>` with sizes, `fetchpriority` on the featured image, lazy list images
+- [x] Tests for `Hoop` with and without an image
+- [x] Spanish descriptions marked `lang="es"`; seed test checks normal (3+), low (1–2) and sold out (0)
+- [x] Swagger examples show a real product
+- [x] AC-15 on build + preview: AVIF at 1× and 2×, CLS 0, Lighthouse mobile performance 100
+- [x] User commits: `feat(catalog): add the shop's real products with responsive photos`
 
 ## Phase 7: Documentation
 

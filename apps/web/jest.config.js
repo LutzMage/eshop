@@ -19,10 +19,16 @@ export default {
     ],
   },
   moduleNameMapper: {
+    '/shared/productImages$': '<rootDir>/test/productImages.cjs',
     '\\.module\\.css$': 'identity-obj-proxy',
     '\\.(css|png|jpe?g|svg|webp|avif)(\\?.*)?$': '<rootDir>/test/fileStub.cjs',
   },
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/main.tsx', '!src/**/*.d.ts'],
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/main.tsx',
+    '!src/shared/productImages.ts', // Vite-only; replaced by a stub in tests
+    '!src/**/*.d.ts',
+  ],
   coverageReporters: ['text', 'json-summary', 'lcov'],
   coverageThreshold: { global: { statements: 80, branches: 80, functions: 80, lines: 80 } },
 };

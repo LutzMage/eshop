@@ -42,12 +42,11 @@ describe('PRODUCT_SEED', () => {
     }
   });
 
-  it('covers every stock state the UI shows: plenty, normal, low and sold out', () => {
+  it('covers the stock states the UI shows: normal (3+), low (1–2) and sold out (0)', () => {
     const stocks = PRODUCT_SEED.map((p) => p.stock);
     expect(stocks.every((s) => Number.isInteger(s) && s >= 0)).toBe(true);
-    expect(stocks.some((s) => s >= 12)).toBe(true);
-    expect(stocks.some((s) => s > 2 && s < 12)).toBe(true);
-    expect(stocks).toContain(2);
+    expect(stocks.some((s) => s >= 3)).toBe(true);
+    expect(stocks.some((s) => s === 1 || s === 2)).toBe(true);
     expect(stocks).toContain(0);
   });
 });

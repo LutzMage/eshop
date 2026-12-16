@@ -55,3 +55,9 @@
   border-radius: 50%;
   background: var(--photo-bg);
 }
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

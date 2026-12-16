@@ -19,7 +19,7 @@ export function ProductList({ products, onSelect }: ProductListProps) {
           <li key={product.id}>
             {/* The whole row is one button. */}
             <button type="button" className={styles.row} onClick={() => onSelect(product.id)}>
-              <Hoop size="row" />
+              <Hoop size="row" slug={product.slug} />
               <span className={styles.text}>
                 <span className={styles.name}>{product.name}</span>
                 <span className={styles.meta}>
