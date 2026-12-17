@@ -1,0 +1,122 @@
+# Checklist 002: Card, delivery & summary
+
+| Spec | Plan | Branch |
+| --- | --- | --- |
+| [SPEC.md](SPEC.md) | [PLAN.md](PLAN.md) | `feature/002-card-delivery-summary` |
+
+Checking the first item moves the spec to `In progress`. When the last item is checked and everything is committed, the spec becomes `Done`. Agents check items as they finish them; only the user checks Phase 10.
+
+## Phase 0: Prerequisites
+
+- [x] User merges PR 1, creates `feature/002-card-delivery-summary` from `origin/main` and commits the spec
+- [x] `apps/api/.env` with the sandbox URL, public key and both fees; `git check-ignore` confirms it's ignored
+
+## Phase 1: Checkout settings API
+
+- [ ] `config.ts`: `loadConfig` validates the four variables and names each invalid one; global `ConfigModule` with `APP_CONFIG`
+- [ ] Domain: `CheckoutSettings`, `Acceptance`, `CheckoutError`
+- [ ] Application: `PaymentsProvider` port; `GetCheckoutSettings` as a `ResultAsync` chain
+- [ ] Infrastructure: `HttpPaymentsProvider` (merchant endpoint, 5-second timeout, failures logged)
+- [ ] Interface: `GET /api/v1/checkout/settings`, DTOs, Swagger `503`; `toHttpException` handles the new error kinds
+- [ ] `.env.example` with the four variables as placeholders
+- [ ] Tests: config, use case on both tracks, adapter (mapping, 500, timeout, malformed), HTTP (200, 503)
+- [ ] Settings return the sandbox's real documents
+- [ ] API coverage at 80% or more
+- [ ] User commits: `feat(api): add checkout settings with the provider's terms`
+
+## Phase 2: Customers API
+
+- [ ] Domain: `Customer`, email normalizer, `CustomerError`
+- [ ] Application: `CustomerRepository` port; `UpsertCustomer` returning `{ customer, created }`
+- [ ] Infrastructure: `InMemoryCustomerRepository`
+- [ ] Interface: `POST /api/v1/customers` with `CreateCustomerDto`; `201` or `200`; Swagger with `400`
+- [ ] Tests: use case (new, existing in other case, failure), adapter, HTTP (201, 200 same id, every 400 case)
+- [ ] API coverage at 80% or more
+- [ ] User commits: `feat(api): add customers endpoint with upsert by email`
+
+## Phase 3: Design mockups
+
+- [ ] `docs/design/mockups-round-3.html`: 3 modal options (card and delivery steps) and 3 summary options, at iPhone SE size
+- [ ] User picks the modal and summary designs
+- [ ] Choice and new components recorded in the `sampler-design` skill
+- [ ] User commits: `docs(design): add checkout modal and summary mockups`
+
+## Phase 4: Checkout state and progress
+
+- [ ] `checkoutSlice`: step, intent, card, delivery, customer id; `started` opens the card step; the new actions
+- [ ] `progress.ts`: `saveProgress` and `loadProgress` (version, 30-minute TTL, known step, bad JSON discarded)
+- [ ] Store takes preloaded state from `loadProgress`; subscriber saves the `checkout` slice only
+- [ ] `checkoutApi`: `getCheckoutSettings` and `saveCustomer`
+- [ ] Tests: reducer transitions, save and load cases, subscriber
+- [ ] Web coverage at 80% or more
+- [ ] User commits: `feat(web): add checkout state and progress saved across refresh`
+
+## Phase 5: Modal and card step
+
+- [ ] `CheckoutModal`: `<dialog>` with `showModal()`, Esc and Close clear progress and refocus Pay; settings loading and error states; `showModal` stub in `jest.setup.ts`
+- [ ] `card.ts`: brand detection, Luhn, formatting, `validateCard` with the spec's messages
+- [ ] `CardStep`: local-state fields, inline VISA and Mastercard logos, blur and Continue validation, focus on first invalid field
+- [ ] `tokenizeCard`: plain `fetch` to the provider; only token, brand and last four dispatched; both error messages
+- [ ] Response shape confirmed with the sandbox test card
+- [ ] Saved-card view with "Use a different card"
+- [ ] Sheet on phones, centered from 720px, slide-up off with reduced motion
+- [ ] Tests: validators (every AC-07 case), logos, errors and focus, tokenization (OK, rejected, offline), saved card, Close and Esc
+- [ ] Web coverage at 80% or more
+- [ ] User commits: `feat(web): add checkout modal with card validation and tokenization`
+
+## Phase 6: Delivery step
+
+- [ ] `delivery.ts`: `DEPARTMENTS` (33) and `validateDelivery`
+- [ ] `DeliveryStep`: `autocomplete` fields, prefill on restore, `saveCustomer` then `deliverySaved`, Back to card, busy and error states
+- [ ] Tests: validators, department count, request body has only name, email and mobile, prefill, API failure, Back
+- [ ] Web coverage at 80% or more
+- [ ] User commits: `feat(web): add delivery step and save the customer`
+
+## Phase 7: Summary backdrop
+
+- [ ] `orderAmounts` in integer cents
+- [ ] `SummaryBackdrop`: two layers, amount rows, card and address, two required checkboxes with links, "Pay $ …", Back, Close
+- [ ] Pay shows the error when a box is unticked, and dispatches `paymentRequested` with both tokens otherwise
+- [ ] Restore on the summary refetches settings and products; a missing product closes the checkout
+- [ ] Leak test: card number and CVC in no action, state, `localStorage` value or `/api` request
+- [ ] Tests: amounts, unticked error, dispatch, Back, Close, restore
+- [ ] Web coverage at 80% or more
+- [ ] User commits: `feat(web): add order summary backdrop with terms and pay`
+
+## Phase 8: Documentation
+
+- [ ] README: `.env` setup, new endpoints, `Customer` and `CheckoutSettings` models, checkout flow, coverage table
+- [ ] `DECISIONS.md`: settings from the API, card fields outside Redux, progress whitelist and key, consent not saved
+- [ ] `ROADMAP.md`: spec 2 lists the settings endpoint
+- [ ] `SPEC.md` and `PLAN.md` match what was built
+- [ ] User commits: `docs: document checkout settings, customers and the checkout flow`
+
+## Phase 9: Quality gates
+
+- [ ] Lint clean; tests at 80%+ on both apps; build passes
+- [ ] `npm audit --audit-level=high` reports nothing
+- [ ] Naming and local-only checks clean
+- [ ] Agent walks the flow at 320 and 375px and keyboard-only
+- [ ] Lighthouse (mobile) on the product page: performance 90+, CLS below 0.1
+- [ ] CI green on the PR
+
+## Phase 10: Manual acceptance (user only)
+
+- [ ] AC-01 `GET /api/v1/checkout/settings` returns fees and both documents; a bad provider URL gives `503`
+- [ ] AC-02 `POST /api/v1/customers` returns `201`, and `200` with the same id for the same email in other case
+- [ ] AC-03 `400` for a missing field, bad email, bad mobile, short name and unknown field
+- [ ] AC-04 Swagger documents both new endpoints with schemas and errors
+- [ ] AC-05 Pay opens the modal at the card step; Esc and Close return focus to Pay and clear progress
+- [ ] AC-06 VISA and Mastercard logos appear as the number is typed; groups of 4
+- [ ] AC-07 Each invalid card case shows its message and focuses the first invalid field
+- [ ] AC-08 Test card 4242 is tokenized by the provider and the delivery step opens; Back shows the saved card
+- [ ] AC-09 Delivery validation messages; optional notes; 33 departments
+- [ ] AC-10 Valid delivery sends only name, email and mobile to `/api/v1/customers`, then shows the summary
+- [ ] AC-11 Summary amounts, card, address and "Pay $ total" are right
+- [ ] AC-12 Unticked terms block Pay with a message; links open the documents; Pay dispatches both tokens
+- [ ] AC-13 A refresh at card, delivery and summary returns to the same step with its data
+- [ ] AC-14 Progress older than 30 minutes or malformed is discarded
+- [ ] AC-15 Card number and CVC never appear in storage, Redux or requests to `/api`
+- [ ] AC-16 Provider blocked: the error message shows and typed values stay
+- [ ] AC-17 No overflow at 320 and 375px; keyboard-only flow with focus ring; reduced motion stops slide-ups
+- [ ] AC-18 Lint clean, tests at 80%+ on both apps, CI green on the PR
