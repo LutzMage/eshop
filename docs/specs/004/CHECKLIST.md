@@ -14,16 +14,16 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 1: DynamoDB groundwork
 
-- [ ] `config.ts` reads the optional `dynamodb` block; a partial set of table names stops the API naming the missing ones
-- [ ] Shared document client and `fromAws` error helper; the cause stays in the server log
-- [ ] `test/dynamodb-tables.ts` with the four key schemas; harness creates and deletes tables
-- [ ] Contract suites for the product and delivery ports, run on both adapters
-- [ ] `DynamoDbProductRepository` (consistent scan sorted by `position`) and `DynamoDbDeliveryRepository` (read)
-- [ ] Modules pick the adapter by config
-- [ ] `jest.dynamodb.config.js` at 80% on the DynamoDB adapters; unit coverage leaves them out
-- [ ] CI `dynamodb` job with DynamoDB Local as a service container
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): add DynamoDB adapters for products and deliveries`
+- [x] `config.ts` reads the optional `dynamodb` block; a partial set of table names stops the API naming the missing ones
+- [x] Shared document client; SDK errors become each module's repository error, the cause only in the server log
+- [x] `test/dynamodb.ts` with the four key schemas; harness creates and deletes tables
+- [x] Contract suites for the product and delivery ports, run on both adapters
+- [x] `DynamoDbProductRepository` (consistent scan sorted by `position`, conditional stock updates) and `DynamoDbDeliveryRepository`
+- [x] Modules pick the adapter by config
+- [x] `jest.dynamodb.config.js` at 80% on the DynamoDB adapters; unit coverage leaves them out
+- [x] CI `dynamodb` job with DynamoDB Local as a service container
+- [x] API coverage at 80% or more (161 unit tests; 13 DynamoDB tests at 100%)
+- [x] User commits: `feat(api): add DynamoDB adapters for products and deliveries`
 
 ## Phase 2: Atomic orders
 

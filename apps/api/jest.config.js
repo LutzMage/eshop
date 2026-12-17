@@ -7,7 +7,9 @@ export default {
   extensionsToTreatAsEsm: ['.ts'],
   moduleNameMapper: { '^(\\.{1,2}/.*)\\.js$': '$1' },
   transform: { '^.+\\.ts$': ['ts-jest', { useESM: true }] },
-  collectCoverageFrom: ['**/*.ts', '!main.ts', '!**/*.spec.ts'],
+  // The DynamoDB adapters run against DynamoDB Local, in jest.dynamodb.config.js.
+  testPathIgnorePatterns: ['/node_modules/', '\\.dynamodb\\.spec\\.ts$'],
+  collectCoverageFrom: ['**/*.ts', '!main.ts', '!**/*.spec.ts', '!**/dynamodb-*.ts'],
   coverageDirectory: '../coverage',
   coverageReporters: ['text', 'json-summary', 'lcov'],
   coverageThreshold: { global: { statements: 80, branches: 80, functions: 80, lines: 80 } },

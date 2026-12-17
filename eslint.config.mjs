@@ -15,7 +15,7 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['**/*.spec.ts', '**/*.test.{ts,tsx}'],
+    files: ['**/*.spec.ts', '**/*.test.{ts,tsx}', 'apps/api/test/**/*.ts'],
     languageOptions: { globals: globals.jest },
   },
   {

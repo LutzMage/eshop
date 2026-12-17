@@ -10,6 +10,19 @@ export interface AppConfig {
     readonly integritySecret: string;
   };
   readonly fees: { readonly baseInCents: number; readonly deliveryInCents: number };
+  /** Absent locally and in unit tests, where the in-memory adapters run instead. */
+  readonly dynamodb?: DynamoDbConfig;
+}
+
+export interface DynamoDbConfig {
+  /** Only for DynamoDB Local; in AWS the SDK finds the regional endpoint itself. */
+  readonly endpoint?: string;
+  readonly tables: {
+    readonly products: string;
+    readonly customers: string;
+    readonly transactions: string;
+    readonly deliveries: string;
+  };
 }
 
 export const APP_CONFIG = Symbol('AppConfig');
@@ -17,6 +30,9 @@ export const APP_CONFIG = Symbol('AppConfig');
 /** Parsed, so the scheme's letter case doesn't matter. */
 export const isHttpsUrl = (value: string) =>
   URL.canParse(value) && new URL(value).protocol === 'https:';
+
+const isHttpUrl = (value: string) =>
+  URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol);
 
 /**
  * Reads the env once at startup. Throws naming every missing or invalid variable, so a bad
@@ -52,6 +68,23 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   const baseFee = read('BASE_FEE_IN_CENTS', isCents, cents);
   const deliveryFee = read('DELIVERY_FEE_IN_CENTS', isCents, cents);
 
+  // Any DynamoDB variable turns DynamoDB on, and then every table must be named.
+  const usesDynamoDb = Object.keys(env).some((name) => name.startsWith('DYNAMODB_') && env[name]);
+  const table = (name: string) => read(name, (value) => value !== '', 'a table name');
+  const dynamodb: DynamoDbConfig | undefined = usesDynamoDb
+    ? {
+        endpoint: env.DYNAMODB_ENDPOINT
+          ? read('DYNAMODB_ENDPOINT', isHttpUrl, 'an http or https URL')
+          : undefined,
+        tables: {
+          products: table('DYNAMODB_TABLE_PRODUCTS'),
+          customers: table('DYNAMODB_TABLE_CUSTOMERS'),
+          transactions: table('DYNAMODB_TABLE_TRANSACTIONS'),
+          deliveries: table('DYNAMODB_TABLE_DELIVERIES'),
+        },
+      }
+    : undefined;
+
   if (problems.length > 0) throw new Error(`Invalid configuration: ${problems.join('; ')}.`);
 
   return {
@@ -62,6 +95,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
       integritySecret,
     },
     fees: { baseInCents: Number(baseFee), deliveryInCents: Number(deliveryFee) },
+    dynamodb,
   };
 }
 

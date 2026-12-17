@@ -48,3 +48,52 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...valid, [name]: value })).toThrow(name);
   });
 });
+
+describe('loadConfig: DynamoDB', () => {
+  const tables = {
+    DYNAMODB_TABLE_PRODUCTS: 'yuno-products',
+    DYNAMODB_TABLE_CUSTOMERS: 'yuno-customers',
+    DYNAMODB_TABLE_TRANSACTIONS: 'yuno-transactions',
+    DYNAMODB_TABLE_DELIVERIES: 'yuno-deliveries',
+  };
+
+  it('has no DynamoDB block without DynamoDB variables, so the in-memory adapters run', () => {
+    expect(loadConfig(valid).dynamodb).toBeUndefined();
+  });
+
+  it('reads the four table names, and the endpoint when there is one', () => {
+    expect(loadConfig({ ...valid, ...tables }).dynamodb).toEqual({
+      endpoint: undefined,
+      tables: {
+        products: 'yuno-products',
+        customers: 'yuno-customers',
+        transactions: 'yuno-transactions',
+        deliveries: 'yuno-deliveries',
+      },
+    });
+    expect(
+      loadConfig({ ...valid, ...tables, DYNAMODB_ENDPOINT: 'http://localhost:8000' }).dynamodb
+        ?.endpoint,
+    ).toBe('http://localhost:8000');
+  });
+
+  it('names the missing tables when only some DynamoDB variables are set', () => {
+    expect(() =>
+      loadConfig({
+        ...valid,
+        DYNAMODB_ENDPOINT: 'http://localhost:8000',
+        DYNAMODB_TABLE_PRODUCTS: 'p',
+      }),
+    ).toThrow(
+      'Invalid configuration: DYNAMODB_TABLE_CUSTOMERS must be a table name; ' +
+        'DYNAMODB_TABLE_TRANSACTIONS must be a table name; ' +
+        'DYNAMODB_TABLE_DELIVERIES must be a table name.',
+    );
+  });
+
+  it('rejects an endpoint that is not a URL', () => {
+    expect(() => loadConfig({ ...valid, ...tables, DYNAMODB_ENDPOINT: 'localhost:8000' })).toThrow(
+      'DYNAMODB_ENDPOINT must be an http or https URL',
+    );
+  });
+});

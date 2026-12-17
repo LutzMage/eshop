@@ -41,7 +41,7 @@ Documentation and quality gates also run at the end of every phase; phases 7 and
 ## Phase 0: Prerequisites
 
 1. The user creates `feature/004-ship-it` from `main` (with spec 003 merged) and commits the spec, plan and checklist.
-2. **DynamoDB Local for development**, so the contract tests run before CI does. There's no Docker here, so it runs as AWS's own jar: an agent installs a Java runtime (`openjdk-21-jre-headless`, which needs the user's `sudo`) and downloads DynamoDB Local from AWS's official URL into a gitignored `.dynamodb-local/` folder, after the user approves both. `npm run dynamodb:local` (root script) starts it on port 8000.
+2. **DynamoDB Local for development**, so the contract tests run before CI does. There's no Docker here, so it runs as AWS's own jar: an agent installs a Java runtime (`openjdk-21-jre-headless`, which needs the user's `sudo`) and downloads DynamoDB Local from AWS's official URL into a gitignored `.dynamodb-local/` folder, after the user approves both. `npm run dynamodb:local` (root script) starts it in memory on port 8000 with `-sharedDb`, so every client sees the same tables whatever dummy credentials it uses. Its JVM and a full Jest run together can exhaust the VM's memory: stop it before the unit tests.
 3. **AWS account** (needed from Phase 5): the user creates it, turns on MFA for the root user, creates an admin user or IAM Identity Center profile, installs the AWS CLI v2 and signs in. Setting an AWS Budgets alert (for example USD 5) in the console is recommended.
 
 ## Phase 1: DynamoDB groundwork
@@ -49,12 +49,12 @@ Documentation and quality gates also run at the end of every phase; phases 7 and
 Goal: the simple adapters on DynamoDB, and the harness every later adapter uses.
 
 1. **Config** (`src/config.ts`): an optional `dynamodb` block, `{ endpoint?, tables: { products, customers, transactions, deliveries } }`, read from `DYNAMODB_ENDPOINT` and `DYNAMODB_TABLE_PRODUCTS` (and so on). All four table names or none; a partial set stops the API naming the missing ones. Without it, every module keeps its in-memory adapter.
-2. **Client** (`src/shared/dynamodb.ts`): one `DynamoDBDocumentClient` built from the config, provided by `ConfigModule` only when `dynamodb` is set, plus a small `fromAws` helper that turns an SDK rejection into the module's `repository_failure` error with the cause in the server log only.
-3. **Table definitions** (`apps/api/test/dynamodb-tables.ts`): the four tables' key schemas, used by the test harness to create and delete tables on DynamoDB Local. The CDK tests in Phase 4 assert the same key names, so the two can't drift silently.
-4. **Contract tests**: for each port, a `describeRepositoryContract(name, makeRepository)` in a `*.contract.ts` file next to the port, run by two specs: `in-memory-*.spec.ts` (unit tests) and `dynamodb-*.dynamodb.spec.ts` (skipped unless `DYNAMODB_ENDPOINT` is set). The existing in-memory adapter specs move into the contracts where they test port behavior.
+2. **Client** (`src/shared/dynamodb-client.ts`): `documentClient(config)` builds one `DynamoDBDocumentClient` per config and reuses it; with an endpoint it uses DynamoDB Local's dummy credentials. Each adapter wraps SDK calls in `ResultAsync.fromPromise` with its module's existing repository error, which the shared HTTP mapper already logs, so no extra helper was needed.
+3. **Table definitions** (`apps/api/test/dynamodb.ts`): the four tables' key schemas, used by the test harness to create a fresh table per test and delete them afterwards on DynamoDB Local. The CDK tests in Phase 4 assert the same key names, so the two can't drift silently.
+4. **Contract tests**: for each port, a `<port>Contract(name, make)` in `apps/api/test/contracts/` (outside `src`, so it's never built or counted), run by two specs: `in-memory-*.spec.ts` (unit tests) and `dynamodb-*.dynamodb.spec.ts` (skipped unless `DYNAMODB_ENDPOINT` is set). The existing in-memory adapter specs move into the contracts where they test port behavior.
 5. **Adapters**:
-   - `DynamoDbProductRepository`: `findAll` is a strongly consistent `Scan` sorted by `position`; `findById` a consistent `GetItem`. Stock changes come in Phase 2.
-   - `DynamoDbDeliveryRepository`: `findById`; writes come with settling in Phase 2.
+   - `DynamoDbProductRepository`: `findAll` is a strongly consistent `Scan` sorted by `position`; `findById` a consistent `GetItem`; `reserve` and `release` are conditional `UpdateItem`s, so the port works in full until Phase 2 removes them.
+   - `DynamoDbDeliveryRepository`: `findById` and `save`; Phase 2 moves the write into settling.
 6. **Wiring**: `ProductsModule` and `DeliveriesModule` pick the adapter by config with a factory provider.
 7. **Jest**: the unit run's `collectCoverageFrom` leaves out `**/dynamodb-*.ts`; a second config, `jest.dynamodb.config.js`, runs only `*.dynamodb.spec.ts` with its own 80% threshold on those files. Root script `npm run test:dynamodb -w apps/api`.
 8. **CI**: a `dynamodb` job with `amazon/dynamodb-local` as a service container on port 8000, running `npm run test:dynamodb -w apps/api` with `DYNAMODB_ENDPOINT=http://localhost:8000`, in parallel with `verify`.
