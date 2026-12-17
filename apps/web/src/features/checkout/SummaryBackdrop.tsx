@@ -34,6 +34,7 @@ export function SummaryBackdrop({ product, quantity, settings, onClose }: Summar
   });
   const [tried, setTried] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const requested = useRef(false);
   const messageId = useId();
 
   // Without preventScroll, focusing while the front layer still slides up scrolls the screen to
@@ -51,7 +52,9 @@ export function SummaryBackdrop({ product, quantity, settings, onClose }: Summar
       'input[type="checkbox"]:not(:checked)',
     );
     if (unticked) unticked.focus();
-    else if (provider) {
+    // One payment request per summary: a double press must never become two charges.
+    else if (provider && !requested.current) {
+      requested.current = true;
       dispatch(
         paymentRequested({
           acceptanceToken: provider.acceptance.token,

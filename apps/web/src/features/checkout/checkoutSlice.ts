@@ -50,6 +50,10 @@ const checkoutSlice = createSlice({
     cardCleared(state) {
       if (state.intent) state.card = null;
     },
+    /** The delivery fields as typed, so a refresh or "1 Card" keeps them before Continue. */
+    deliveryDrafted(state, action: PayloadAction<DeliveryDetails>) {
+      if (state.step === 'delivery') state.delivery = action.payload;
+    },
     deliverySaved(state, action: PayloadAction<{ delivery: DeliveryDetails; customerId: string }>) {
       if (!state.card) return;
       state.delivery = action.payload.delivery;
@@ -76,6 +80,7 @@ export const {
   started,
   cardSaved,
   cardCleared,
+  deliveryDrafted,
   deliverySaved,
   backToCard,
   backToDelivery,

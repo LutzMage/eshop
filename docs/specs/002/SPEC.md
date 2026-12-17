@@ -2,7 +2,7 @@
 
 | Author | Spec ID | Status | Branch | Last Updated |
 | --- | --- | --- | --- | --- |
-| Camilo C. Pacheco | 002 | In progress | `feature/002-card-delivery-summary` | 2026-12-16 |
+| Camilo C. Pacheco | 002 | Done | `feature/002-card-delivery-summary` | 2026-12-16 |
 
 ## Summary
 
@@ -160,7 +160,7 @@ type CheckoutState = {
 - A store subscriber saves `{ version: 1, savedAt, checkout }` to `localStorage` under `yuno:checkout` whenever the slice changes. The slice is the whitelist: nothing else from the store is saved.
 - At startup the saved progress becomes the store's preloaded state if it is younger than 30 minutes and its version matches. Otherwise, or if it doesn't parse, it is removed and the app starts on the product page.
 - Closing the checkout clears it; spec 003 also clears it when the payment finishes.
-- Restoring puts the customer back on the same step: the card step with an empty form (or the saved card if it was tokenized), the delivery step with its fields filled, the summary complete. Settings and products are fetched again, so fees and prices are current. If the saved product no longer exists, the checkout closes.
+- Restoring puts the customer back on the same step: the card step with an empty form (or the saved card if it was tokenized), the delivery step with its fields filled as typed (saved on every change, before Continue), the summary complete. Settings and products are fetched again, so fees and prices are current. If the saved product no longer exists, or no longer has the saved quantity in stock, the checkout closes.
 - Terms consent is not saved: the customer ticks both boxes again after a refresh, because consent belongs to the moment of paying.
 
 ### UI behavior
@@ -219,7 +219,7 @@ Built with the `sampler-design` skill. Before building, the user picks from 3 mo
 ## Out of scope
 
 - Charging the card, transactions, deliveries, stock reservation and the final status screen (spec 003).
-- Customer accounts, login or email verification. Without them, anyone who knows an email can update that customer's name and mobile.
+- Customer accounts, login or email verification. Without them, anyone who knows an email can update that customer's name and mobile, and learn from the `200` or `201` whether it is already a customer.
 - Card brands other than VISA and Mastercard, installments (spec 003 always sends 1), and cards saved between visits.
 - Delivery outside Colombia, fees by zone, and checking addresses with a courier.
 - The DynamoDB customers table, the CSP and deployment (spec 004).

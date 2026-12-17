@@ -25,3 +25,8 @@ it('labels each list with its own heading when two are on the page', () => {
     expect(section).toContainElement(label);
   }
 });
+
+it('shows nothing when there are no other products', () => {
+  const { container } = render(<ProductList products={[]} onSelect={() => {}} />);
+  expect(container).toBeEmptyDOMElement();
+});

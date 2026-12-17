@@ -18,6 +18,15 @@ const products: Product[] = [
     currency: 'COP',
     stock: 2,
   },
+  {
+    id: 'cotton-bunny',
+    slug: 'cotton-bunny',
+    name: 'Cotton Bunny',
+    description: 'Amigurumi conejito 12 cm de alto',
+    priceInCents: 5_000_000,
+    currency: 'COP',
+    stock: 4,
+  },
 ];
 const settings: CheckoutSettings = {
   currency: 'COP',
@@ -334,6 +343,23 @@ describe('CheckoutModal', () => {
     expect(store.getState().checkout.step).toBe('product');
     expect(dialog().open).toBe(false);
   });
+
+  it('closes restored progress asking for more than is in stock now', async () => {
+    const store = renderApp({ ...restored, intent: { productId: 'kurama', quantity: 3 } });
+    await screen.findByRole('heading', { level: 2, name: 'Kurama' });
+    await waitFor(() => expect(store.getState().checkout.step).toBe('product'));
+    expect(dialog().open).toBe(false);
+  });
+
+  it("features the restored checkout's product, so closing returns to its Pay button", async () => {
+    renderApp({ ...restored, intent: { productId: 'cotton-bunny', quantity: 3 } });
+    await screen.findByLabelText('Card number');
+
+    press('Close checkout');
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Cotton Bunny' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pay with credit card' })).toHaveFocus();
+  });
 });
 
 describe('Delivery step', () => {
@@ -413,6 +439,33 @@ describe('Delivery step', () => {
     expect(field('Mobile')).toHaveValue('300 123 4567');
     expect(field('Department')).toHaveValue('Bogotá D.C.');
     expect(store.getState().checkout.step).toBe('delivery');
+  });
+
+  it('keeps what was typed, before Continue, in the saved progress and after "1 Card"', async () => {
+    await openDeliveryStep();
+    type('Full name', 'Ana María Rojas');
+    type('Department', 'Bogotá D.C.');
+
+    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY)!).checkout.delivery).toMatchObject({
+      fullName: 'Ana María Rojas',
+      department: 'Bogotá D.C.',
+    });
+    press(backToCard);
+    press('Continue to delivery');
+    expect(await screen.findByLabelText('Full name')).toHaveValue('Ana María Rojas');
+    expect(field('Department')).toHaveValue('Bogotá D.C.');
+  });
+
+  it('points at the email when our API refuses the details', async () => {
+    customersReply = async () => json({ message: ['email must be an email'] }, 400);
+    await openDeliveryStep();
+    fillValidDelivery();
+
+    press('Continue to summary');
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+      "This email wasn't accepted. Check it for a typo.",
+    );
   });
 
   it('fills the fields back in from restored progress', async () => {
@@ -504,11 +557,12 @@ describe('Summary', () => {
     expect(screen.queryByText('Accept both documents to pay.')).not.toBeInTheDocument();
   });
 
-  it('pays with both documents accepted, sending both tokens', async () => {
+  it('pays once with both documents accepted, sending both tokens', async () => {
     const store = await openSummary();
     fireEvent.click(policy());
     fireEvent.click(personalData());
 
+    press(payLabel);
     press(payLabel);
 
     expect(paid(store).map(([action]) => action)).toEqual([

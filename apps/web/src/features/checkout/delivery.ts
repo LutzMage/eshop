@@ -47,7 +47,9 @@ export function cleanDelivery(fields: DeliveryDetails): DeliveryDetails {
   return { ...trimmed, phone: trimmed.phone.replace(/\s/g, '') };
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Like the API's IsEmail: dot-separated local part, hyphen-free label edges, a letters-only TLD.
+const EMAIL =
+  /^[\p{L}\p{N}!#$%&'*+/=?^_`{|}~-]+(\.[\p{L}\p{N}!#$%&'*+/=?^_`{|}~-]+)*@([\p{L}\p{N}]+(-+[\p{L}\p{N}]+)*\.)+\p{L}{2,}$/u;
 const within = (value: string, min: number, max: number) =>
   value.length >= min && value.length <= max;
 
@@ -56,7 +58,7 @@ export function validateDelivery(fields: DeliveryDetails): DeliveryErrors {
   const f = cleanDelivery(fields);
   const errors: DeliveryErrors = {};
   if (!within(f.fullName, 3, 80)) errors.fullName = 'Enter your full name.';
-  if (!EMAIL.test(f.email) || f.email.length > 254) {
+  if (f.email.length > 254 || !EMAIL.test(f.email)) {
     errors.email = 'Enter an email like name@example.com.';
   }
   if (!/^3\d{9}$/.test(f.phone)) errors.phone = 'Enter a mobile number: 10 digits starting with 3.';

@@ -39,10 +39,12 @@ export function CheckoutModal() {
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  // Restored progress for a product that is no longer sold can't go on.
+  // Restored progress can't go on for a product that is gone or no longer has that many in stock.
   useEffect(() => {
-    if (inCheckout && products && !product) dispatch(closed());
-  }, [inCheckout, products, product, dispatch]);
+    if (inCheckout && products && (!product || product.stock < intent!.quantity)) {
+      dispatch(closed());
+    }
+  }, [inCheckout, products, product, intent, dispatch]);
 
   // Closed now, not on the dialog's `close` event, which a browser may deliver late.
   const closeCheckout = () => {

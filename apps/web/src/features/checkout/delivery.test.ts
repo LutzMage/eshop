@@ -39,6 +39,26 @@ describe('validateDelivery', () => {
     expect(validateDelivery({ ...valid, addressNotes: 'Apto 301' })).toEqual({});
   });
 
+  it.each(['josé.rojas+tienda@correo.example.com.co', 'ana_r@mail-co.co'])(
+    'accepts the email %s, which the API accepts too',
+    (email) => {
+      expect(validateDelivery({ ...valid, email })).toEqual({});
+    },
+  );
+
+  it.each([
+    'ana@ex_ample.com',
+    'a@b..co',
+    'ana.@example.com',
+    '.ana@example.com',
+    'ana@example.c0',
+    'ana@-example.com',
+  ])('rejects the email %s, which the API refuses', (email) => {
+    expect(validateDelivery({ ...valid, email })).toEqual({
+      email: 'Enter an email like name@example.com.',
+    });
+  });
+
   it('accepts a mobile number typed with spaces', () => {
     expect(validateDelivery({ ...valid, phone: '300 123 4567' })).toEqual({});
   });

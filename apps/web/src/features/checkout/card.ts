@@ -36,9 +36,11 @@ export const formatCardNumber = (value: string) =>
 
 /** MM/YY, adding the slash after the month. */
 export function formatExpiry(value: string): string {
+  // A slash after one digit means a one-digit month: "1/29" is January.
+  const padded = value.replace(/^\s*(\d)\s*\//, '0$1/');
   // Autofill can bring a 4-digit year.
-  const full = value.match(/^\s*(\d{2})\s*\/\s*\d{2}(\d{2})\s*$/);
-  const digits = full ? full[1] + full[2] : digitsOf(value).slice(0, 4);
+  const full = padded.match(/^\s*(\d{2})\s*\/\s*\d{2}(\d{2})\s*$/);
+  const digits = full ? full[1] + full[2] : digitsOf(padded).slice(0, 4);
   return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
 }
 

@@ -1,8 +1,8 @@
-import { type FormEvent, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { Button } from '../../shared/Button';
 import { useSaveCustomerMutation } from './checkoutApi';
-import { type DeliveryDetails, deliverySaved } from './checkoutSlice';
+import { type DeliveryDetails, deliveryDrafted, deliverySaved } from './checkoutSlice';
 import { cleanDelivery, DEPARTMENTS, validateDelivery } from './delivery';
 import { Step } from './Step';
 import { FieldPair, SelectField, TextField } from './TextField';
@@ -29,6 +29,11 @@ export function DeliveryStep() {
   const [failure, setFailure] = useState<string>();
   const sending = useRef(false);
 
+  // Each change goes to the store, and from there to the saved progress.
+  useEffect(() => {
+    if (fields !== (restored ?? EMPTY)) dispatch(deliveryDrafted(fields));
+  }, [fields, restored, dispatch]);
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (sending.current) return;
@@ -41,8 +46,14 @@ export function DeliveryStep() {
       const { fullName, email, phone } = delivery;
       const customer = await saveCustomer({ fullName, email, phone }).unwrap();
       dispatch(deliverySaved({ delivery, customerId: customer.id }));
-    } catch {
-      setFailure("We couldn't save your details. Try again.");
+    } catch (error) {
+      // The API checks the email more strictly than any rule here can match exactly.
+      const refused = (error as { status?: unknown }).status === 400;
+      setFailure(
+        refused
+          ? "This email wasn't accepted. Check it for a typo."
+          : "We couldn't save your details. Try again.",
+      );
     } finally {
       sending.current = false;
     }

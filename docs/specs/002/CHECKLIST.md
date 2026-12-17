@@ -93,7 +93,7 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 9: Quality gates
 
-- [x] Lint clean; tests at 80%+ on both apps (API 71 at 100%, web 169 at 100% / 97.19% branches); build passes
+- [x] Lint clean; tests at 80%+ on both apps (API 71 at 100%, web 188 at 100% / 97.64% branches); build passes
 - [x] `npm audit --audit-level=high` reports nothing
 - [x] Naming and local-only checks clean
 - [x] Agent walks the flow at 320 and 375px and keyboard-only
@@ -119,4 +119,4 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 - [x] AC-15 Card number and CVC never appear in storage, Redux or requests to `/api`
 - [x] AC-16 Provider blocked: the error message shows and typed values stay
 - [x] AC-17 No overflow at 320 and 375px; keyboard-only flow with focus ring; reduced motion stops slide-ups
-- [ ] AC-18 Lint clean, tests at 80%+ on both apps, CI green on the PR
+- [x] AC-18 Lint clean, tests at 80%+ on both apps, CI green on the PR

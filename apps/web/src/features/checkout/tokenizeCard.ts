@@ -34,7 +34,8 @@ export async function tokenizeCard(
     return { ok: false, reason: 'unreachable' };
   }
   if (!response.ok)
-    return { ok: false, reason: response.status < 500 ? 'rejected' : 'unreachable' };
+    // 422 is the provider refusing the card; anything else (a bad key, rate limits) isn't the card.
+    return { ok: false, reason: response.status === 422 ? 'rejected' : 'unreachable' };
 
   const data = await response
     .json()

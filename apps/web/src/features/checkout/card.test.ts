@@ -71,6 +71,9 @@ describe('formatExpiry', () => {
     ['08/2028', '08/28'],
     ['08 / 2028', '08/28'],
     ['082028', '08/20'],
+    ['1/', '01'],
+    ['1/29', '01/29'],
+    ['1/2029', '01/29'],
   ])('%p shows as %p', (typed, shown) => {
     expect(formatExpiry(typed)).toBe(shown);
   });

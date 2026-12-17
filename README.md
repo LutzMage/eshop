@@ -4,12 +4,12 @@
 
 Yuno is a small online shop for handmade amigurumi and chenille pieces. A customer picks a product and a quantity, and pays by credit card through a payments provider's sandbox. The work is split into four specs; this README covers what is built so far.
 
-| Spec                          | Scope                                    | Status      |
-| ----------------------------- | ---------------------------------------- | ----------- |
-| [001](docs/specs/001/SPEC.md) | Monorepo, products API, product page, CI | Done        |
-| [002](docs/specs/002/SPEC.md) | Card, delivery and summary               | In progress |
-| 003                           | Payment and fulfillment                  | Planned     |
-| 004                           | Deployment to AWS, deploy on every merge | Planned     |
+| Spec                          | Scope                                    | Status  |
+| ----------------------------- | ---------------------------------------- | ------- |
+| [001](docs/specs/001/SPEC.md) | Monorepo, products API, product page, CI | Done    |
+| [002](docs/specs/002/SPEC.md) | Card, delivery and summary               | Done    |
+| 003                           | Payment and fulfillment                  | Planned |
+| 004                           | Deployment to AWS, deploy on every merge | Planned |
 
 ## Stack
 
@@ -144,7 +144,7 @@ type CheckoutSettings = {
 };
 ```
 
-- `POST /api/v1/customers` creates a customer, or updates the name and mobile of the one with the same email. There are no accounts, so anyone who knows an email can change those two fields.
+- `POST /api/v1/customers` creates a customer, or updates the name and mobile of the one with the same email. There are no accounts, so anyone who knows an email can change those two fields, and the `200` or `201` tells them whether that email is already a customer, with its id. Accepted for the assessment; spec 003 must not treat a customer id sent by the browser as proof of who is paying.
 - Customers also live in memory for now, and move to DynamoDB in spec 004.
 
 ## Checkout flow
@@ -154,18 +154,18 @@ type CheckoutSettings = {
 3. **Delivery:** name, email, mobile and the address in Colombia. Only name, email and mobile go to `POST /api/v1/customers`.
 4. **Summary:** the product amount, base fee, delivery fee and total, the card and the address. The customer accepts the provider's two documents, and Pay records the payment request with both acceptance tokens. Spec 003 charges the card from it.
 
-The progress is saved in `localStorage` (`yuno:checkout`) on every change, so a refresh comes back to the same step for 30 minutes. Closing the checkout clears it. Consent to the documents is never saved.
+The progress is saved in `localStorage` (`yuno:checkout`) on every change, so a refresh comes back to the same step for 30 minutes. Closing the checkout clears it. Consent to the documents is never saved. The 30-minute limit is checked when the shop opens, so a tab left open or a closed browser keeps the delivery details in storage until the shop is opened again.
 
 ## Tests and coverage
 
 `npm test` runs both apps' tests; each app fails if any coverage metric drops below 80%. CI runs the same command on every pull request and every push to `main`, and posts this table in the run's summary.
 
-Latest run (API: 71 tests, web: 169 tests):
+Latest run (API: 71 tests, web: 188 tests):
 
 | App | Statements | Branches | Functions | Lines |
 | --- | ---------- | -------- | --------- | ----- |
 | api | 100%       | 100%     | 100%      | 100%  |
-| web | 100%       | 97.19%   | 100%      | 100%  |
+| web | 100%       | 97.64%   | 100%      | 100%  |
 
 To print the table after a test run: `node scripts/coverage-summary.mjs`.
 

@@ -69,6 +69,8 @@ describe('tokenizeCard', () => {
   it.each([
     ['the network fails', () => Promise.reject(new TypeError('Failed to fetch'))],
     ['the provider fails', () => Promise.resolve(json({}, 503))],
+    ['the public key is refused', () => Promise.resolve(json({}, 401))],
+    ['the provider rate-limits', () => Promise.resolve(json({}, 429))],
     ['the reply has no token', () => Promise.resolve(json({ data: { brand: 'VISA' } }, 201))],
     ['the reply is not JSON', () => Promise.resolve(new Response('<html>', { status: 201 }))],
   ])('reports the provider as unreachable when %s', async (_case, reply) => {

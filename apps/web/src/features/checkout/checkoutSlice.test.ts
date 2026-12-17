@@ -8,6 +8,7 @@ import {
   type CheckoutState,
   closed,
   type DeliveryDetails,
+  deliveryDrafted,
   deliverySaved,
   initialCheckout,
   paymentRequested,
@@ -91,6 +92,16 @@ describe('checkout slice', () => {
     expect(checkoutReducer(atDelivery, deliverySaved({ delivery, customerId: 'c1' }))).toEqual(
       atSummary,
     );
+  });
+
+  it('keeps the delivery details as typed, only on the delivery step', () => {
+    const atDelivery: CheckoutState = { ...atSummary, step: 'delivery', delivery: null };
+    const typed = { ...delivery, phone: '300 123 4567' };
+    expect(checkoutReducer(atDelivery, deliveryDrafted(typed))).toEqual({
+      ...atDelivery,
+      delivery: typed,
+    });
+    expect(checkoutReducer(atSummary, deliveryDrafted(typed))).toBe(atSummary);
   });
 
   it('goes back a step keeping everything entered', () => {
