@@ -1,0 +1,33 @@
+.tally {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tally svg {
+  flex: none;
+}
+
+/* Drawn by default; the animation runs from the hidden state, so reduced motion shows it finished. */
+.stitch {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: stitch var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 110ms + 400ms);
+}
+
+.hole {
+  fill: var(--tally-hole);
+}
+
+@keyframes stitch {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

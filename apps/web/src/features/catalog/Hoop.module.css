@@ -1,0 +1,63 @@
+.hoop {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--hoop);
+}
+
+.featured {
+  width: 236px;
+  margin: 0 auto;
+  padding: 11px;
+  box-shadow:
+    0 0 0 3px var(--hoop-dark),
+    inset 0 0 0 3px var(--hoop-dark);
+}
+
+/* The clasp and its screw at the top of the featured hoop. */
+.featured::before,
+.featured::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.featured::before {
+  top: -15px;
+  width: 30px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--hoop-dark);
+}
+
+.featured::after {
+  top: -24px;
+  width: 10px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--hoop-screw);
+}
+
+.row {
+  width: 76px;
+  padding: 6px;
+  box-shadow:
+    0 0 0 2px var(--hoop-dark),
+    inset 0 0 0 2px var(--hoop-dark);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--photo-bg);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

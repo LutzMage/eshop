@@ -1,0 +1,25 @@
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+
+.status {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-8) 0;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.failed {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: var(--error);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}

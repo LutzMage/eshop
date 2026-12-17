@@ -1,0 +1,22 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-3);
+  border-bottom: var(--running-stitch);
+}
+
+.name {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.tagline {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}

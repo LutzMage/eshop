@@ -1,0 +1,37 @@
+.button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 17px;
+  border-radius: var(--radius-button);
+  font: 600 17px/1 var(--font-body);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.primary {
+  border: 0;
+  background: var(--thread);
+  color: var(--linen);
+  /* The running stitch inside the button. */
+  outline: 2px dashed var(--floss);
+  outline-offset: -7px;
+}
+
+.secondary {
+  border: 2px dashed var(--stitch);
+  background: transparent;
+  color: var(--thread);
+}
+
+/* The stitch outline replaces the global transparent one, so forced-colors mode needs its own cue. */
+@media (forced-colors: active) {
+  .primary:focus-visible {
+    outline: 3px solid;
+    outline-offset: 2px;
+  }
+}
