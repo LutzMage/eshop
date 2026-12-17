@@ -1,6 +1,6 @@
-import { createAction, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type CheckoutStep = 'product' | 'card' | 'delivery' | 'summary';
+export type CheckoutStep = 'product' | 'card' | 'delivery' | 'summary' | 'payment';
 export type CheckoutIntent = { productId: string; quantity: number };
 
 /** What the payments provider returns for a card. The number and CVC never reach the store. */
@@ -17,12 +17,16 @@ export type DeliveryDetails = {
   department: string;
 };
 
+/** The order being paid: its key sends it once; its transaction id is known once it's placed. */
+export type Payment = { idempotencyKey: string; transactionId: string | null };
+
 export type CheckoutState = {
   step: CheckoutStep;
   intent: CheckoutIntent | null;
   card: SavedCard | null;
   delivery: DeliveryDetails | null;
   customerId: string | null;
+  payment: Payment | null;
 };
 
 export const initialCheckout: CheckoutState = {
@@ -31,6 +35,7 @@ export const initialCheckout: CheckoutState = {
   card: null,
   delivery: null,
   customerId: null,
+  payment: null,
 };
 
 const checkoutSlice = createSlice({
@@ -49,7 +54,7 @@ const checkoutSlice = createSlice({
     },
     /** A different card is entered on the card step, whichever step this came from. */
     cardCleared(state) {
-      if (!state.intent) return;
+      if (!state.intent || state.step === 'payment') return;
       state.card = null;
       state.step = 'card';
     },
@@ -63,21 +68,39 @@ const checkoutSlice = createSlice({
       state.customerId = action.payload.customerId;
       state.step = 'summary';
     },
+    // A payment in progress is never left for an earlier step: only "Try another card" goes back.
     backToCard(state) {
-      if (state.intent) state.step = 'card';
+      if (state.intent && state.step !== 'payment') state.step = 'card';
     },
     backToDelivery(state) {
-      if (state.card) state.step = 'delivery';
+      if (state.card && state.step !== 'payment') state.step = 'delivery';
     },
+    /** Pay with both documents accepted: once, from a complete summary. */
+    paymentStarted(state, action: PayloadAction<{ idempotencyKey: string }>) {
+      if (state.step !== 'summary' || !state.card || !state.delivery || !state.customerId) return;
+      state.payment = { idempotencyKey: action.payload.idempotencyKey, transactionId: null };
+      state.step = 'payment';
+    },
+    orderPlaced(state, action: PayloadAction<{ transactionId: string }>) {
+      if (state.step === 'payment' && state.payment) {
+        state.payment.transactionId = action.payload.transactionId;
+      }
+    },
+    /** The card token isn't needed once paid, so it isn't kept. */
+    paymentApproved(state) {
+      if (state.step === 'payment') state.card = null;
+    },
+    /** After a failed payment: a new card, keeping the delivery details and customer. */
+    anotherCardChosen(state) {
+      if (state.step !== 'payment') return;
+      state.step = 'card';
+      state.card = null;
+      state.payment = null;
+    },
+    /** "Close checkout" and "Back to the shop". */
     closed: () => initialCheckout,
   },
 });
-
-/** Pay with both documents accepted. Spec 003 sends the transaction from it. */
-export const paymentRequested = createAction<{
-  acceptanceToken: string;
-  personalDataToken: string;
-}>('checkout/paymentRequested');
 
 export const {
   started,
@@ -87,6 +110,10 @@ export const {
   deliverySaved,
   backToCard,
   backToDelivery,
+  paymentStarted,
+  orderPlaced,
+  paymentApproved,
+  anotherCardChosen,
   closed,
 } = checkoutSlice.actions;
 export const checkoutReducer = checkoutSlice.reducer;

@@ -13,7 +13,10 @@ export type Product = {
 
 export const catalogApi = api.injectEndpoints({
   endpoints: (build) => ({
-    getProducts: build.query<Product[], void>({ query: () => 'products' }),
+    getProducts: build.query<Product[], void>({
+      query: () => 'products',
+      providesTags: ['Products'],
+    }),
   }),
 });
 

@@ -145,6 +145,15 @@ Goal: Pay places exactly one order, even across double clicks and refreshes.
 6. **Tests:** the new reducers and their guards; one `createTransaction` per key, including under double effects and after a restore; the error messages; progress version 2 and the `payment` step's completeness; the restore check skipping `payment`.
 
 Done when: AC-08 passes and a refresh before the reply resends the same key (Network tab), and web coverage stays at 80% or more.
+
+As built, beyond the steps above:
+- `PaymentStep` shows "Paying…" for now (Phase 6 adds the hoop and the receipt tag). When the order isn't placed its heading reads "Order not placed".
+- "Try again" covers any `5xx` and network errors or timeouts, not only `503`: sending the same key again is always safe. If the provider settings fail before a restored order is sent, it says "We couldn't reach the payments provider. Try again."
+- "Back to the shop" is built here, since `409` needs it: `closed`, `Products` invalidated, focus on the featured product's heading (`PRODUCT_HEADING_ID`). Phase 6 reuses it.
+- On the `payment` step only the stock comparison is skipped; a product that is gone still closes the checkout.
+- Esc does nothing on the `payment` step, and if the browser closes the dialog anyway (Chrome does on a second Esc), it opens again.
+- `backToCard`, `backToDelivery` and `cardCleared` are ignored while paying, so only "Try another card" leaves a payment.
+
 Commit: `feat(web): place the order with an idempotency key`
 
 ## Phase 6: Web: status screen
@@ -162,7 +171,8 @@ Goal: the customer sees the result and gets back to the shop with fresh stock.
    - "Back to the shop" dispatches `closed`, invalidates `Products`, and moves focus to the featured product's heading (a new id next to `PAY_BUTTON_ID`).
 4. **Stitched check and X:** inline SVG strokes that draw once with `stroke-dashoffset` (`--dur-base`); reduced motion shows them drawn.
 5. **Tests:** each state from a mocked `getTransaction`; polling stops at a final status and gives up after 60 s (fake timers); "Check again"; the three actions; focus; the no-card-data check from spec 002 extended to the transaction request.
-6. **Browser check** against the sandbox at 375px: 4242 approved and the stock lower after "Back to the shop"; 4111 declined, then "Try another card" and 4242 approved; a refresh while paying and on the result; 320px; keyboard only.
+6. **Known gap to handle:** after a refresh while an order is pending, the product list holds the reserved stock. If that payment then fails, "Try another card" returns to the card step, where the restore check can close the checkout when the quantity is more than what's left. Fetch the products again on "Try another card", and skip the check while they load.
+7. **Browser check** against the sandbox at 375px: 4242 approved and the stock lower after "Back to the shop"; 4111 declined, then "Try another card" and 4242 approved; a refresh while paying and on the result; 320px; keyboard only.
 
 Done when: AC-01 to AC-03, AC-09, AC-10 and AC-14 pass in the browser, and web coverage stays at 80% or more.
 Commit: `feat(web): add the payment status screen`

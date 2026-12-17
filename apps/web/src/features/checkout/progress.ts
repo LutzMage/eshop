@@ -2,7 +2,8 @@ import type { AppStore } from '../../app/store';
 import type { CheckoutState, CheckoutStep } from './checkoutSlice';
 
 export const PROGRESS_KEY = 'yuno:checkout';
-const VERSION = 1;
+// 2 added the payment; progress in the older shape is discarded.
+const VERSION = 2;
 const MAX_AGE_MS = 30 * 60_000;
 
 /** Saves the checkout to survive a refresh, or removes it once back on the product page. */
@@ -64,9 +65,12 @@ const needs: Record<Exclude<CheckoutStep, 'product'>, (keyof CheckoutState)[]> =
   card: ['intent'],
   delivery: ['intent', 'card'],
   summary: ['intent', 'card', 'delivery', 'customerId'],
+  payment: ['intent', 'delivery', 'customerId', 'payment'],
 };
 
 function isComplete(checkout: CheckoutState | undefined): checkout is CheckoutState {
   if (!checkout || !Object.hasOwn(needs, checkout.step)) return false;
-  return needs[checkout.step as keyof typeof needs].every((key) => checkout[key]);
+  if (!needs[checkout.step as keyof typeof needs].every((key) => checkout[key])) return false;
+  // Sending the order again after a refresh needs the card token; once placed, it doesn't.
+  return checkout.step !== 'payment' || !!checkout.payment?.transactionId || !!checkout.card;
 }

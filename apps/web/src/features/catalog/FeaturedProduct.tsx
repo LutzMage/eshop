@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { Button } from '../../shared/Button';
 import { formatCop } from '../../shared/formatCop';
-import { PAY_BUTTON_ID } from '../checkout/CheckoutModal';
+import { PAY_BUTTON_ID, PRODUCT_HEADING_ID } from '../checkout/CheckoutModal';
 import { started } from '../checkout/checkoutSlice';
 import type { Product } from './catalogApi';
 import { quantityDecremented, quantityIncremented, selectQuantity } from './catalogSlice';
@@ -21,7 +21,7 @@ export function FeaturedProduct({ product, headingRef }: FeaturedProductProps) {
   return (
     <article className={styles.featured}>
       <Hoop size="featured" slug={product.slug} alt={product.name} />
-      <h2 className={styles.name} ref={headingRef} tabIndex={-1}>
+      <h2 className={styles.name} id={PRODUCT_HEADING_ID} ref={headingRef} tabIndex={-1}>
         {product.name}
       </h2>
       {/* shortcut: the shop writes every description in Spanish; add a language field to Product if that changes */}

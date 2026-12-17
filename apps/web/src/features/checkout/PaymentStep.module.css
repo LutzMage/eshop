@@ -1,0 +1,37 @@
+/* The payment screen: on the linen weave, like the summary's back layer. Phase 6 adds the hoop and tag. */
+.screen {
+  composes: backdrop from './SummaryBackdrop.module.css';
+}
+
+.column {
+  composes: column from './SummaryBackdrop.module.css';
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-5) var(--space-4);
+  text-align: center;
+}
+
+.title {
+  font: 700 22px/1.15 var(--font-display);
+  color: var(--thread);
+}
+
+.muted {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  border-top: var(--running-stitch);
+  background: var(--linen);
+}

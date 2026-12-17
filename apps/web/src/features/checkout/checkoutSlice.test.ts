@@ -1,5 +1,6 @@
 import { createStore } from '../../app/store';
 import {
+  anotherCardChosen,
   backToCard,
   backToDelivery,
   cardCleared,
@@ -11,7 +12,9 @@ import {
   deliveryDrafted,
   deliverySaved,
   initialCheckout,
-  paymentRequested,
+  orderPlaced,
+  paymentApproved,
+  paymentStarted,
   started,
 } from './checkoutSlice';
 
@@ -31,7 +34,15 @@ const atSummary: CheckoutState = {
   card,
   delivery,
   customerId: 'c1',
+  payment: null,
 };
+const KEY = '7f3c9a52-1d4e-4b8a-9c6f-2e5d8b1a0c34';
+const paying: CheckoutState = {
+  ...atSummary,
+  step: 'payment',
+  payment: { idempotencyKey: KEY, transactionId: null },
+};
+const placed: CheckoutState = { ...paying, payment: { idempotencyKey: KEY, transactionId: 't1' } };
 
 describe('checkout slice', () => {
   it('starts on the product page with nothing chosen', () => {
@@ -42,6 +53,7 @@ describe('checkout slice', () => {
       card: null,
       delivery: null,
       customerId: null,
+      payment: null,
     });
   });
 
@@ -129,7 +141,16 @@ describe('checkout slice', () => {
   });
 
   it('ignores step moves when no checkout is open', () => {
-    for (const action of [backToCard(), backToDelivery(), cardSaved(card), cardCleared()]) {
+    for (const action of [
+      backToCard(),
+      backToDelivery(),
+      cardSaved(card),
+      cardCleared(),
+      paymentStarted({ idempotencyKey: KEY }),
+      orderPlaced({ transactionId: 't1' }),
+      paymentApproved(),
+      anotherCardChosen(),
+    ]) {
       expect(checkoutReducer(initialCheckout, action)).toBe(initialCheckout);
     }
   });
@@ -145,16 +166,48 @@ describe('checkout slice', () => {
     expect(checkoutReducer(atCard, deliverySaved({ delivery, customerId: 'c1' }))).toBe(atCard);
   });
 
-  it('forgets everything on close', () => {
-    expect(checkoutReducer(atSummary, closed())).toEqual(initialCheckout);
+  it('forgets everything on close, the payment too', () => {
+    expect(checkoutReducer(placed, closed())).toEqual(initialCheckout);
   });
 
-  it('records the payment request with both acceptance tokens and changes nothing yet', () => {
-    const action = paymentRequested({ acceptanceToken: 'acc', personalDataToken: 'pd' });
-    expect(action).toEqual({
-      type: 'checkout/paymentRequested',
-      payload: { acceptanceToken: 'acc', personalDataToken: 'pd' },
+  it('starts the payment from the summary with its key and no order yet', () => {
+    expect(checkoutReducer(atSummary, paymentStarted({ idempotencyKey: KEY }))).toEqual(paying);
+  });
+
+  it('starts a payment only from a complete summary, and only once', () => {
+    const start = paymentStarted({ idempotencyKey: 'another-key' });
+    for (const state of [
+      { ...atSummary, step: 'delivery' },
+      { ...atSummary, card: null },
+      { ...atSummary, customerId: null },
+      paying,
+    ] as CheckoutState[]) {
+      expect(checkoutReducer(state, start)).toBe(state);
+    }
+  });
+
+  it('records the placed order only while paying', () => {
+    expect(checkoutReducer(paying, orderPlaced({ transactionId: 't1' }))).toEqual(placed);
+    expect(checkoutReducer(atSummary, orderPlaced({ transactionId: 't1' }))).toBe(atSummary);
+  });
+
+  it('drops the card token once the payment is approved', () => {
+    expect(checkoutReducer(placed, paymentApproved())).toEqual({ ...placed, card: null });
+    expect(checkoutReducer(atSummary, paymentApproved())).toBe(atSummary);
+  });
+
+  it('goes back to the card step for another card, keeping the delivery details and customer', () => {
+    expect(checkoutReducer(placed, anotherCardChosen())).toEqual({
+      ...atSummary,
+      step: 'card',
+      card: null,
     });
-    expect(checkoutReducer(atSummary, action)).toBe(atSummary);
+    expect(checkoutReducer(atSummary, anotherCardChosen())).toBe(atSummary);
+  });
+
+  it("doesn't leave a payment in progress for an earlier step", () => {
+    for (const action of [backToCard(), backToDelivery(), cardCleared()]) {
+      expect(checkoutReducer(placed, action)).toBe(placed);
+    }
   });
 });

@@ -53,14 +53,14 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 5: Web: placing the order
 
-- [ ] `checkoutSlice`: `payment` step and state; `paymentStarted`, `orderPlaced`, `paymentApproved`, `anotherCardChosen`
-- [ ] Tags `Products` and `CheckoutSettings`; `transactionsApi` with `createTransaction` and `getTransaction`
-- [ ] Summary Pay starts the payment with a new key; second press ignored
-- [ ] One `createTransaction` per key; messages for `409`, network or `503` (with "Try again"), and other errors
-- [ ] Progress version 2; the `payment` step's completeness; restore stock check skipped on `payment`
-- [ ] Tests: reducers, one request per key (double effects, restore), error messages, progress
-- [ ] Web coverage at 80% or more
-- [ ] User commits: `feat(web): place the order with an idempotency key`
+- [x] `checkoutSlice`: `payment` step and state; `paymentStarted`, `orderPlaced`, `paymentApproved`, `anotherCardChosen`
+- [x] Tags `Products` and `CheckoutSettings`; `transactionsApi` with `createTransaction` and `getTransaction`
+- [x] Summary Pay starts the payment with a new key; second press ignored
+- [x] One `createTransaction` per key; messages for `409`, network or `503` (with "Try again"), and other errors
+- [x] Progress version 2; the `payment` step's completeness; restore stock check skipped on `payment`
+- [x] Tests: reducers, one request per key (double effects, restore), error messages, progress
+- [x] Web coverage at 80% or more
+- [x] User commits: `feat(web): place the order with an idempotency key`
 
 ## Phase 6: Web: status screen
 
