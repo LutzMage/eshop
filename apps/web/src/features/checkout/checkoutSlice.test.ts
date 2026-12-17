@@ -82,6 +82,19 @@ describe('checkout slice', () => {
     expect(state).toEqual({ ...atSummary, step: 'card', card: null });
   });
 
+  it('goes back to the card step when the card is cleared from a later step', () => {
+    expect(checkoutReducer(atSummary, cardCleared())).toEqual({
+      ...atSummary,
+      step: 'card',
+      card: null,
+    });
+  });
+
+  it('saves the delivery details only from the delivery step', () => {
+    const atCard: CheckoutState = { ...atSummary, step: 'card', delivery: null, customerId: null };
+    expect(checkoutReducer(atCard, deliverySaved({ delivery, customerId: 'c1' }))).toBe(atCard);
+  });
+
   it('keeps the delivery details and customer id and moves to the summary', () => {
     const atDelivery: CheckoutState = {
       ...atSummary,

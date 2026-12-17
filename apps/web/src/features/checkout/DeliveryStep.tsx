@@ -47,13 +47,16 @@ export function DeliveryStep() {
       const customer = await saveCustomer({ fullName, email, phone }).unwrap();
       dispatch(deliverySaved({ delivery, customerId: customer.id }));
     } catch (error) {
-      // The API checks the email more strictly than any rule here can match exactly.
-      const refused = (error as { status?: unknown }).status === 400;
-      setFailure(
-        refused
-          ? "This email wasn't accepted. Check it for a typo."
-          : "We couldn't save your details. Try again.",
-      );
+      // A 400 lists what the API refused, one message per field, each starting with its name.
+      const { status, data } = error as { status?: unknown; data?: { message?: unknown } };
+      const refused = status === 400 ? [data?.message].flat().map(String) : [];
+      if (refused.some((message) => message.startsWith('email'))) {
+        setFailure("This email wasn't accepted. Check it for a typo.");
+      } else if (status === 400) {
+        setFailure("We couldn't save these details. Check them and try again.");
+      } else {
+        setFailure("We couldn't save your details. Try again.");
+      }
     } finally {
       sending.current = false;
     }

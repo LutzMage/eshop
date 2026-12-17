@@ -160,12 +160,12 @@ The progress is saved in `localStorage` (`yuno:checkout`) on every change, so a 
 
 `npm test` runs both apps' tests; each app fails if any coverage metric drops below 80%. CI runs the same command on every pull request and every push to `main`, and posts this table in the run's summary.
 
-Latest run (API: 71 tests, web: 188 tests):
+Latest run (API: 73 tests, web: 197 tests):
 
 | App | Statements | Branches | Functions | Lines |
 | --- | ---------- | -------- | --------- | ----- |
 | api | 100%       | 100%     | 100%      | 100%  |
-| web | 100%       | 97.64%   | 100%      | 100%  |
+| web | 100%       | 97.74%   | 100%      | 100%  |
 
 To print the table after a test run: `node scripts/coverage-summary.mjs`.
 

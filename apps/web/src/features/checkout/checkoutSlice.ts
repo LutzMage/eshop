@@ -47,15 +47,18 @@ const checkoutSlice = createSlice({
       state.card = action.payload;
       state.step = 'delivery';
     },
+    /** A different card is entered on the card step, whichever step this came from. */
     cardCleared(state) {
-      if (state.intent) state.card = null;
+      if (!state.intent) return;
+      state.card = null;
+      state.step = 'card';
     },
     /** The delivery fields as typed, so a refresh or "1 Card" keeps them before Continue. */
     deliveryDrafted(state, action: PayloadAction<DeliveryDetails>) {
       if (state.step === 'delivery') state.delivery = action.payload;
     },
     deliverySaved(state, action: PayloadAction<{ delivery: DeliveryDetails; customerId: string }>) {
-      if (!state.card) return;
+      if (state.step !== 'delivery' || !state.card) return;
       state.delivery = action.payload.delivery;
       state.customerId = action.payload.customerId;
       state.step = 'summary';

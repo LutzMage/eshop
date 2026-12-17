@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { err, ok, ResultAsync } from 'neverthrow';
-import { APP_CONFIG, type AppConfig } from '../../config.js';
+import { err, ok, type Result, ResultAsync } from 'neverthrow';
+import { APP_CONFIG, type AppConfig, isHttpsUrl } from '../../config.js';
 import type { PaymentsProvider } from '../application/payments-provider.js';
 import { CheckoutError } from '../domain/checkout-error.js';
 import type { Acceptance, ProviderCheckout } from '../domain/checkout-settings.js';
@@ -21,11 +21,16 @@ export class HttpPaymentsProvider implements PaymentsProvider {
       CheckoutError.providerUnavailable,
     ).andThen((body) => {
       const data = (body as { data?: Record<string, unknown> } | null)?.data;
-      const acceptance = toAcceptance(data?.presigned_acceptance);
-      const personalData = toAcceptance(data?.presigned_personal_data_auth);
-      return acceptance && personalData
-        ? ok({ publicKey, cardTokensUrl: `${apiUrl}/tokens/cards`, acceptance, personalData })
-        : err(CheckoutError.providerUnavailable(new Error('The merchant has no documents')));
+      return toAcceptance('end-user policy', data?.presigned_acceptance).andThen((acceptance) =>
+        toAcceptance('personal-data authorization', data?.presigned_personal_data_auth).map(
+          (personalData) => ({
+            publicKey,
+            cardTokensUrl: `${apiUrl}/tokens/cards`,
+            acceptance,
+            personalData,
+          }),
+        ),
+      );
     });
   }
 }
@@ -37,12 +42,11 @@ async function getJson(url: string): Promise<unknown> {
 }
 
 /** Only https links pass: the page shows them as links the customer opens. */
-function toAcceptance(document: unknown): Acceptance | undefined {
+function toAcceptance(name: string, document: unknown): Result<Acceptance, CheckoutError> {
   const { acceptance_token: token, permalink: url } = (document ?? {}) as Record<string, unknown>;
-  return typeof token === 'string' &&
-    token !== '' &&
-    typeof url === 'string' &&
-    url.startsWith('https://')
-    ? { token, url }
-    : undefined;
+  const fail = (problem: string) =>
+    err(CheckoutError.providerUnavailable(new Error(`The merchant's ${name} has ${problem}`)));
+  if (typeof token !== 'string' || token === '') return fail('no acceptance token');
+  if (typeof url !== 'string' || !isHttpsUrl(url)) return fail('no https link');
+  return ok({ token, url });
 }

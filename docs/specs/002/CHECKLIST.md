@@ -93,7 +93,7 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 9: Quality gates
 
-- [x] Lint clean; tests at 80%+ on both apps (API 71 at 100%, web 188 at 100% / 97.64% branches); build passes
+- [x] Lint clean; tests at 80%+ on both apps (API 73 at 100%, web 197 at 100% / 97.74% branches); build passes
 - [x] `npm audit --audit-level=high` reports nothing
 - [x] Naming and local-only checks clean
 - [x] Agent walks the flow at 320 and 375px and keyboard-only

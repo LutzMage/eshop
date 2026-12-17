@@ -5,6 +5,9 @@ type Control = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string 
 
 type FieldProps = {
   label: ReactNode;
+  /** The control's own id and description, if it has them; the label and message use them. */
+  id?: string;
+  describedBy?: string;
   /** Shown under the field and tied to it; marks the field invalid. */
   error?: string;
   className?: string;
@@ -12,9 +15,11 @@ type FieldProps = {
 };
 
 /** The label, the box and the message every checkout field shares. */
-function Field({ label, error, className, children }: FieldProps) {
-  const id = useId();
+function Field({ label, id: ownId, describedBy, error, className, children }: FieldProps) {
+  const generated = useId();
+  const id = ownId ?? generated;
   const messageId = `${id}-message`;
+  const description = [describedBy, error && messageId].filter(Boolean).join(' ');
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>
       <label className={styles.label} htmlFor={id}>
@@ -24,7 +29,7 @@ function Field({ label, error, className, children }: FieldProps) {
         {children({
           id,
           'aria-invalid': error ? true : undefined,
-          'aria-describedby': error ? messageId : undefined,
+          'aria-describedby': description || undefined,
         })}
       </div>
       {error && (
@@ -43,12 +48,20 @@ type TextFieldProps = ComponentProps<'input'> & {
   adornment?: ReactNode;
 };
 
-export function TextField({ label, error, adornment, className, ...input }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  adornment,
+  className,
+  id,
+  'aria-describedby': describedBy,
+  ...input
+}: TextFieldProps) {
   return (
-    <Field label={label} error={error} className={className}>
+    <Field label={label} id={id} describedBy={describedBy} error={error} className={className}>
       {(control) => (
         <>
-          <input {...control} {...input} />
+          <input {...input} {...control} />
           {adornment}
         </>
       )}
@@ -70,13 +83,15 @@ export function SelectField({
   className,
   placeholder,
   options,
+  id,
+  'aria-describedby': describedBy,
   ...select
 }: SelectFieldProps) {
   return (
-    <Field label={label} error={error} className={className}>
+    <Field label={label} id={id} describedBy={describedBy} error={error} className={className}>
       {(control) => (
         <>
-          <select {...control} {...select}>
+          <select {...select} {...control}>
             <option value="" disabled hidden>
               {placeholder}
             </option>

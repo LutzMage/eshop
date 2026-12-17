@@ -57,6 +57,28 @@ describe('tokenizeCard', () => {
     });
   });
 
+  it.each([400, 402])('reports a card refused with %i as rejected', async (status) => {
+    fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(json({ error: {} }, status));
+    expect(await tokenizeCard(provider, fields)).toEqual({ ok: false, reason: 'rejected' });
+  });
+
+  it('reads the brand in any letter case', async () => {
+    fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(json({ data: { id: 'tok_1', brand: 'visa', last_four: '4242' } }, 201));
+    expect(await tokenizeCard(provider, fields)).toEqual({
+      ok: true,
+      card: { token: 'tok_1', brand: 'VISA', lastFour: '4242' },
+    });
+  });
+
+  it('reports a brand the shop does not take as unsupported', async () => {
+    fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(json({ data: { id: 'tok_1', brand: 'AMEX', last_four: '0005' } }, 201));
+    expect(await tokenizeCard(provider, fields)).toEqual({ ok: false, reason: 'unsupported' });
+  });
+
   it('reports a card the provider turns away as rejected', async () => {
     fetchMock = jest
       .spyOn(globalThis, 'fetch')

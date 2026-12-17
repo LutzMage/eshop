@@ -7,6 +7,10 @@ export interface AppConfig {
 
 export const APP_CONFIG = Symbol('AppConfig');
 
+/** Parsed, so the scheme's letter case doesn't matter. */
+export const isHttpsUrl = (value: string) =>
+  URL.canParse(value) && new URL(value).protocol === 'https:';
+
 /**
  * Reads the env once at startup. Throws naming every missing or invalid variable, so a bad
  * setup stops the API before it serves a request instead of failing on the first checkout.
@@ -19,7 +23,6 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     if (!valid(value)) problems.push(`${name} must be ${rule}`);
     return value;
   };
-  const isHttpsUrl = (value: string) => URL.canParse(value) && new URL(value).protocol === 'https:';
   const isCents = (value: string) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
 
   const apiUrl = read('PAYMENTS_PROVIDER_API_URL', isHttpsUrl, 'an https URL');

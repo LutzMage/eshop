@@ -468,6 +468,19 @@ describe('Delivery step', () => {
     );
   });
 
+  it('does not blame the email when our API refuses another field', async () => {
+    customersReply = async () =>
+      json({ message: ['phone must be a Colombian mobile: 10 digits starting with 3'] }, 400);
+    await openDeliveryStep();
+    fillValidDelivery();
+
+    press('Continue to summary');
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+      "We couldn't save these details. Check them and try again.",
+    );
+  });
+
   it('fills the fields back in from restored progress', async () => {
     await openDeliveryStep({ ...atDelivery, delivery: ana, customerId: 'c1' });
 

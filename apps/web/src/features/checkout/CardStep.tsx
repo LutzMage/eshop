@@ -27,6 +27,7 @@ const FORMAT = {
 };
 const FAILURES = {
   rejected: "The payments provider couldn't verify this card. Check the number and expiry.",
+  unsupported: 'We accept VISA and Mastercard.',
   unreachable: "We couldn't reach the payments provider. Try again.",
 };
 const validate = (fields: CardFields) => validateCard(fields, new Date());

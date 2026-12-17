@@ -3,7 +3,7 @@ import type { CheckoutSettings } from './checkoutApi';
 import type { SavedCard } from './checkoutSlice';
 
 export type TokenizeResult =
-  { ok: true; card: SavedCard } | { ok: false; reason: 'rejected' | 'unreachable' };
+  { ok: true; card: SavedCard } | { ok: false; reason: 'rejected' | 'unsupported' | 'unreachable' };
 
 type Provider = Pick<CheckoutSettings['paymentsProvider'], 'publicKey' | 'cardTokensUrl'>;
 
@@ -33,21 +33,22 @@ export async function tokenizeCard(
   } catch {
     return { ok: false, reason: 'unreachable' };
   }
-  if (!response.ok)
-    // 422 is the provider refusing the card; anything else (a bad key, rate limits) isn't the card.
-    return { ok: false, reason: response.status === 422 ? 'rejected' : 'unreachable' };
+  // 400, 402 and 422 are the provider refusing the card; anything else (a bad key, rate limits) isn't the card.
+  if (!response.ok) {
+    return {
+      ok: false,
+      reason: [400, 402, 422].includes(response.status) ? 'rejected' : 'unreachable',
+    };
+  }
 
   const data = await response
     .json()
     .then((body) => body?.data)
     .catch(() => undefined);
-  const brand = data?.brand;
-  if (
-    typeof data?.id !== 'string' ||
-    (brand !== 'VISA' && brand !== 'MASTERCARD') ||
-    !/^\d{4}$/.test(data.last_four)
-  ) {
+  if (typeof data?.id !== 'string' || !/^\d{4}$/.test(data.last_four)) {
     return { ok: false, reason: 'unreachable' };
   }
+  const brand = String(data.brand).toUpperCase();
+  if (brand !== 'VISA' && brand !== 'MASTERCARD') return { ok: false, reason: 'unsupported' };
   return { ok: true, card: { token: data.id, brand, lastFour: data.last_four } };
 }

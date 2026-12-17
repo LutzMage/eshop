@@ -48,6 +48,33 @@ describe('HttpPaymentsProvider', () => {
     expect(await provider.getCheckout()).toEqual(unavailable);
   });
 
+  it('accepts a link whose scheme is in capitals', async () => {
+    const upper = { ...personalData, permalink: 'HTTPS://provider.test/data.pdf' };
+    fetchMock.mockResolvedValue(
+      json({ data: { presigned_acceptance: acceptance, presigned_personal_data_auth: upper } }),
+    );
+    const result = await provider.getCheckout();
+    expect(result._unsafeUnwrap().personalData).toEqual({
+      token: 'pd-token',
+      url: 'HTTPS://provider.test/data.pdf',
+    });
+  });
+
+  it('says which document is wrong and why', async () => {
+    fetchMock.mockResolvedValue(
+      json({
+        data: {
+          presigned_acceptance: acceptance,
+          presigned_personal_data_auth: { ...personalData, permalink: 'http://provider.test/x' },
+        },
+      }),
+    );
+    const result = await provider.getCheckout();
+    expect(result._unsafeUnwrapErr().cause).toEqual(
+      new Error("The merchant's personal-data authorization has no https link"),
+    );
+  });
+
   it.each([
     ['no body', null],
     ['no data', {}],
