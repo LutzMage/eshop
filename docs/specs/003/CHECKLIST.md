@@ -34,15 +34,15 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 3: Transactions API
 
-- [ ] Domain: `Transaction`, statuses, shipping address, `orderAmounts`, `newReference`, `DEPARTMENTS`, `TransactionError`
-- [ ] Application: `TransactionRepository` port with `settle` on `PENDING` only; `CreateTransaction` and `GetTransaction` as `ResultAsync` chains
-- [ ] Infrastructure: `InMemoryTransactionRepository`
-- [ ] Interface: `POST /api/v1/transactions` (`Idempotency-Key`, `201`/`200`), `GET /api/v1/transactions/:id`, DTOs, Swagger header and errors; `toHttpException` handles the new kinds
-- [ ] `TransactionsModule` registered in `AppModule`
-- [ ] Tests: both use cases on both tracks, `settle` once, HTTP `201`/`200`/`400`/`404`/`409`/`422`
-- [ ] curl against the sandbox: approved with a delivery, declined with stock back, `409`, idempotent repeat, wrong private key settles `ERROR`
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): add transactions with stock reservation and settlement`
+- [x] Domain: `Transaction`, statuses, shipping address, `orderAmounts`, `newReference`, `DEPARTMENTS`, `TransactionError`
+- [x] Application: `TransactionRepository` port with `settle` on `PENDING` only and `setProviderTransactionId`; `SettleTransaction`; `CreateTransaction` and `GetTransaction` as `ResultAsync` chains
+- [x] Infrastructure: `InMemoryTransactionRepository`
+- [x] Interface: `POST /api/v1/transactions` (`Idempotency-Key`, `201`/`200`), `GET /api/v1/transactions/:id`, DTOs, Swagger header and errors; `toHttpException` handles the new kinds
+- [x] `TransactionsModule` registered in `AppModule`
+- [x] Tests: both use cases on both tracks, `settle` once, HTTP `201`/`200`/`400`/`404`/`409`/`422`
+- [x] curl against the sandbox: approved with a delivery, declined with stock back, `409`, idempotent repeat, wrong private key settles `ERROR`
+- [x] API coverage at 80% or more (152 tests; 99.8% statements, 97.6% branches)
+- [x] User commits: `feat(api): add transactions with stock reservation and settlement`
 
 ## Phase 4: Design mockups
 

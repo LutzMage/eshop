@@ -5,15 +5,18 @@ import {
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import type { ResultAsync } from 'neverthrow';
 import type { CheckoutError } from '../checkout/domain/checkout-error.js';
 import type { CustomerError } from '../customers/domain/customer-error.js';
 import type { DeliveryError } from '../deliveries/domain/delivery-error.js';
 import type { ProductError } from '../products/domain/product-error.js';
+import type { TransactionError } from '../transactions/domain/transaction-error.js';
 
 /** Every module's domain errors. One mapper turns them all into HTTP. */
-export type DomainError = ProductError | CheckoutError | CustomerError | DeliveryError;
+export type DomainError =
+  ProductError | CheckoutError | CustomerError | DeliveryError | TransactionError;
 
 const logger = new Logger('HttpErrors');
 
@@ -43,6 +46,21 @@ export function toHttpException(error: DomainError): HttpException {
       logger.error('Delivery repository failed', error.cause);
       return new ServiceUnavailableException(
         'Deliveries are unavailable right now. Try again in a moment.',
+      );
+    case 'unknown_product':
+      return new UnprocessableEntityException(`No product has the id ${error.id}.`);
+    case 'unknown_customer':
+      return new UnprocessableEntityException(`No customer has the id ${error.id}.`);
+    case 'idempotency_conflict':
+      return new UnprocessableEntityException(
+        'This Idempotency-Key was already used for a different order.',
+      );
+    case 'transaction_not_found':
+      return new NotFoundException(`No transaction has the id ${error.id}.`);
+    case 'transactions_unavailable':
+      logger.error('Transaction repository failed', error.cause);
+      return new ServiceUnavailableException(
+        'Orders are unavailable right now. Try again in a moment.',
       );
     case 'customers_unavailable':
       logger.error('Customer repository failed', error.cause);

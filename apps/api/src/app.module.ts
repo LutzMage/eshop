@@ -4,6 +4,7 @@ import { CustomersModule } from './customers/customers.module.js';
 import { type AppConfig, ConfigModule } from './config.js';
 import { DeliveriesModule } from './deliveries/deliveries.module.js';
 import { ProductsModule } from './products/products.module.js';
+import { TransactionsModule } from './transactions/transactions.module.js';
 
 /** The config comes in from outside: `main.ts` loads it from the env, tests pass their own. */
 @Module({})
@@ -17,6 +18,7 @@ export class AppModule {
         CheckoutModule,
         CustomersModule,
         DeliveriesModule,
+        TransactionsModule,
       ],
     };
   }

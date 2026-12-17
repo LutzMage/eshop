@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { CheckoutError } from '../checkout/domain/checkout-error.js';
 import { CustomerError } from '../customers/domain/customer-error.js';
 import { DeliveryError } from '../deliveries/domain/delivery-error.js';
+import { TransactionError } from '../transactions/domain/transaction-error.js';
 import { ProductError } from '../products/domain/product-error.js';
 import { toHttpException } from './to-http-exception.js';
 
@@ -25,6 +26,35 @@ describe('toHttpException', () => {
       error: 'Conflict',
       message: "There aren't enough units of this product left.",
     });
+  });
+
+  it.each([
+    [TransactionError.unknownProduct('p1'), 422, 'No product has the id p1.'],
+    [TransactionError.unknownCustomer('c1'), 422, 'No customer has the id c1.'],
+    [
+      TransactionError.idempotencyConflict(),
+      422,
+      'This Idempotency-Key was already used for a different order.',
+    ],
+    [TransactionError.notFound('t1'), 404, 'No transaction has the id t1.'],
+  ])('maps %o to its status and message', (error, status, message) => {
+    const exception = toHttpException(error);
+    expect(exception.getStatus()).toBe(status);
+    expect(exception.getResponse()).toMatchObject({ statusCode: status, message });
+  });
+
+  it('maps transactions_unavailable to 503, logs the cause and keeps it out of the response', () => {
+    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const cause = new Error('table unreachable');
+
+    const exception = toHttpException(TransactionError.unavailable(cause));
+
+    expect(exception.getStatus()).toBe(503);
+    expect(exception.getResponse()).toMatchObject({
+      message: 'Orders are unavailable right now. Try again in a moment.',
+    });
+    expect(log).toHaveBeenCalledWith('Transaction repository failed', cause);
+    log.mockRestore();
   });
 
   it('maps delivery_not_found to 404 with the id', () => {
