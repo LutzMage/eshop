@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuno checkout: round 3</title>
+<style>
+@font-face{font-family:"Pixelify Sans Variable";src:url(../../node_modules/@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2) format("woff2-variations");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Hanken Grotesk Variable";src:url(../../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2) format("woff2-variations");font-weight:100 900;font-display:swap}
+
+/* The board around the phones: not part of the design. */
+*{box-sizing:border-box}
+body{margin:0;background:#E3E0E8;color:#2A2630;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.intro{max-width:72ch;margin:0 auto;padding:40px 24px 0}
+.intro h1{font-size:22px;font-weight:600;margin:0 0 6px}
+.intro p{margin:0 0 6px;color:#5D5866}
+.option{max-width:1300px;margin:0 auto;padding:44px 24px 8px}
+.option>h2{font-size:19px;font-weight:600;margin:0}
+.option>p{margin:2px 0 0;color:#5D5866;max-width:80ch}
+.board{display:flex;flex-wrap:wrap;gap:48px 44px;padding:32px 10px 24px}
+figure{margin:0;width:375px}
+figcaption{margin-top:28px;padding:0 4px}
+figcaption strong{display:block;font-size:16px;font-weight:600}
+figcaption span{color:#5D5866}
+hr.part{max-width:1300px;margin:40px auto 0;border:0;border-top:1px solid #C9C4D2}
+
+/* ---------- Sampler tokens and shared components ---------- */
+.screen{
+  --linen:#F0EBF5;--linen-hole:#D6CAE5;--thread:#5E2A84;--stitch:#8E66B8;--floss:#B48FD6;--ink:#2E1A3F;--ink-muted:#5F5178;
+  --hoop:#CFA273;--hoop-dark:#9E744A;--hoop-screw:#8A8F99;--photo-bg:#E3D5F1;--tally-hole:#BFAFD6;--error:#A8323A;--success:#2F6B3A;
+  --display:"Pixelify Sans Variable",system-ui,sans-serif;--body:"Hanken Grotesk Variable",system-ui,sans-serif;
+  --dur-base:300ms;--ease-out:cubic-bezier(.2,.7,.2,1);
+  --ring:0 0 0 3px var(--linen),0 0 0 6px var(--thread);
+  position:relative;isolation:isolate;width:375px;height:667px;overflow:hidden;border-radius:30px;
+  box-shadow:0 0 0 10px #1F1C24,0 24px 48px rgba(31,28,36,.28);
+  background-color:var(--linen);background-image:radial-gradient(circle at 3.5px 3.5px,var(--linen-hole) 1.1px,transparent 1.6px);background-size:7px 7px;
+  color:var(--ink);font:400 16px/1.55 var(--body);
+}
+.screen *{margin:0}
+.screen.scrolls{overflow-y:auto;scrollbar-width:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--ink-muted)}
+.small{font-size:14px;line-height:1.4}
+.strong{font-weight:600}
+.title{font:700 30px/1.1 var(--display);color:var(--thread)}
+.heading{font:700 18px/1.2 var(--display);color:var(--thread)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.scrim{position:absolute;inset:0;background:rgb(46 26 63 / .55)}
+.sheet{position:absolute;inset:14px 0 0;display:flex;flex-direction:column;background:var(--linen);border-radius:22px 22px 0 0;animation:up var(--dur-base) var(--ease-out) both}
+.sheet-body{flex:1;overflow-y:auto;scrollbar-width:none;padding:0 20px 24px}
+.sheet-foot{padding:12px 20px 20px;border-top:2px dashed var(--floss)}
+@keyframes up{from{transform:translateY(100%)}}
+
+button{font:inherit;cursor:pointer}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--thread)}
+.text-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 4px;border:0;border-radius:10px;background:transparent;color:var(--thread);font:600 16px/1 var(--body)}
+.primary{display:block;width:100%;padding:17px;border:0;border-radius:14px;background:var(--thread);color:var(--linen);font:600 17px/1 var(--body);outline:2px dashed var(--floss);outline-offset:-7px}
+.primary:active{transform:translateY(1px)}
+.secondary{display:block;width:100%;padding:15px;border:2px dashed var(--stitch);border-radius:14px;background:transparent;color:var(--thread);font:600 17px/1 var(--body)}
+.screen button:focus-visible,.screen a:focus-visible{outline-color:var(--floss);box-shadow:var(--ring)}
+.screen a{color:var(--thread);font-weight:600;text-underline-offset:3px;border-radius:4px}
+
+.mini{flex:none;width:56px;aspect-ratio:1;border-radius:50%;padding:4px;background:var(--hoop);box-shadow:0 0 0 2px var(--hoop-dark),inset 0 0 0 2px var(--hoop-dark)}
+.mini img,.hoop img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--photo-bg)}
+.hoop{position:relative;width:132px;aspect-ratio:1;margin:0 auto;border-radius:50%;padding:8px;background:var(--hoop);box-shadow:0 0 0 3px var(--hoop-dark),inset 0 0 0 3px var(--hoop-dark)}
+.hoop::before{content:"";position:absolute;left:50%;top:-13px;width:26px;height:17px;margin-left:-13px;border-radius:5px;background:var(--hoop-dark)}
+.hoop::after{content:"";position:absolute;left:50%;top:-21px;width:9px;height:10px;margin-left:-4.5px;border-radius:3px;background:var(--hoop-screw)}
+
+.field{display:grid;gap:6px;margin-top:16px}
+.field>label,.field>.label{font-size:14px;line-height:1.4;font-weight:600}
+.field .opt{font-weight:400;color:var(--ink-muted)}
+.input{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px 0 14px;border:2px solid var(--stitch);border-radius:10px;background:var(--linen)}
+.input input,.input select{flex:1;min-width:0;width:100%;height:48px;border:0;padding:0;background:transparent;color:var(--ink);font:400 16px/1 var(--body);outline:0;appearance:none}
+.input:focus-within{border-color:var(--thread);box-shadow:var(--ring)}
+.input.invalid{border-color:var(--error)}
+.input .brand{flex:none;width:44px;height:16px}
+.input .chev{flex:none;width:20px;height:20px;color:var(--thread);pointer-events:none}
+.msg{font-size:14px;line-height:1.4;color:var(--error)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+
+.order{display:flex;align-items:center;gap:14px}
+.order>div{flex:1}
+
+.check{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 0;font-size:16px;line-height:1.45;cursor:pointer}
+.check input{position:absolute;opacity:0;width:24px;height:24px}
+.check .box{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-top:1px;border:2px solid var(--stitch);border-radius:6px;background:var(--linen);color:var(--thread)}
+.check .box svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:0}
+.check input:checked+.box svg{opacity:1}
+.check input:focus-visible+.box{box-shadow:var(--ring)}
+.check.invalid .box{border-color:var(--error)}
+
+.tally{display:flex;gap:2px}
+.tally svg{width:16px;height:16px}
+.tally .x{fill:none;stroke:var(--thread);stroke-width:2.6;stroke-linecap:round}
+.tally .hole{fill:var(--tally-hole)}
+.on-thread{color:var(--linen)}
+.on-thread button{color:var(--linen)}
+.on-thread button:focus-visible{box-shadow:0 0 0 3px var(--thread),0 0 0 6px var(--linen)}
+
+/* ---------- A. Step tally ---------- */
+.a .top{display:flex;justify-content:space-between;align-items:center;margin:8px -8px 0}
+.a .stepline{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:600;color:var(--ink-muted)}
+.a .order{margin-top:16px;padding:12px 0;border-block:2px dashed var(--floss)}
+.a .saved{display:flex;align-items:center;gap:12px;margin-top:20px}
+.a .saved .chip{display:grid;place-items:center;width:58px;height:40px;border:2px solid var(--stitch);border-radius:8px}
+.a .saved .chip svg{width:44px;height:16px}
+.a .verified{display:flex;align-items:center;gap:6px;margin-top:2px;color:var(--success);font-size:14px;font-weight:600}
+.a .verified svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- B. Swatch preview ---------- */
+.b .head{display:flex;align-items:center;gap:6px;padding:10px 8px 10px 20px;border-bottom:2px dashed var(--floss)}
+.b .head h2{flex:1}
+.b .head.back{padding-left:8px}
+.b .orderline{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:14px;line-height:1.4}
+.b .swatch{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:176px;margin-top:14px;padding:16px 18px;border:2px dashed var(--thread);border-radius:14px;
+  background-color:var(--linen);background-image:radial-gradient(circle at 3.5px 3.5px,var(--linen-hole) 1.1px,transparent 1.6px);background-size:7px 7px}
+.b .swatch .chip{width:36px;height:27px;border:2px dashed var(--stitch);border-radius:6px}
+.b .swatch .brand{position:absolute;top:18px;right:18px;width:58px;height:20px}
+.b .swatch .num{font:600 21px/1 var(--body);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.b .swatch .num.ghost{color:var(--ink-muted)}
+.b .swatch .row{display:flex;justify-content:space-between;gap:12px}
+.b .swatch .row p{font-size:14px;line-height:1.35}
+.b .swatch .row b{display:block;font-size:16px;font-weight:600}
+.b .swatch .bad{color:var(--error)}
+.b .swatch .seal{position:absolute;right:16px;bottom:14px;display:flex;align-items:center;gap:6px;color:var(--success);font-size:14px;font-weight:600}
+.b .swatch .seal svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.b .label{margin-top:14px;padding:14px 18px;border:2px dashed var(--thread);border-radius:14px;
+  background-color:var(--linen);background-image:radial-gradient(circle at 3.5px 3.5px,var(--linen-hole) 1.1px,transparent 1.6px);background-size:7px 7px}
+.b .label p{line-height:1.45}
+.b .actions{display:grid;gap:12px;margin-top:20px}
+
+/* ---------- C. Woven labels ---------- */
+.c .sheet{inset:62px 0 0;border-radius:0}
+.c .tabs{position:absolute;top:-40px;left:16px;display:flex;gap:6px}
+.c .tab{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:0;border-radius:6px 6px 0 0;font:600 14px/1 var(--body)}
+.c .tab.on{background:var(--thread);color:var(--linen)}
+.c .tab svg{width:10px;height:10px;fill:none;stroke-width:2.6;stroke-linecap:round}
+.c .tab.on svg{stroke:var(--floss)}
+.c .tab.done svg{stroke:var(--stitch)}
+.c .tab.todo svg{stroke:var(--tally-hole)}
+.c .tab.done{background:var(--linen);color:var(--thread);box-shadow:inset 2px 2px 0 var(--stitch),inset -2px 0 0 var(--stitch)}
+.c .tab.todo{background:var(--linen);color:var(--ink-muted);box-shadow:inset 2px 2px 0 var(--tally-hole),inset -2px 0 0 var(--tally-hole)}
+.c .close{position:absolute;top:-52px;right:12px;background:var(--linen)}
+.c .hem{display:flex;align-items:baseline;gap:8px;margin:8px 0 0;padding:10px 20px 12px;border-top:2px dashed var(--floss);border-bottom:2px dashed var(--floss);font-size:14px}
+.c .hem span:first-child{flex:1;font-weight:600;font-size:16px}
+.c .sheet-body{padding-top:4px}
+.c h2.heading{margin-top:16px}
+.c .saved{margin-top:18px;padding-left:14px;border-left:4px solid var(--thread)}
+.c .saved p:first-child{display:flex;align-items:center;gap:10px;font-weight:600}
+.c .saved svg.brand{width:44px;height:16px}
+
+/* ---------- Summary A. Ledger ---------- */
+.sa .back{padding:6px 12px 22px 12px;background:var(--thread)}
+.sa .back .row{display:flex;justify-content:space-between;align-items:center}
+.sa .back .order{margin:6px 8px 0}
+.sa .back .order .heading{color:var(--linen)}
+.sa .back .order p.small{color:var(--linen)}
+.sa .back .mini{box-shadow:0 0 0 2px var(--hoop-dark),inset 0 0 0 2px var(--hoop-dark),0 0 0 4px var(--thread)}
+.sa .front{position:relative;margin-top:-12px;padding:22px 20px 0;background:var(--linen);border-radius:22px 22px 0 0;animation:up var(--dur-base) var(--ease-out) both}
+.ledger{margin-top:14px}
+.ledger div{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.ledger .lead{flex:1;border-bottom:2px dashed var(--floss);transform:translateY(-5px)}
+.ledger dd{font-variant-numeric:tabular-nums}
+.ledger .total{margin-top:8px;padding-top:12px;border-top:2px solid var(--thread)}
+.ledger .total dt{font-weight:600}
+.ledger .total dd{font-size:24px;line-height:1.2;font-weight:600}
+.facts{margin-top:14px;padding-top:6px;border-top:2px dashed var(--floss)}
+.facts div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:6px 0;font-size:14px;line-height:1.4}
+.facts dt{color:var(--ink-muted)}
+.facts dd{font-weight:600}
+.facts .brand{width:40px;height:14px;vertical-align:-2px;margin-right:6px}
+.consent{margin-top:8px;padding-top:4px;border-top:2px dashed var(--floss)}
+.paybar{position:sticky;bottom:0;margin:12px -20px 0;padding:12px 20px 20px;background:var(--linen);border-top:2px dashed var(--floss)}
+
+/* ---------- Summary B. Hanging tag ---------- */
+.sb .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 0}
+.sb .hoop{margin-top:24px}
+.sb .front{position:relative;margin-top:56px;padding:0 20px;background:var(--linen);border-radius:22px 22px 0 0;animation:up var(--dur-base) var(--ease-out) both}
+.sb .tag{position:relative;top:-22px;width:262px;margin:0 auto -6px;padding:30px 20px 14px;border:2px solid var(--thread);border-radius:14px 14px 14px 14px;background:var(--linen)}
+.sb .tag::before{content:"";position:absolute;top:9px;left:50%;width:12px;height:12px;margin-left:-6px;border:2px solid var(--thread);border-radius:50%;background:var(--linen)}
+.sb .thread{position:absolute;top:-34px;left:50%;width:2px;height:45px;margin-left:-1px;background:var(--thread)}
+.sb .tag .ledger{margin-top:0}
+.sb .tag .ledger div{padding:3px 0;font-size:15px}
+.sb .tag .ledger .total{margin-top:6px;padding-top:8px;border-top:2px dashed var(--thread)}
+.sb .tag .ledger .total dd{font-size:24px}
+
+/* ---------- Summary C. Checklist seam ---------- */
+.sc .back{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 20px;background:var(--thread)}
+.sc .front{position:absolute;inset:62px 0 0;display:flex;flex-direction:column;background:var(--linen);border-radius:22px 22px 0 0;animation:up var(--dur-base) var(--ease-out) both}
+.sc .list{flex:1;overflow-y:auto;scrollbar-width:none;padding:18px 20px 8px}
+.seam{position:relative;margin-top:10px;padding:0;list-style:none}
+.seam li:not(:last-child)::after{content:"";position:absolute;left:11px;top:34px;bottom:-8px;border-left:2px dashed var(--floss)}
+.seam li{position:relative;display:flex;gap:14px;padding:8px 0}
+.seam .dot{position:relative;flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--linen);color:var(--thread)}
+.seam .dot svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.seam li>div{flex:1;min-width:0}
+.seam .line{display:flex;justify-content:space-between;gap:10px}
+.seam .check{padding:0;min-height:0;margin-left:-38px;gap:14px}
+.seam li.ask{padding:10px 0 10px 38px}
+.sc .foot{padding:12px 20px 18px;border-top:2px dashed var(--floss)}
+.sc .sums{margin-bottom:12px}
+.sc .sums div{display:flex;justify-content:space-between;font-size:14px;line-height:1.5}
+.sc .sums .total{align-items:baseline;margin-top:4px;font-size:16px;font-weight:600}
+.sc .sums .total dd{font-size:24px;line-height:1.2}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x16" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="visa" viewBox="0 0 48 16"><text x="24" y="13.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-style="italic" font-weight="900" fill="#1A1F71" stroke="none" letter-spacing=".5">VISA</text></symbol>
+  </defs>
+</svg>
+
+<section class="intro">
+  <h1>Yuno checkout: round 3</h1>
+  <p>Three options for the checkout modal and three for the summary, at iPhone SE size (375 × 667), with real shop data: one Kurama, $ 160.000, plus the $ 3.000 base fee and $ 12.000 delivery.</p>
+  <p>Every option uses the Sampler tokens, fonts and stitches; they differ in what the one bold element is. Phones that are taller than the screen scroll. The fields are real inputs, so you can tab through them.</p>
+  <p>Only VISA is shown; Mastercard's logo takes the same place in the number field.</p>
+  <p><strong>Chosen: modal C (woven labels) and summary B (hanging tag).</strong> Recorded in the sampler-design skill.</p>
+</section>
+
+<!-- ================= MODAL A ================= -->
+<section class="option">
+  <h2>Modal A. Step tally</h2>
+  <p>Progress is shown with the stock tally's X stitches: one cell per step, stitched once you reach it. The product sits in a small hoop at the top, and Continue stays pinned to the bottom of the sheet.</p>
+  <div class="board">
+
+    <figure>
+      <div class="screen a">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="a1-t">
+          <div class="sheet-body">
+            <div class="top"><span></span><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+            <h2 class="title" id="a1-t">Card details<span class="sr">, step 1 of 2</span></h2>
+            <p class="stepline" aria-hidden="true"><span class="tally"><svg viewBox="0 0 16 16"><use class="x" href="#i-x16"/></svg><svg viewBox="0 0 16 16"><circle class="hole" cx="8" cy="8" r="2.4"/></svg></span>Step 1 of 2</p>
+            <div class="order"><span class="mini"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></span><div><p class="strong">Kurama</p><p class="small muted">1 unit</p></div><p class="strong">$ 160.000</p></div>
+            <div class="field"><label for="a1-n">Card number</label><div class="input"><input id="a1-n" value="4242 4242 4242 4242" inputmode="numeric" autocomplete="cc-number"><svg class="brand" role="img" aria-label="VISA"><use href="#visa"/></svg></div></div>
+            <div class="pair">
+              <div class="field"><label for="a1-e">Expiry</label><div class="input invalid"><input id="a1-e" value="05/26" inputmode="numeric" aria-invalid="true" aria-describedby="a1-em"></div><p class="msg" id="a1-em">This card has expired.</p></div>
+              <div class="field"><label for="a1-c">CVC</label><div class="input"><input id="a1-c" value="123" inputmode="numeric"></div></div>
+            </div>
+            <div class="field"><label for="a1-h">Name on card</label><div class="input"><input id="a1-h" value="Ana María Rojas"></div></div>
+          </div>
+          <div class="sheet-foot"><button class="primary">Continue to delivery</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Card step, expired card</strong><span>The VISA logo appears in the field as soon as the number starts with 4.</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen a">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="a2-t">
+          <div class="sheet-body">
+            <div class="top"><span></span><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+            <h2 class="title" id="a2-t">Card details<span class="sr">, step 1 of 2</span></h2>
+            <p class="stepline" aria-hidden="true"><span class="tally"><svg viewBox="0 0 16 16"><use class="x" href="#i-x16"/></svg><svg viewBox="0 0 16 16"><circle class="hole" cx="8" cy="8" r="2.4"/></svg></span>Step 1 of 2</p>
+            <div class="order"><span class="mini"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></span><div><p class="strong">Kurama</p><p class="small muted">1 unit</p></div><p class="strong">$ 160.000</p></div>
+            <div class="saved">
+              <span class="chip"><svg role="img" aria-label="VISA"><use href="#visa"/></svg></span>
+              <div><p class="strong">VISA ending in 4242</p><p class="verified"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>Checked by the payments provider</p></div>
+            </div>
+            <button class="secondary" style="margin-top:20px">Use a different card</button>
+          </div>
+          <div class="sheet-foot"><button class="primary">Continue to delivery</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Card step, card saved</strong><span>What "Back to card" shows after tokenizing. No card fields until "Use a different card".</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen a">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="a3-t">
+          <div class="sheet-body">
+            <div class="top"><button class="text-btn"><svg class="i"><use href="#i-back"/></svg>Back to card</button><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+            <h2 class="title" id="a3-t">Delivery details<span class="sr">, step 2 of 2</span></h2>
+            <p class="stepline" aria-hidden="true"><span class="tally"><svg viewBox="0 0 16 16"><use class="x" href="#i-x16"/></svg><svg viewBox="0 0 16 16"><use class="x" href="#i-x16"/></svg></span>Step 2 of 2</p>
+            <div class="order"><span class="mini"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></span><div><p class="strong">Kurama</p><p class="small muted">1 unit</p></div><p class="strong">$ 160.000</p></div>
+            <div class="field"><label for="a3-n">Full name</label><div class="input"><input id="a3-n" value="Ana María Rojas" autocomplete="name"></div></div>
+            <div class="field"><label for="a3-e">Email</label><div class="input"><input id="a3-e" value="ana.rojas@example.com" autocomplete="email"></div></div>
+            <div class="field"><label for="a3-m">Mobile</label><div class="input invalid"><input id="a3-m" value="300 123 456" inputmode="numeric" aria-invalid="true" aria-describedby="a3-mm"></div><p class="msg" id="a3-mm">Enter a mobile number: 10 digits starting with 3.</p></div>
+            <div class="field"><label for="a3-a">Address</label><div class="input"><input id="a3-a" value="Carrera 7 # 45-12"></div></div>
+            <div class="field"><label for="a3-o">Apartment or notes <span class="opt">(optional)</span></label><div class="input"><input id="a3-o" value="Apto 301"></div></div>
+            <div class="pair">
+              <div class="field"><label for="a3-c">City</label><div class="input"><input id="a3-c" value="Bogotá"></div></div>
+              <div class="field"><label for="a3-d">Department</label><div class="input"><select id="a3-d"><option>Bogotá D.C.</option><option>Antioquia</option></select><svg class="chev i"><use href="#i-down"/></svg></div></div>
+            </div>
+          </div>
+          <div class="sheet-foot"><button class="primary">Continue to summary</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Delivery step, mobile too short</strong><span>Both cells stitched. The form scrolls under the pinned button.</span></figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ================= MODAL B ================= -->
+<section class="option">
+  <h2>Modal B. Swatch preview</h2>
+  <p>A stitched swatch at the top echoes what you type: the card on the card step, a shipping label on the delivery step. Continue sits at the end of the form, so on an iPhone SE it is reached by scrolling.</p>
+  <div class="board">
+
+    <figure>
+      <div class="screen b">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="b1-t">
+          <div class="head"><h2 class="heading" id="b1-t">Card details<span class="sr">, step 1 of 2</span></h2><p class="small muted" aria-hidden="true">Step 1 of 2</p><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+          <div class="sheet-body">
+            <p class="orderline"><span class="strong">Kurama</span><span class="muted">1 unit, $ 160.000</span></p>
+            <div class="swatch" aria-hidden="true">
+              <span class="chip"></span><svg class="brand"><use href="#visa"/></svg>
+              <p class="num">4242 4242 4242 4242</p>
+              <div class="row"><p>Name<b>Ana María Rojas</b></p><p>Expires<b class="bad">05/26</b></p></div>
+            </div>
+            <div class="field"><label for="b1-n">Card number</label><div class="input"><input id="b1-n" value="4242 4242 4242 4242" inputmode="numeric"><svg class="brand" role="img" aria-label="VISA"><use href="#visa"/></svg></div></div>
+            <div class="pair">
+              <div class="field"><label for="b1-e">Expiry</label><div class="input invalid"><input id="b1-e" value="05/26" aria-invalid="true" aria-describedby="b1-em"></div><p class="msg" id="b1-em">This card has expired.</p></div>
+              <div class="field"><label for="b1-c">CVC</label><div class="input"><input id="b1-c" value="123"></div></div>
+            </div>
+            <div class="field"><label for="b1-h">Name on card</label><div class="input"><input id="b1-h" value="Ana María Rojas"></div></div>
+            <button class="primary" style="margin-top:24px">Continue to delivery</button>
+          </div>
+        </section>
+      </div>
+      <figcaption><strong>Card step, expired card</strong><span>The swatch repeats the number in groups of 4 and marks the bad expiry. The card's details stay out of the store either way: the swatch reads the form's own state.</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen b">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="b2-t">
+          <div class="head"><h2 class="heading" id="b2-t">Card details<span class="sr">, step 1 of 2</span></h2><p class="small muted" aria-hidden="true">Step 1 of 2</p><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+          <div class="sheet-body">
+            <p class="orderline"><span class="strong">Kurama</span><span class="muted">1 unit, $ 160.000</span></p>
+            <div class="swatch">
+              <span class="chip" aria-hidden="true"></span><svg class="brand" role="img" aria-label="VISA"><use href="#visa"/></svg>
+              <p class="num ghost" aria-label="Card ending in 4242">•••• •••• •••• 4242</p>
+              <div class="row"><p>VISA ending in 4242</p></div>
+              <p class="seal"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>Checked</p>
+            </div>
+            <div class="actions">
+              <button class="primary">Continue to delivery</button>
+              <button class="secondary">Use a different card</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <figcaption><strong>Card step, card saved</strong><span>The swatch keeps only the last four digits; the provider's check is stitched in green.</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen b">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="b3-t">
+          <div class="head back"><button class="icon-btn" aria-label="Back to card"><svg class="i"><use href="#i-back"/></svg></button><h2 class="heading" id="b3-t">Delivery details<span class="sr">, step 2 of 2</span></h2><p class="small muted" aria-hidden="true">Step 2 of 2</p><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+          <div class="sheet-body">
+            <p class="orderline"><span class="strong">Kurama</span><span class="muted">1 unit, $ 160.000</span></p>
+            <div class="label" aria-hidden="true">
+              <p class="small muted">Ship to</p>
+              <p class="strong">Ana María Rojas</p>
+              <p>Carrera 7 # 45-12, Apto 301</p>
+              <p>Bogotá, Bogotá D.C.</p>
+            </div>
+            <div class="field"><label for="b3-n">Full name</label><div class="input"><input id="b3-n" value="Ana María Rojas"></div></div>
+            <div class="field"><label for="b3-e">Email</label><div class="input"><input id="b3-e" value="ana.rojas@example.com"></div></div>
+            <div class="field"><label for="b3-m">Mobile</label><div class="input invalid"><input id="b3-m" value="300 123 456" aria-invalid="true" aria-describedby="b3-mm"></div><p class="msg" id="b3-mm">Enter a mobile number: 10 digits starting with 3.</p></div>
+            <div class="field"><label for="b3-a">Address</label><div class="input"><input id="b3-a" value="Carrera 7 # 45-12"></div></div>
+            <div class="field"><label for="b3-o">Apartment or notes <span class="opt">(optional)</span></label><div class="input"><input id="b3-o" value="Apto 301"></div></div>
+            <div class="pair">
+              <div class="field"><label for="b3-c">City</label><div class="input"><input id="b3-c" value="Bogotá"></div></div>
+              <div class="field"><label for="b3-d">Department</label><div class="input"><select id="b3-d"><option>Bogotá D.C.</option></select><svg class="chev i"><use href="#i-down"/></svg></div></div>
+            </div>
+            <button class="primary" style="margin-top:24px">Continue to summary</button>
+          </div>
+        </section>
+      </div>
+      <figcaption><strong>Delivery step, mobile too short</strong><span>The label shows the address as the courier will read it. "Back to card" is the arrow in the header.</span></figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ================= MODAL C ================= -->
+<section class="option">
+  <h2>Modal C. Woven labels</h2>
+  <p>The sheet is a piece of cloth with two woven labels sewn on its top edge, one per step: filled for the step you're on, outlined once done (and tappable to go back), faint before you reach it. The product runs along the hem.</p>
+  <div class="board">
+
+    <figure>
+      <div class="screen c">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="c1-t">
+          <nav class="tabs" aria-label="Checkout steps"><span class="tab on" aria-current="step"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg>1 Card<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg></span><span class="tab todo"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg>2 Delivery<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg></span></nav>
+          <button class="icon-btn close" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button>
+          <p class="hem"><span>Kurama</span><span class="muted">1 unit</span><span class="strong">$ 160.000</span></p>
+          <div class="sheet-body">
+            <h2 class="heading" id="c1-t">Card details<span class="sr">, step 1 of 2</span></h2>
+            <div class="field"><label for="c1-n">Card number</label><div class="input"><input id="c1-n" value="4242 4242 4242 4242" inputmode="numeric"><svg class="brand" role="img" aria-label="VISA"><use href="#visa"/></svg></div></div>
+            <div class="pair">
+              <div class="field"><label for="c1-e">Expiry</label><div class="input invalid"><input id="c1-e" value="05/26" aria-invalid="true" aria-describedby="c1-em"></div><p class="msg" id="c1-em">This card has expired.</p></div>
+              <div class="field"><label for="c1-c">CVC</label><div class="input"><input id="c1-c" value="123"></div></div>
+            </div>
+            <div class="field"><label for="c1-h">Name on card</label><div class="input"><input id="c1-h" value="Ana María Rojas"></div></div>
+          </div>
+          <div class="sheet-foot"><button class="primary">Continue to delivery</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Card step, expired card</strong><span>The labels replace the step counter; the heading still says the step for screen readers.</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen c">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="c2-t">
+          <nav class="tabs" aria-label="Checkout steps"><span class="tab on" aria-current="step"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg>1 Card<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg></span><span class="tab todo"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg>2 Delivery<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg></span></nav>
+          <button class="icon-btn close" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button>
+          <p class="hem"><span>Kurama</span><span class="muted">1 unit</span><span class="strong">$ 160.000</span></p>
+          <div class="sheet-body">
+            <h2 class="heading" id="c2-t">Card details<span class="sr">, step 1 of 2</span></h2>
+            <div class="saved">
+              <p><svg class="brand" role="img" aria-label="VISA"><use href="#visa"/></svg>VISA ending in 4242</p>
+              <p class="small muted">Checked by the payments provider. Only the last four digits are kept.</p>
+            </div>
+            <button class="secondary" style="margin-top:20px">Use a different card</button>
+          </div>
+          <div class="sheet-foot"><button class="primary">Continue to delivery</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Card step, card saved</strong><span>The saved card is marked with a thread-colored stitch line on its left, not a box.</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="screen c">
+        <div class="scrim"></div>
+        <section class="sheet" role="dialog" aria-labelledby="c3-t">
+          <nav class="tabs" aria-label="Checkout steps"><button class="tab done"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg>1 Card<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg></button><span class="tab on" aria-current="step"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg>2 Delivery<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x16"/></svg></span></nav>
+          <button class="icon-btn close" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button>
+          <p class="hem"><span>Kurama</span><span class="muted">1 unit</span><span class="strong">$ 160.000</span></p>
+          <div class="sheet-body">
+            <h2 class="heading" id="c3-t">Delivery details<span class="sr">, step 2 of 2</span></h2>
+            <div class="field"><label for="c3-n">Full name</label><div class="input"><input id="c3-n" value="Ana María Rojas"></div></div>
+            <div class="field"><label for="c3-e">Email</label><div class="input"><input id="c3-e" value="ana.rojas@example.com"></div></div>
+            <div class="field"><label for="c3-m">Mobile</label><div class="input invalid"><input id="c3-m" value="300 123 456" aria-invalid="true" aria-describedby="c3-mm"></div><p class="msg" id="c3-mm">Enter a mobile number: 10 digits starting with 3.</p></div>
+            <div class="field"><label for="c3-a">Address</label><div class="input"><input id="c3-a" value="Carrera 7 # 45-12"></div></div>
+            <div class="field"><label for="c3-o">Apartment or notes <span class="opt">(optional)</span></label><div class="input"><input id="c3-o" value="Apto 301"></div></div>
+            <div class="pair">
+              <div class="field"><label for="c3-c">City</label><div class="input"><input id="c3-c" value="Bogotá"></div></div>
+              <div class="field"><label for="c3-d">Department</label><div class="input"><select id="c3-d"><option>Bogotá D.C.</option></select><svg class="chev i"><use href="#i-down"/></svg></div></div>
+            </div>
+          </div>
+          <div class="sheet-foot"><button class="primary">Continue to summary</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Delivery step, mobile too short</strong><span>"1 Card" is now an outlined label you can press: it is the "Back to card" button.</span></figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<hr class="part">
+
+<!-- ================= SUMMARY A ================= -->
+<section class="option">
+  <h2>Summaries</h2>
+  <p>The backdrop's back layer keeps the order in view; the front layer slides up with the amounts, the two documents and Pay. Each shows the second box unticked after pressing Pay.</p>
+  <div class="board">
+
+    <figure>
+      <div class="screen scrolls sa">
+        <div class="back on-thread">
+          <div class="row"><button class="text-btn"><svg class="i"><use href="#i-back"/></svg>Back to delivery</button><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+          <div class="order"><span class="mini"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></span><div><p class="heading">Kurama</p><p class="small">1 unit</p></div></div>
+        </div>
+        <section class="front" aria-labelledby="sa-t">
+          <h2 class="title" id="sa-t">Summary</h2>
+          <dl class="ledger">
+            <div><dt>Kurama, 1 unit</dt><span class="lead"></span><dd>$ 160.000</dd></div>
+            <div><dt>Base fee</dt><span class="lead"></span><dd>$ 3.000</dd></div>
+            <div><dt>Delivery fee</dt><span class="lead"></span><dd>$ 12.000</dd></div>
+            <div class="total"><dt>Total</dt><span class="lead"></span><dd>$ 175.000</dd></div>
+          </dl>
+          <dl class="facts">
+            <div><dt>Paying with</dt><dd><svg class="brand" role="img" aria-label="VISA"><use href="#visa"/></svg>VISA ending in 4242</dd></div>
+            <div><dt>Delivering to</dt><dd>Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.</dd></div>
+          </dl>
+          <div class="consent">
+            <label class="check"><input type="checkbox" checked><span class="box"><svg viewBox="0 0 16 16"><use href="#i-x16"/></svg></span><span>I accept the <a href="#">end-user policy</a></span></label>
+            <label class="check invalid"><input type="checkbox" aria-describedby="sa-err"><span class="box"><svg viewBox="0 0 16 16"><use href="#i-x16"/></svg></span><span>I authorize the use of my <a href="#">personal data</a></span></label>
+            <p class="msg" id="sa-err">Accept both documents to pay.</p>
+          </div>
+          <div class="paybar"><button class="primary">Pay $ 175.000</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Summary A. Ledger</strong><span>A purple back layer holds the product. Running-stitch leaders tie each label to its amount, and a solid thread rule sets off the total. The boxes are ticked with an X stitch.</span></figcaption>
+    </figure>
+
+    <!-- ================= SUMMARY B ================= -->
+    <figure>
+      <div class="screen scrolls sb">
+        <div class="bar"><button class="text-btn"><svg class="i"><use href="#i-back"/></svg>Back to delivery</button><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+        <div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt="Kurama"></div>
+        <section class="front" aria-labelledby="sb-t">
+          <div class="tag">
+            <span class="thread" aria-hidden="true"></span>
+            <h2 class="sr" id="sb-t">Summary</h2>
+            <dl class="ledger">
+              <div><dt>Kurama, 1 unit</dt><span class="lead"></span><dd>$ 160.000</dd></div>
+              <div><dt>Base fee</dt><span class="lead"></span><dd>$ 3.000</dd></div>
+              <div><dt>Delivery fee</dt><span class="lead"></span><dd>$ 12.000</dd></div>
+              <div class="total"><dt>Total</dt><span class="lead"></span><dd>$ 175.000</dd></div>
+            </dl>
+          </div>
+          <dl class="facts">
+            <div><dt>Paying with</dt><dd><svg class="brand" role="img" aria-label="VISA"><use href="#visa"/></svg>VISA ending in 4242</dd></div>
+            <div><dt>Delivering to</dt><dd>Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.</dd></div>
+          </dl>
+          <div class="consent">
+            <label class="check"><input type="checkbox" checked><span class="box"><svg viewBox="0 0 16 16"><use href="#i-x16"/></svg></span><span>I accept the <a href="#">end-user policy</a></span></label>
+            <label class="check invalid"><input type="checkbox" aria-describedby="sb-err"><span class="box"><svg viewBox="0 0 16 16"><use href="#i-x16"/></svg></span><span>I authorize the use of my <a href="#">personal data</a></span></label>
+            <p class="msg" id="sb-err">Accept both documents to pay.</p>
+          </div>
+          <div class="paybar"><button class="primary">Pay $ 175.000</button></div>
+        </section>
+      </div>
+      <figcaption><strong>Summary B. Hanging tag</strong><span>The product stays in its hoop on the linen. The amounts are a price tag hanging from it on a thread, like at a craft fair. Card and address sit under the tag.</span></figcaption>
+    </figure>
+
+    <!-- ================= SUMMARY C ================= -->
+    <figure>
+      <div class="screen sc">
+        <div class="back on-thread"><button class="text-btn"><svg class="i"><use href="#i-back"/></svg>Back to delivery</button><button class="icon-btn" aria-label="Close checkout"><svg class="i"><use href="#i-close"/></svg></button></div>
+        <section class="front" aria-labelledby="sc-t">
+          <div class="list">
+            <h2 class="title" id="sc-t">Almost done</h2>
+            <ol class="seam">
+              <li><span class="dot"><svg viewBox="0 0 24 24" aria-label="Done" role="img"><use href="#i-check"/></svg></span><div class="line"><span><b>Kurama</b><br><span class="small muted">1 unit</span></span><span class="strong">$ 160.000</span></div></li>
+              <li><span class="dot"><svg viewBox="0 0 24 24" aria-label="Done" role="img"><use href="#i-check"/></svg></span><div><p class="strong">VISA ending in 4242</p><p class="small muted">Checked by the payments provider</p></div></li>
+              <li><span class="dot"><svg viewBox="0 0 24 24" aria-label="Done" role="img"><use href="#i-check"/></svg></span><div><p class="strong">Ana María Rojas</p><p class="small muted">Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.</p></div></li>
+              <li class="ask"><label class="check"><input type="checkbox" checked><span class="box"><svg viewBox="0 0 16 16"><use href="#i-x16"/></svg></span><span>I accept the <a href="#">end-user policy</a></span></label></li>
+              <li class="ask"><div><label class="check invalid"><input type="checkbox" aria-describedby="sc-err"><span class="box"><svg viewBox="0 0 16 16"><use href="#i-x16"/></svg></span><span>I authorize the use of my <a href="#">personal data</a></span></label><p class="msg" id="sc-err" style="padding-top:4px">Accept both documents to pay.</p></div></li>
+            </ol>
+          </div>
+          <div class="foot">
+            <dl class="sums">
+              <div><dt>Base fee</dt><dd>$ 3.000</dd></div>
+              <div><dt>Delivery fee</dt><dd>$ 12.000</dd></div>
+              <div class="total"><dt>Total</dt><dd>$ 175.000</dd></div>
+            </dl>
+            <button class="primary">Pay $ 175.000</button>
+          </div>
+        </section>
+      </div>
+      <figcaption><strong>Summary C. Checklist seam</strong><span>A seam runs through everything already done, each with a stitched check, and ends at the two boxes still to tick. The fees and total stay pinned above Pay, so the whole summary fits without scrolling.</span></figcaption>
+    </figure>
+
+  </div>
+</section>
+
+</body>
+</html>

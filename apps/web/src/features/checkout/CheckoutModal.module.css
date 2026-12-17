@@ -1,0 +1,167 @@
+/* The dialog fills the screen and stays see-through; the sheet inside is the cloth. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(46 26 63 / 0.55);
+}
+
+/* The page behind doesn't scroll while the checkout is open. */
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.sheet {
+  position: absolute;
+  inset: 62px 0 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--linen);
+  animation: slide-up var(--dur-base) var(--ease-out);
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (min-width: 720px) {
+  .sheet {
+    inset: 96px auto auto 50%;
+    width: 480px;
+    max-height: calc(100% - 144px);
+    translate: -50% 0;
+  }
+}
+
+/* Woven labels sewn on the sheet's top edge. */
+.labels {
+  position: absolute;
+  bottom: 100%;
+  left: var(--space-4);
+  display: flex;
+  gap: 6px;
+}
+
+.current,
+.done,
+.todo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  font: 600 14px/1 var(--font-body);
+}
+
+.current {
+  background: var(--thread);
+  color: var(--linen);
+  stroke: var(--floss);
+}
+
+.done {
+  background: var(--linen);
+  color: var(--thread);
+  stroke: var(--stitch);
+  box-shadow:
+    inset 2px 2px 0 var(--stitch),
+    inset -2px 0 0 var(--stitch);
+  cursor: pointer;
+}
+
+.todo {
+  background: var(--linen);
+  color: var(--ink-muted);
+  stroke: var(--tally-hole);
+  box-shadow:
+    inset 2px 2px 0 var(--tally-hole),
+    inset -2px 0 0 var(--tally-hole);
+}
+
+.stitch {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.close {
+  position: absolute;
+  top: -52px;
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--linen);
+  color: var(--thread);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* The product runs along the hem. */
+.hem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: 10px var(--space-5) var(--space-3);
+  border-block: var(--running-stitch);
+  font-size: 14px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quantity {
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  color: var(--ink-muted);
+}

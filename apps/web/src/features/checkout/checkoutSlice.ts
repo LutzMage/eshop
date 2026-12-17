@@ -1,21 +1,92 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createAction, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+export type CheckoutStep = 'product' | 'card' | 'delivery' | 'summary';
 export type CheckoutIntent = { productId: string; quantity: number };
 
-type CheckoutState = { intent: CheckoutIntent | null };
+/** What the payments provider returns for a card. The number and CVC never reach the store. */
+export type SavedCard = { token: string; brand: 'VISA' | 'MASTERCARD'; lastFour: string };
 
-const initialState: CheckoutState = { intent: null };
+export type DeliveryDetails = {
+  fullName: string;
+  email: string;
+  phone: string;
+  address: string;
+  /** Apartment or notes; empty when left blank. */
+  addressNotes: string;
+  city: string;
+  department: string;
+};
 
-// Spec 002 opens the card and delivery modal from `started`.
+export type CheckoutState = {
+  step: CheckoutStep;
+  intent: CheckoutIntent | null;
+  card: SavedCard | null;
+  delivery: DeliveryDetails | null;
+  customerId: string | null;
+};
+
+export const initialCheckout: CheckoutState = {
+  step: 'product',
+  intent: null,
+  card: null,
+  delivery: null,
+  customerId: null,
+};
+
 const checkoutSlice = createSlice({
   name: 'checkout',
-  initialState,
+  initialState: initialCheckout,
   reducers: {
-    started(state, action: PayloadAction<CheckoutIntent>) {
-      state.intent = action.payload;
+    started: (_state, action: PayloadAction<CheckoutIntent>) => ({
+      ...initialCheckout,
+      step: 'card',
+      intent: action.payload,
+    }),
+    cardSaved(state, action: PayloadAction<SavedCard>) {
+      if (!state.intent) return;
+      state.card = action.payload;
+      state.step = 'delivery';
     },
+    /** A different card is entered on the card step, whichever step this came from. */
+    cardCleared(state) {
+      if (!state.intent) return;
+      state.card = null;
+      state.step = 'card';
+    },
+    /** The delivery fields as typed, so a refresh or "1 Card" keeps them before Continue. */
+    deliveryDrafted(state, action: PayloadAction<DeliveryDetails>) {
+      if (state.step === 'delivery') state.delivery = action.payload;
+    },
+    deliverySaved(state, action: PayloadAction<{ delivery: DeliveryDetails; customerId: string }>) {
+      if (state.step !== 'delivery' || !state.card) return;
+      state.delivery = action.payload.delivery;
+      state.customerId = action.payload.customerId;
+      state.step = 'summary';
+    },
+    backToCard(state) {
+      if (state.intent) state.step = 'card';
+    },
+    backToDelivery(state) {
+      if (state.card) state.step = 'delivery';
+    },
+    closed: () => initialCheckout,
   },
 });
 
-export const { started } = checkoutSlice.actions;
+/** Pay with both documents accepted. Spec 003 sends the transaction from it. */
+export const paymentRequested = createAction<{
+  acceptanceToken: string;
+  personalDataToken: string;
+}>('checkout/paymentRequested');
+
+export const {
+  started,
+  cardSaved,
+  cardCleared,
+  deliveryDrafted,
+  deliverySaved,
+  backToCard,
+  backToDelivery,
+  closed,
+} = checkoutSlice.actions;
 export const checkoutReducer = checkoutSlice.reducer;

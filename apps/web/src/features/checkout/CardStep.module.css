@@ -1,0 +1,33 @@
+.brand {
+  flex: none;
+  width: 44px;
+  height: 16px;
+}
+
+/* The saved card: a stitch line on its left, not a box. */
+.saved {
+  margin-top: 18px;
+  padding-left: 14px;
+  border-left: 4px solid var(--thread);
+}
+
+.savedCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.savedCard svg {
+  flex: none;
+}
+
+.note {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.swap {
+  margin-top: var(--space-5);
+}

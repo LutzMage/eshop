@@ -4,12 +4,13 @@ import { errAsync } from 'neverthrow';
 import request from 'supertest';
 import { AppModule } from '../app.module.js';
 import { configureApp } from '../configure-app.js';
+import { TEST_CONFIG } from '../../test/test-config.js';
 import { PRODUCT_REPOSITORY, type ProductRepository } from './application/product-repository.js';
 import { ProductError } from './domain/product-error.js';
 import { PRODUCT_SEED } from './infrastructure/seed/products.js';
 
 async function createApp(repository?: ProductRepository): Promise<INestApplication> {
-  const builder = Test.createTestingModule({ imports: [AppModule] });
+  const builder = Test.createTestingModule({ imports: [AppModule.register(TEST_CONFIG)] });
   if (repository) builder.overrideProvider(PRODUCT_REPOSITORY).useValue(repository);
   const app = (await builder.compile()).createNestApplication({ logger: false });
   configureApp(app);
@@ -100,11 +101,13 @@ describe('Products API', () => {
 
     it('documents the three endpoints, the Product schema and the error responses', async () => {
       const { body: doc } = await api().get('/api/docs-json').expect(200);
-      expect(Object.keys(doc.paths).sort()).toEqual([
-        '/api/v1/products',
-        '/api/v1/products/{id}',
-        '/api/v1/products/{id}/stock',
-      ]);
+      expect(Object.keys(doc.paths)).toEqual(
+        expect.arrayContaining([
+          '/api/v1/products',
+          '/api/v1/products/{id}',
+          '/api/v1/products/{id}/stock',
+        ]),
+      );
       expect(doc.components.schemas.Product.required).toEqual(
         expect.arrayContaining(['id', 'slug', 'priceInCents', 'stock']),
       );

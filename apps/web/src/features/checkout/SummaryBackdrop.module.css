@@ -1,0 +1,286 @@
+/* The back layer: the linen weave, covering the whole screen and scrolling as one. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background-color: var(--linen);
+  background-image: radial-gradient(
+    circle at 3.5px 3.5px,
+    var(--linen-hole) 1.1px,
+    transparent 1.6px
+  );
+  background-size: 7px 7px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 480px);
+  min-height: 100%;
+  margin: 0 auto;
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) var(--space-3) var(--space-6);
+}
+
+.back,
+.close {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--thread);
+  cursor: pointer;
+}
+
+.back {
+  gap: var(--space-1);
+  padding: 0 10px 0 var(--space-1);
+  border-radius: 10px;
+  font: 600 16px/1 var(--font-body);
+}
+
+.close {
+  justify-content: center;
+  width: 44px;
+  border-radius: 50%;
+}
+
+.back svg,
+.close svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The front layer slides up over the back one; Pay stays pinned at its bottom. */
+.front {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 56px;
+  padding: 0 var(--space-5);
+  border-radius: 22px 22px 0 0;
+  background: var(--linen);
+  animation: slide-up var(--dur-base) var(--ease-out);
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.status {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  color: var(--ink-muted);
+}
+
+/* The price tag, hanging on a thread from the bottom of the hoop. */
+.tag {
+  position: relative;
+  top: -22px;
+  width: 262px;
+  margin: 0 auto -6px;
+  padding: 30px var(--space-5) 14px;
+  border: 2px solid var(--thread);
+  border-radius: 14px;
+  background: var(--linen);
+}
+
+/* The punched hole the thread goes through. */
+.tag::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  translate: -50% 0;
+  border: 2px solid var(--thread);
+  border-radius: 50%;
+  background: var(--linen);
+}
+
+.thread {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  width: 2px;
+  height: 45px;
+  translate: -50% 0;
+  background: var(--thread);
+}
+
+.amounts div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 3px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* Each label runs into its amount along a running stitch. */
+.amounts dt {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.amounts dt::after {
+  content: '';
+  flex: 1;
+  border-bottom: var(--running-stitch);
+  transform: translateY(-5px);
+}
+
+.amounts dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amounts .total {
+  margin-top: 6px;
+  padding-top: var(--space-2);
+  border-top: 2px dashed var(--thread);
+}
+
+.amounts .total dt {
+  font-weight: 600;
+}
+
+.amounts .total dd {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.facts {
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: var(--running-stitch);
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: var(--space-3);
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.facts dt {
+  color: var(--ink-muted);
+}
+
+.facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.facts dd svg {
+  width: 40px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+.consent {
+  margin: var(--space-2) 0 var(--space-3);
+  padding-top: var(--space-1);
+  border-top: var(--running-stitch);
+}
+
+/* The whole row is the label; the box is drawn, the real checkbox sits invisibly over it. */
+.check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 10px 0;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 2px solid var(--stitch);
+  border-radius: 6px;
+  background: var(--linen);
+  color: var(--thread);
+}
+
+.box svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.check input:checked + .box svg {
+  opacity: 1;
+}
+
+.check input:focus-visible + .box {
+  box-shadow: var(--focus-ring);
+}
+
+.check input[aria-invalid='true'] + .box {
+  border-color: var(--error);
+}
+
+.check a {
+  color: var(--thread);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.message {
+  color: var(--error);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.paybar {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(-1 * var(--space-5)) 0;
+  padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  border-top: var(--running-stitch);
+  background: var(--linen);
+}

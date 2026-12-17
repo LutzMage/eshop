@@ -2,6 +2,7 @@ import type { Ref } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { Button } from '../../shared/Button';
 import { formatCop } from '../../shared/formatCop';
+import { PAY_BUTTON_ID } from '../checkout/CheckoutModal';
 import { started } from '../checkout/checkoutSlice';
 import type { Product } from './catalogApi';
 import { quantityDecremented, quantityIncremented, selectQuantity } from './catalogSlice';
@@ -40,7 +41,10 @@ export function FeaturedProduct({ product, headingRef }: FeaturedProductProps) {
         )}
       </div>
       {inStock && (
-        <Button onClick={() => dispatch(started({ productId: product.id, quantity }))}>
+        <Button
+          id={PAY_BUTTON_ID}
+          onClick={() => dispatch(started({ productId: product.id, quantity }))}
+        >
           Pay with credit card
         </Button>
       )}
