@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createStore } from '../../app/store';
-import type { Product } from './catalogApi';
+import { catalogApi, type Product } from './catalogApi';
 import { ProductPage } from './ProductPage';
 
 const products: Product[] = [
@@ -145,6 +145,25 @@ describe('ProductPage', () => {
     press('Pay with credit card');
 
     expect(store.getState().checkout.intent).toEqual({ productId: 'mug', quantity: 3 });
+  });
+
+  it('starts the quantity at 1 when a refetch features another product', async () => {
+    const store = renderPage();
+    await findFeatured('Moon mug');
+    press('Add one', 4);
+    expect(quantity()).toBe('5');
+
+    // The mug sells out, so the fallback becomes the familiar, which has 2 left.
+    const mugSoldOut = products.map((p) => (p.id === 'mug' ? { ...p, stock: 0 } : p));
+    fetchMock.mockImplementation(async () => json(mugSoldOut));
+    await act(() =>
+      store.dispatch(catalogApi.endpoints.getProducts.initiate(undefined, { forceRefetch: true })),
+    );
+    await findFeatured('Crocheted familiar');
+
+    expect(quantity()).toBe('1');
+    press('Pay with credit card');
+    expect(store.getState().checkout.intent).toEqual({ productId: 'cat', quantity: 1 });
   });
 
   it('shows the error state, and Try again loads the catalog', async () => {

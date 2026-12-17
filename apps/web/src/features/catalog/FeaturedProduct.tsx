@@ -4,7 +4,7 @@ import { Button } from '../../shared/Button';
 import { formatCop } from '../../shared/formatCop';
 import { started } from '../checkout/checkoutSlice';
 import type { Product } from './catalogApi';
-import { quantityDecremented, quantityIncremented } from './catalogSlice';
+import { quantityDecremented, quantityIncremented, selectQuantity } from './catalogSlice';
 import styles from './FeaturedProduct.module.css';
 import { Hoop } from './Hoop';
 import { QuantityStepper } from './QuantityStepper';
@@ -14,7 +14,7 @@ type FeaturedProductProps = { product: Product; headingRef: Ref<HTMLHeadingEleme
 
 export function FeaturedProduct({ product, headingRef }: FeaturedProductProps) {
   const dispatch = useAppDispatch();
-  const quantity = useAppSelector((state) => state.catalog.quantity);
+  const quantity = useAppSelector((state) => selectQuantity(state.catalog, product));
   const inStock = product.stock > 0;
 
   return (
@@ -34,8 +34,8 @@ export function FeaturedProduct({ product, headingRef }: FeaturedProductProps) {
         {inStock && (
           <QuantityStepper
             value={quantity}
-            onDecrement={() => dispatch(quantityDecremented())}
-            onIncrement={() => dispatch(quantityIncremented(product.stock))}
+            onDecrement={() => dispatch(quantityDecremented(product))}
+            onIncrement={() => dispatch(quantityIncremented(product))}
           />
         )}
       </div>

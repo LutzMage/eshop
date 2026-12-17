@@ -5,33 +5,55 @@ import {
   quantityDecremented,
   quantityIncremented,
   selectFeaturedProduct,
+  selectQuantity,
 } from './catalogSlice';
 
 const initial = catalogReducer(undefined, { type: 'init' });
+const mug = { id: 'mug', stock: 5 };
 
 describe('catalog reducer', () => {
   it('starts with nothing selected and a quantity of 1', () => {
-    expect(initial).toEqual({ selectedProductId: null, quantity: 1 });
+    expect(initial).toEqual({ selectedProductId: null, quantity: 1, quantityProductId: null });
   });
 
   it('selecting a product resets the quantity to 1', () => {
-    const withTwo = catalogReducer(initial, quantityIncremented(5));
-    expect(withTwo.quantity).toBe(2);
-    expect(catalogReducer(withTwo, productSelected('p2'))).toEqual({
-      selectedProductId: 'p2',
-      quantity: 1,
-    });
+    const withTwo = catalogReducer(initial, quantityIncremented(mug));
+    expect(selectQuantity(withTwo, mug)).toBe(2);
+    const selected = catalogReducer(withTwo, productSelected('mug'));
+    expect(selected.selectedProductId).toBe('mug');
+    expect(selectQuantity(selected, mug)).toBe(1);
   });
 
   it('never increments past the stock', () => {
+    const cat = { id: 'cat', stock: 2 };
     let state = initial;
-    for (let i = 0; i < 4; i++) state = catalogReducer(state, quantityIncremented(2));
-    expect(state.quantity).toBe(2);
-    expect(catalogReducer(initial, quantityIncremented(0)).quantity).toBe(1);
+    for (let i = 0; i < 4; i++) state = catalogReducer(state, quantityIncremented(cat));
+    expect(selectQuantity(state, cat)).toBe(2);
+    const soldOut = { id: 'tote', stock: 0 };
+    expect(selectQuantity(catalogReducer(initial, quantityIncremented(soldOut)), soldOut)).toBe(1);
   });
 
   it('never decrements below 1', () => {
-    expect(catalogReducer(initial, quantityDecremented()).quantity).toBe(1);
+    expect(selectQuantity(catalogReducer(initial, quantityDecremented(mug)), mug)).toBe(1);
+  });
+});
+
+describe('selectQuantity', () => {
+  let four = initial;
+  for (let i = 0; i < 3; i++) four = catalogReducer(four, quantityIncremented(mug));
+
+  it('keeps the quantity picked for the featured product', () => {
+    expect(selectQuantity(four, mug)).toBe(4);
+  });
+
+  it('starts at 1 for any other product', () => {
+    expect(selectQuantity(four, { id: 'cat', stock: 9 })).toBe(1);
+  });
+
+  it('never shows more than the stock left, and steps down from there', () => {
+    const fewerLeft = { id: 'mug', stock: 2 };
+    expect(selectQuantity(four, fewerLeft)).toBe(2);
+    expect(selectQuantity(catalogReducer(four, quantityDecremented(fewerLeft)), fewerLeft)).toBe(1);
   });
 });
 
