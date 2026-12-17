@@ -43,13 +43,13 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 4: Checkout state and progress
 
-- [ ] `checkoutSlice`: step, intent, card, delivery, customer id; `started` opens the card step; the new actions
-- [ ] `progress.ts`: `saveProgress` and `loadProgress` (version, 30-minute TTL, known step, bad JSON discarded)
-- [ ] Store takes preloaded state from `loadProgress`; subscriber saves the `checkout` slice only
-- [ ] `checkoutApi`: `getCheckoutSettings` and `saveCustomer`
-- [ ] Tests: reducer transitions, save and load cases, subscriber
-- [ ] Web coverage at 80% or more
-- [ ] User commits: `feat(web): add checkout state and progress saved across refresh`
+- [x] `checkoutSlice`: step, intent, card, delivery, customer id; `started` opens the card step; the new actions
+- [x] `progress.ts`: `saveProgress` and `loadProgress` (version, 30-minute TTL, known step, bad JSON discarded)
+- [x] Store takes preloaded state from `loadProgress`; subscriber saves the `checkout` slice only
+- [x] `checkoutApi`: `getCheckoutSettings` and `saveCustomer`
+- [x] Tests: reducer transitions, save and load cases, subscriber
+- [x] Web coverage at 80% or more (99.5% statements, 96.7% branches)
+- [x] User commits: `feat(web): add checkout state and progress saved across refresh`
 
 ## Phase 5: Modal and card step
 

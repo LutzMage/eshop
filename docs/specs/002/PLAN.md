@@ -111,13 +111,15 @@ Goal: the checkout knows its step and survives a refresh, before any screen is b
 
 1. **`checkoutSlice`:** `step`, `intent`, `card`, `delivery` and `customerId`, as in the spec.
    - `started` now also opens the card step, so spec 001's AC-11 still holds.
-   - New actions: `cardSaved`, `cardCleared`, `deliverySaved({ delivery, customerId })`, `backToCard`, `backToDelivery`, `closed` (back to the initial state) and `paymentRequested({ acceptanceToken, personalDataToken })` (no state change in this spec).
+   - New actions: `cardSaved` (also moves to delivery), `cardCleared`, `deliverySaved({ delivery, customerId })`, `backToCard`, `backToDelivery`, `closed` (back to the initial state) and `paymentRequested({ acceptanceToken, personalDataToken })`, a plain `createAction` with no state change in this spec.
+   - A step move is ignored when the data it needs is missing (no product, or no card before delivery), so a stray dispatch can't open a screen with nothing to show.
 2. **`features/checkout/progress.ts`:**
    - `saveProgress(storage, checkout, now)` writes `{ version: 1, savedAt, checkout }` under `yuno:checkout`, and removes the key when the step is `product`.
-   - `loadProgress(storage, now)` returns the saved checkout only if it parses, has version 1, is younger than 30 minutes and has a known step. Otherwise it removes the key and returns nothing.
+   - `loadProgress(storage, now)` returns the saved checkout only if it parses, has version 1, is younger than 30 minutes (and not from the future) and has a known step with everything the earlier steps collected. Otherwise it removes the key and returns nothing.
+   - A browser that refuses storage (full, or blocked) never breaks the checkout: it just isn't saved.
 3. **Store:**
-   - `createStore(preloaded?)`; `main.tsx` passes `loadProgress(localStorage, Date.now())`.
-   - A subscriber calls `saveProgress` whenever `state.checkout` changes. The slice is the whitelist: nothing else from the store is saved.
+   - `createStore(checkout?)` takes the restored checkout slice; `main.tsx` passes `loadProgress(localStorage, Date.now())`. The `store` singleton goes: `main.tsx` creates the one store.
+   - `saveProgressOnChange(store, storage)` subscribes and calls `saveProgress` whenever `state.checkout` changes. The slice is the whitelist: nothing else from the store is saved.
 4. **`checkoutApi`** (RTK Query, on the existing base API): the `getCheckoutSettings` query and the `saveCustomer` mutation. Neither ever carries card data.
 5. **Tests:**
    - Every reducer transition.
