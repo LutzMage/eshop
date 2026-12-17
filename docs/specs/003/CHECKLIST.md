@@ -46,10 +46,10 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 4: Design mockups
 
-- [ ] `docs/design/mockups-round-4.html`: 3 options, each with waiting, approved, declined and still processing
-- [ ] User picks a status screen
-- [ ] Choice and new pieces recorded in the `sampler-design` skill
-- [ ] User commits: `docs(design): add payment status mockups`
+- [x] `docs/design/mockups-round-4.html`: 3 options, each with waiting, approved, declined and still processing
+- [x] User picks a status screen
+- [x] Choice and new pieces recorded in the `sampler-design` skill
+- [x] User commits: `docs(design): add payment status mockups`
 
 ## Phase 5: Web: placing the order
 

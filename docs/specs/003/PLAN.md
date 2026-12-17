@@ -118,6 +118,8 @@ Goal: the user chooses the status screen before it's built, as the design skill 
 2. The user picks one, or a mix.
 3. The choice goes into the `sampler-design` skill, with the new pieces: the status layout, the stitched check and X and how they draw, the order number, and the button pairs.
 
+Chosen: option B, the receipt tag. Every option also offers "Back to the shop" on "still processing", so a payment that never settles has a way out; the spec gets that in Phase 7.
+
 Commit: `docs(design): add payment status mockups`
 
 ## Phase 5: Web: placing the order

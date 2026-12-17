@@ -5,7 +5,7 @@ description: Visual design system for the shop's UI ("Sampler", cross-stitch on 
 
 # Sampler design system
 
-The shop looks like a cross-stitch sampler: purple thread on lavender linen, with products shown in embroidery hoops. Whimsy lives in the details; the layout stays calm. Reference mockups: `docs/design/mockups-round-2.html`, direction D (product page), and `docs/design/mockups-round-3.html`, modal C and summary B (checkout).
+The shop looks like a cross-stitch sampler: purple thread on lavender linen, with products shown in embroidery hoops. Whimsy lives in the details; the layout stays calm. Reference mockups: `docs/design/mockups-round-2.html`, direction D (product page), `docs/design/mockups-round-3.html`, modal C and summary B (checkout), and `docs/design/mockups-round-4.html`, option B (payment status).
 
 Shop name: **Yuno**.
 
@@ -15,7 +15,7 @@ Shop name: **Yuno**.
 2. **Craft, not costume.** The magic comes from the craft: stitches, hoops, linen, thread. No decorative stars, sparkles, wands or crystal balls.
 3. **Decoration carries information.** The stitch tally is the stock level, and a running stitch separates sections. Don't add ornaments that mean nothing.
 4. **Mobile is the design.** Design at 375 × 667 (iPhone SE); nothing may overflow down to 320px wide. On the product page, the Pay button is visible without scrolling.
-5. **Not covered here? Ask.** New screens get 3 mockups in this style for the user to choose from before they're built, and each choice is recorded in this file. Chosen so far: the product page, the checkout modal and the summary. Still to choose: the final status screen.
+5. **Not covered here? Ask.** New screens get 3 mockups in this style for the user to choose from before they're built, and each choice is recorded in this file. Chosen so far: the product page, the checkout modal, the summary and the payment status screen.
 
 ## Tokens
 
@@ -151,6 +151,37 @@ The close button is a 44px `--linen` circle with a stitched X, on the scrim abov
 **Checkboxes.** A 24px box, 2px `--stitch` border, 6px corners, on `--linen`; ticked, it holds a `--thread` X stitch. The whole row is the label (44px tall at least); the document's name inside it is a link (`--thread`, 600, underlined) that opens in a new tab. Invalid: `--error` border and the message under the boxes.
 
 **Pay with a box unticked.** Shows "Accept both documents to pay." and moves focus to the first unticked box, which scrolls it into view: on an iPhone SE the boxes sit below the fold.
+
+## Payment status
+
+Option B ("Receipt tag") from round 4: after Pay, the summary's price tag becomes the receipt.
+
+**Layout.** On the linen weave, no scrim and no Close button. The product in a 104px hoop at the top, centered, with its thread running down to the tag. Under the tag, the state in body text. The buttons are pinned at the bottom with a running stitch above them. Nothing scrolls sideways from 320px.
+
+**Receipt tag.** The price tag at 286px wide, hanging 38px below the hoop on a 2px `--thread` thread, same hole, border and corners as the summary's tag. Inside, from the top:
+- The state, display 22/1.15 in `--thread` (the one place the display face sits below 30 on this screen; still above the 18px floor): "Paying…", "Paid", "Not paid" or "Still processing".
+- "Order" (14, `--ink-muted`) and the order number.
+- Paid or open: the amounts, as on the summary tag, with the two fees on one "Fees" row. Failed: only "No money was taken." (14).
+
+**Open and shut.** While the payment is open (paying, still processing) the tag's border is a running stitch (`2px dashed var(--thread)`). Once it settles the border is solid: the tag is sewn shut.
+
+**Hem progress.** While open, a row of 30 stitches along the bottom of the tag (12px tall, 8.2px apart): one stitch per status check, so a full row is 60 seconds. A done stitch is a 5px `--thread` dash (2.2px, round caps); one still to come is a 1.8px `--tally-hole` dot. "Check again" starts a new row.
+
+**Result mark.** A 30px stitched mark in the tag's top-right corner, 12px in: a check in `--success` when paid, an X in `--error` when not. Strokes 2.6px with round caps, drawn once: each stroke goes from `stroke-dashoffset: 1` to 0 (`pathLength="1"`) over 420ms with `--ease-out`; the X's second stroke starts 180ms later. With reduced motion it's already drawn.
+
+**Order number.** `YUNO-` plus 8 characters, in the body face at 600 with `tabular-nums`, `--ink`. Never in the display face: it's a number to read out.
+
+**State text and focus.** Under the tag, 14px below, in a polite live region (`role="status"`). A visually hidden `<h2>` names the state and takes focus when it appears (`tabindex="-1"`); the visible text starts with the state in bold.
+
+| State | Tag | Text under the tag | Buttons |
+| --- | --- | --- | --- |
+| Paying | open, hem filling | "Paying with VISA ending in 4242." / "This takes a few seconds. Keep this page open." (14, `--ink-muted`) | none, and Esc does nothing |
+| Approved | shut, "Paid", check | "**Payment approved.** We're preparing your order for" name and address | "Back to the shop" |
+| Declined or voided | shut, "Not paid", X | "**Card declined.** The card ending in 4242 was declined. Try another card, or come back to the shop." | "Try another card", then "Back to the shop" (secondary) |
+| Error | shut, "Not paid", X | "**Payment not processed.** We couldn't process this payment. Try another card, or come back to the shop." | same as declined |
+| Still processing | open, hem full | "**Still processing.** The payments provider hasn't confirmed this payment yet. Keep your order number in case you need to ask about it." | "Check again", then "Back to the shop" (secondary) |
+
+**Button pairs.** Stacked, 12px apart, the primary first. A pair is always a way forward and the way out.
 
 ## Images
 
