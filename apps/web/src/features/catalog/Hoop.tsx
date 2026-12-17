@@ -10,7 +10,12 @@ type HoopProps = {
 };
 
 /** Width the photo shows at inside the hoop (hoop minus its ring), for `sizes`. */
-const SHOWN_WIDTH: Record<HoopSize, string> = { featured: '214px', summary: '116px', row: '64px' };
+const SHOWN_WIDTH: Record<HoopSize, string> = {
+  featured: '214px',
+  summary: '116px',
+  status: '90px',
+  row: '64px',
+};
 
 /** The embroidery hoop that frames a product photo. */
 export function Hoop({ size, slug, alt = '' }: HoopProps) {

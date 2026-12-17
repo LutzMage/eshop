@@ -64,13 +64,13 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 6: Web: status screen
 
-- [ ] `PaymentStatus`: waiting, approved, declined, error and still processing; polling every 2 s, stopping at a final status or after 60 s; "Check again"
-- [ ] Focus on the result's heading, polite live region, no Close or Esc while waiting
-- [ ] Approved drops the card token; "Try another card" fetches fresh settings; "Back to the shop" fetches fresh products and focuses the product's heading
-- [ ] Stitched check and X draw once; reduced motion shows them drawn
-- [ ] Tests: each state, polling stop and 60-second limit, "Check again", the three actions, focus, no card data in the transaction request
-- [ ] Browser check against the sandbox: approved, declined then another card, refreshes, 320px, keyboard only
-- [ ] Web coverage at 80% or more
+- [x] `PaymentStatus`: waiting, approved, declined, error and still processing; polling every 2 s, stopping at a final status or after 60 s; "Check again"
+- [x] Focus on the result's heading, polite live region, no Close or Esc while waiting
+- [x] Approved drops the card token; "Try another card" fetches fresh settings; "Back to the shop" fetches fresh products and focuses the product's heading
+- [x] Stitched check and X draw once; reduced motion shows them drawn
+- [x] Tests: each state, polling stop and 60-second limit, "Check again", the three actions, focus, no card data in the transaction request
+- [ ] Browser check against the sandbox: approved, declined then another card, refreshes, 320px, keyboard only (all but keyboard only done)
+- [x] Web coverage at 80% or more
 - [ ] User commits: `feat(web): add the payment status screen`
 
 ## Phase 7: Documentation

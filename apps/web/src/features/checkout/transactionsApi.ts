@@ -46,6 +46,8 @@ export const transactionsApi = api.injectEndpoints({
         headers: { 'Idempotency-Key': idempotencyKey },
         body,
       }),
+      // Each acceptance token works for one charge, so the next order needs fresh ones.
+      invalidatesTags: ['CheckoutSettings'],
     }),
     getTransaction: build.query<Transaction, string>({ query: (id) => `transactions/${id}` }),
   }),

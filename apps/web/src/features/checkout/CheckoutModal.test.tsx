@@ -77,6 +77,9 @@ let provider: () => Promise<Response>;
 let settingsReply: () => Promise<Response>;
 let customersReply: () => Promise<Response>;
 let transactionsReply: () => Promise<Response>;
+let productsReply: () => Promise<Response>;
+/** `GET /transactions/:id`: pending until a test says otherwise. */
+let transactionReply: () => Promise<Response>;
 const urlOf = (input: Parameters<typeof fetch>[0]) =>
   input instanceof Request ? input.url : String(input);
 const ourCalls = (path: string) =>
@@ -96,13 +99,16 @@ beforeEach(() => {
   settingsReply = async () => json(settings);
   customersReply = async () => json({ id: 'c1' }, 201);
   transactionsReply = async () => json(transaction, 201);
+  productsReply = async () => json(products);
+  transactionReply = async () => json(transaction);
   fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = urlOf(input);
-    if (url.endsWith('/api/v1/products')) return json(products);
+    if (url.endsWith('/api/v1/products')) return productsReply();
     if (url.endsWith('/api/v1/checkout/settings')) return settingsReply();
     if (url === settings.paymentsProvider.cardTokensUrl) return provider();
     if (url.endsWith('/api/v1/customers')) return customersReply();
     if (url.endsWith('/api/v1/transactions')) return transactionsReply();
+    if (url.endsWith(`/api/v1/transactions/${transaction.id}`)) return transactionReply();
     throw new Error(`Unexpected request to ${url}`);
   });
 });
@@ -639,6 +645,18 @@ describe('Summary', () => {
     expect(screen.getByText('Paying with VISA ending in 4242.')).toBeInTheDocument();
   });
 
+  it('fetches fresh documents once an order is placed, since each acceptance works for one charge', async () => {
+    const store = await openSummary();
+    fireEvent.click(policy());
+    fireEvent.click(personalData());
+    press(payLabel);
+    await waitFor(() =>
+      expect(store.getState().checkout.payment?.transactionId).toBe(transaction.id),
+    );
+
+    await waitFor(() => expect(ourCalls('/api/v1/checkout/settings')).toHaveLength(2));
+  });
+
   it('goes back to the delivery step with the details filled in', async () => {
     const store = await openSummary();
 
@@ -833,5 +851,170 @@ describe('Payment', () => {
     expect(dialog().open).toBe(true);
     expect(store.getState().checkout.step).toBe('payment');
     expect(screen.queryByRole('button', { name: 'Close checkout' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Payment status', () => {
+  const placed: CheckoutState = {
+    step: 'payment',
+    intent: { productId: 'kurama', quantity: 2 },
+    card,
+    delivery: ana,
+    customerId: 'c1',
+    payment: {
+      idempotencyKey: '7f3c9a52-1d4e-4b8a-9c6f-2e5d8b1a0c34',
+      transactionId: transaction.id,
+    },
+  };
+  const settledAs = (status: string) => async () =>
+    json({ ...transaction, status, updatedAt: '2026-12-17T12:00:05.000Z' });
+  const reads = () => ourCalls(`/api/v1/transactions/${transaction.id}`);
+  const tick = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
+  const amountOf = (label: string) =>
+    within(dialog()).getByText(label).nextElementSibling?.textContent;
+  const text = () => within(dialog()).getByRole('status').textContent;
+
+  afterEach(() => jest.useRealTimers());
+
+  it('shows an approved payment with its order number, product, total and address, and forgets the card', async () => {
+    transactionReply = settledAs('APPROVED');
+    const store = renderApp(placed);
+
+    expect(await screen.findByRole('heading', { name: 'Payment approved' })).toHaveFocus();
+    expect(within(dialog()).getByText('YUNO-7F3K9Q2M')).toBeInTheDocument();
+    expect(within(dialog()).getByText('Kurama, 2 units')).toBeInTheDocument();
+    expect(amountOf('Kurama, 2 units')).toBe(formatCop(32_000_000));
+    expect(amountOf('Fees')).toBe(formatCop(1_500_000));
+    expect(amountOf('Total')).toBe(formatCop(33_500_000));
+    expect(text()).toBe(
+      "Payment approved. We're preparing your order for Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.",
+    );
+    await waitFor(() => expect(store.getState().checkout.card).toBeNull());
+    expect(localStorage.getItem(PROGRESS_KEY)).not.toContain(card.token);
+    expect(screen.queryByRole('button', { name: 'Try another card' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'DECLINED',
+      'Card declined',
+      'Card declined. The card ending in 4242 was declined. Try another card, or come back to the shop.',
+    ],
+    [
+      'VOIDED',
+      'Card declined',
+      'Card declined. The card ending in 4242 was declined. Try another card, or come back to the shop.',
+    ],
+    [
+      'ERROR',
+      'Payment not processed',
+      "Payment not processed. We couldn't process this payment. Try another card, or come back to the shop.",
+    ],
+  ])(
+    'shows a %s payment, says no money was taken and keeps the card',
+    async (status, heading, said) => {
+      transactionReply = settledAs(status);
+      const store = renderApp(placed);
+
+      expect(await screen.findByRole('heading', { name: heading })).toHaveFocus();
+      expect(text()).toBe(said);
+      expect(within(dialog()).getByText('No money was taken.')).toBeInTheDocument();
+      expect(within(dialog()).queryByText('Total')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Try another card' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Back to the shop' })).toBeInTheDocument();
+      expect(store.getState().checkout.card).toEqual(card);
+    },
+  );
+
+  it('Try another card opens an empty card step with the delivery details kept, fresh settings and fresh stock', async () => {
+    // Refreshed while pending: the list still shows the units this order had reserved.
+    productsReply = async () =>
+      json(products.map((p) => (p.id === 'kurama' ? { ...p, stock: 0 } : p)));
+    transactionReply = settledAs('DECLINED');
+    const store = renderApp(placed);
+    await screen.findByRole('heading', { name: 'Card declined' });
+
+    productsReply = async () => json(products);
+    press('Try another card');
+
+    expect(await screen.findByRole('heading', { name: cardHeading })).toHaveFocus();
+    expect(field('Card number')).toHaveValue('');
+    expect(store.getState().checkout).toMatchObject({
+      step: 'card',
+      card: null,
+      payment: null,
+      delivery: ana,
+      customerId: 'c1',
+    });
+    await waitFor(() => expect(ourCalls('/api/v1/products')).toHaveLength(2));
+    await waitFor(() => expect(ourCalls('/api/v1/checkout/settings')).toHaveLength(2));
+    expect(store.getState().checkout.step).toBe('card');
+    expect(dialog().open).toBe(true);
+  });
+
+  it('Back to the shop after an approved payment shows fresh stock and focuses the product', async () => {
+    transactionReply = settledAs('APPROVED');
+    const store = renderApp(placed);
+    await screen.findByRole('heading', { name: 'Payment approved' });
+
+    press('Back to the shop');
+
+    expect(store.getState().checkout.step).toBe('product');
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Kurama' })).toHaveFocus();
+    await waitFor(() => expect(ourCalls('/api/v1/products')).toHaveLength(2));
+  });
+
+  it('checks every 2 seconds while pending and stops at a final status', async () => {
+    jest.useFakeTimers();
+    renderApp(placed);
+    expect(await screen.findByRole('heading', { name: 'Paying…' })).toHaveFocus();
+    expect(reads()).toHaveLength(1);
+
+    await tick(2000);
+    expect(reads()).toHaveLength(2);
+
+    transactionReply = settledAs('APPROVED');
+    await tick(2000);
+    expect(screen.getByRole('heading', { name: 'Payment approved' })).toHaveFocus();
+    expect(reads()).toHaveLength(3);
+
+    await tick(10_000);
+    expect(reads()).toHaveLength(3);
+  });
+
+  it('shows the order number from the order itself when every status check fails', async () => {
+    jest.useFakeTimers();
+    transactionReply = () => Promise.reject(new TypeError('Failed to fetch'));
+    renderApp({ ...placed, payment: { ...placed.payment!, transactionId: null } });
+    await tick(64_000);
+
+    expect(screen.getByRole('heading', { name: 'Still processing' })).toBeInTheDocument();
+    expect(within(dialog()).getByText('YUNO-7F3K9Q2M')).toBeInTheDocument();
+    expect(transactionsCalls()).toHaveLength(1);
+  });
+
+  it('says it is still processing after 60 seconds of failed checks, and Check again finds the result', async () => {
+    jest.useFakeTimers();
+    transactionReply = () => Promise.reject(new TypeError('Failed to fetch'));
+    renderApp(placed);
+    await tick(59_000);
+    expect(screen.getByRole('heading', { name: 'Paying…' })).toBeInTheDocument();
+
+    // The screen mounts a few ms in (the store batches renders on a timer): 60 s from then.
+    await tick(2000);
+    expect(screen.getByRole('heading', { name: 'Still processing' })).toHaveFocus();
+    expect(text()).toBe(
+      "Still processing. The payments provider hasn't confirmed this payment yet. Keep your order number in case you need to ask about it.",
+    );
+    expect(screen.getByRole('button', { name: 'Back to the shop' })).toBeInTheDocument();
+    const checked = reads().length;
+    await tick(10_000);
+    expect(reads()).toHaveLength(checked);
+
+    transactionReply = settledAs('APPROVED');
+    press('Check again');
+    await tick(2000);
+    expect(screen.getByRole('heading', { name: 'Payment approved' })).toHaveFocus();
   });
 });

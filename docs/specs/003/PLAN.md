@@ -175,6 +175,15 @@ Goal: the customer sees the result and gets back to the shop with fresh stock.
 7. **Browser check** against the sandbox at 375px: 4242 approved and the stock lower after "Back to the shop"; 4111 declined, then "Try another card" and 4242 approved; a refresh while paying and on the result; 320px; keyboard only.
 
 Done when: AC-01 to AC-03, AC-09, AC-10 and AC-14 pass in the browser, and web coverage stays at 80% or more.
+
+As built, beyond the steps above:
+- The status lives in `PaymentStep` (no separate `PaymentStatus`), which already places the order. The hoop gained a 104px `status` size.
+- Checking uses an interval that calls `refetch` every 2 s and counts the checks, instead of `pollingInterval`: the 30 hem stitches need the count, and 30 checks are the 60-second limit.
+- Until a status check answers, the screen shows the order request's own reply. Without it, the order number was missing when every check failed (AC-10), found in the browser.
+- Placing an order invalidates `CheckoutSettings`: each acceptance token works for one charge. Found in the browser: a second purchase in the same visit reused spent tokens, and the provider refused it (`422`), so it showed "Payment not processed".
+- "Try another card" invalidates both `Products` and `CheckoutSettings`; the restore check waits while the products load.
+- "Back to the shop" is the primary button when approved and the secondary one otherwise.
+
 Commit: `feat(web): add the payment status screen`
 
 ## Phase 7: Documentation

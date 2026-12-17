@@ -117,7 +117,7 @@ stateDiagram-v2
 3. Compute the amounts. Reserve the stock with a conditional decrement (`stock >= quantity`, else `409`).
 4. Save the transaction `PENDING` with a new id and reference. If saving fails, release the stock and return `503`.
 5. Charge the provider with the private key: reference, total, `COP`, integrity signature `sha256(reference + totalInCents + "COP" + integritySecret)`, the customer's email, the card token with 1 installment, and both acceptance tokens. Timeout 15 s.
-   - `2xx`: keep the provider's transaction id.
+   - `2xx`: record the provider's transaction id, changing nothing else, so a settle that happened in between stays. A reply whose status is already final settles at once.
    - `4xx` (refused card token, used acceptance token, bad signature): no charge exists, so settle as `ERROR` now.
    - `5xx`, timeout or network error: the charge may exist, so the transaction stays `PENDING` without a provider id.
 6. Return the transaction: `201`, whatever its status.
@@ -147,7 +147,7 @@ apps/api/src/
 
 - The `PaymentsProvider` port gains `charge(order)` and `findTransaction(providerId | reference)`; `HttpPaymentsProvider` implements both. `ProductRepository` gains `reserve` / `release`, and `CustomerRepository` gains `findById`.
 - The stored transaction is the response plus the idempotency key, the provider's transaction id and the shipping address.
-- `TransactionRepository`: `save`, `findById`, `findByIdempotencyKey`, and `settle(id, status, deliveryId?)`, which applies only while the stored status is `PENDING` and reports whether it did.
+- `TransactionRepository`: `save`, `findById`, `findByIdempotencyKey`, `setProviderTransactionId(id, providerId)`, which records only that field, and `settle(id, status, deliveryId?)`, which applies only while the stored status is `PENDING` and reports whether it did.
 - New env variables, read and checked at startup like the others:
 
 | Env variable | `.env.example` | Used for |
@@ -170,19 +170,29 @@ type CheckoutState = {
 ```
 
 - **Pay** (both terms ticked) creates an idempotency key with `crypto.randomUUID()`, stores it in `payment`, moves to the `payment` step and sends `POST /transactions` through an RTK Query mutation. The request carries the card token, never card data. A second press does nothing.
-- **Waiting:** the step polls `GET /transactions/:id` every 2 s (RTK Query `pollingInterval`) and stops at a final status. After 60 s still pending, it says the payment is still being processed, shows the order number, and offers "Check again", which polls for another 60 s.
-- **Refresh:** progress is saved as before. On the `payment` step with no transaction id yet, the app sends the same request with the same key and gets the same transaction back; with an id, it resumes checking. A settled result shows again after a refresh, until the customer leaves it. Spec 002's restore check (the product must still have the saved quantity) applies only to the steps before paying, because a reserved order has already lowered the stock.
+- **Fresh documents:** placing an order fetches the checkout settings again, because each acceptance token works for one charge. Without it, a second purchase in the same visit is refused by the provider.
+- **Order not placed:**
+
+  | Our API answers | The screen says | Button |
+  | --- | --- | --- |
+  | `409` | "There aren't enough units of this product left." | "Back to the shop" |
+  | `5xx`, network error or timeout | "We couldn't place your order. Try again." | "Try again", which resends the same key, so nothing is charged twice |
+  | Anything else (`400`, `422`) | "We couldn't place your order." | "Back to the shop" |
+  | The settings fail before a restored order is sent | "We couldn't reach the payments provider. Try again." | "Try again", which fetches the settings again |
+
+- **Waiting:** the step checks `GET /transactions/:id` every 2 s by calling `refetch` on an interval that counts the checks (one hem stitch each), and stops at a final status. Until a check answers, it shows the order request's own reply, so the order number shows even if every check fails. After 30 checks (60 s) still pending, it says the payment is still being processed, shows the order number, and offers "Check again", which checks for another 60 s, and "Back to the shop".
+- **Refresh:** progress is saved as before. On the `payment` step with no transaction id yet, the app sends the same request with the same key and gets the same transaction back; with an id, it resumes checking. A settled result shows again after a refresh, until the customer leaves it. Spec 002's restore check (the product must still have the saved quantity) applies only to the steps before paying, because a reserved order has already lowered the stock. A product that no longer exists still closes the checkout.
 - **Approved:** the card token is removed from the saved progress. The screen shows the order number, product and quantity, total paid and the delivery address.
-- **Declined, voided or error:** "Try another card" returns to the card step with an empty form, keeping the delivery details and customer; the next Pay uses a new key and fresh acceptance tokens. Declined and voided say the card was declined; error says the payment couldn't be processed. Both say no money was taken.
+- **Declined, voided or error:** "Try another card" returns to the card step with an empty form, keeping the delivery details and customer, and fetches the products and settings again; the restore check waits for the products, since a list loaded during the payment still shows its reserved units. The next Pay uses a new key and fresh acceptance tokens. Declined and voided say the card was declined; error says the payment couldn't be processed. Both say no money was taken.
 - **Back to the shop** closes the checkout, clears the saved progress, fetches the products again (fresh stock) and moves focus to the product's heading on the product page.
 
 ### UI behavior
 
-Built with the `sampler-design` skill. Before building, the user picks from 3 mockups of the status step (waiting, approved, declined, still processing), and the choice is recorded in the skill.
+Built with the `sampler-design` skill. The user picked option B, the receipt tag, from 3 mockups (`docs/design/mockups-round-4.html`); its rules are in the skill's "Payment status" section.
 
-- One status screen with four states. Waiting: "Paying $ 175.000…" while the request and the checks run. Approved: the stitched check draws once and "Payment approved" shows. Declined or error: the stitched X and what happened. Still processing: the order number and "Check again".
+- One status screen: the product in a 104px hoop, with a receipt tag hanging from it that reads "Paying…", "Paid", "Not paid" or "Still processing", then the order number and the amounts ("No money was taken." after a failure). The tag's edge is a running stitch while the payment is open and sewn shut once it settles; a hem of 30 stitches fills one per check. Approved draws a stitched check, declined or error a stitched X. The text under the tag says what happened, starting with the state in bold.
 - The result's heading takes focus when it appears, and the state sits in a polite live region, so screen readers announce it. No timer moves the customer on.
-- Buttons: "Back to the shop" on every final state; "Try another card" after a failure; "Check again" when still processing. The status step has no Close button while waiting, and Esc does nothing then, so a payment in progress can't be abandoned by accident.
+- Buttons: "Back to the shop" on every final state and when still processing (primary when approved, secondary otherwise); "Try another card" after a failure; "Check again" when still processing. The payment step has no Close button and Esc does nothing on it, so a payment in progress can't be abandoned by accident; the results are left through their buttons. If the browser closes the dialog anyway (Chrome does on a second Esc), it opens again.
 - Customer copy comes from the web app, never the provider's text (the sandbox's messages are in Spanish and internal). No exclamation marks, "successfully" or blame.
 - Motion: the stitched check or X draws once (`--dur-base`); reduced motion shows it drawn. Nothing overflows from 320px wide.
 

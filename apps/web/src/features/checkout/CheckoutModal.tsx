@@ -8,7 +8,7 @@ import { useGetProductsQuery } from '../catalog/catalogApi';
 import { CardStep } from './CardStep';
 import { useGetCheckoutSettingsQuery } from './checkoutApi';
 import styles from './CheckoutModal.module.css';
-import { backToCard, closed } from './checkoutSlice';
+import { anotherCardChosen, backToCard, closed } from './checkoutSlice';
 import { DeliveryStep } from './DeliveryStep';
 import { PaymentStep } from './PaymentStep';
 import { Step } from './Step';
@@ -29,7 +29,7 @@ const Stitch = () => (
 export function CheckoutModal() {
   const dispatch = useAppDispatch();
   const { step, intent } = useAppSelector((state) => state.checkout);
-  const { data: products } = useGetProductsQuery();
+  const { data: products, isFetching: refreshingStock } = useGetProductsQuery();
   const product = intent && products?.find((p) => p.id === intent.productId);
   const inCheckout = step !== 'product';
   const open = inCheckout && !!product;
@@ -45,13 +45,13 @@ export function CheckoutModal() {
   }, [open]);
 
   // Restored progress can't go on for a product that is gone or no longer has that many in stock.
-  // Once paying, the order's own reserved units have lowered the stock, so only a gone product counts.
+  // Once paying, the order's own reserved units have lowered the stock, so only a gone product counts;
+  // and stock being fetched again (after "Try another card") isn't judged until it arrives.
   const paying = step === 'payment';
   useEffect(() => {
-    if (inCheckout && products && (!product || (!paying && product.stock < intent!.quantity))) {
-      dispatch(closed());
-    }
-  }, [inCheckout, paying, products, product, intent, dispatch]);
+    if (!inCheckout || !products || refreshingStock) return;
+    if (!product || (!paying && product.stock < intent!.quantity)) dispatch(closed());
+  }, [inCheckout, paying, products, refreshingStock, product, intent, dispatch]);
 
   // Closed now, not on the dialog's `close` event, which a browser may deliver late.
   const closeCheckout = () => {
@@ -62,6 +62,11 @@ export function CheckoutModal() {
     flushSync(() => dispatch(closed()));
     dispatch(api.util.invalidateTags(['Products']));
     document.getElementById(PRODUCT_HEADING_ID)?.focus();
+  };
+  // A failed payment's units are released, and the next charge needs fresh acceptance tokens.
+  const tryAnotherCard = () => {
+    dispatch(api.util.invalidateTags(['Products', 'CheckoutSettings']));
+    dispatch(anotherCardChosen());
   };
   // A payment in progress can't be abandoned with Esc.
   const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
@@ -120,7 +125,15 @@ export function CheckoutModal() {
           onClose={closeCheckout}
         />
       )}
-      {open && paying && <PaymentStep settings={settings} onBackToShop={backToShop} />}
+      {open && paying && (
+        <PaymentStep
+          product={product}
+          quantity={intent!.quantity}
+          settings={settings}
+          onBackToShop={backToShop}
+          onTryAnotherCard={tryAnotherCard}
+        />
+      )}
       {onSheet && (
         <div className={styles.sheet}>
           <nav className={styles.labels} aria-label="Checkout steps">
