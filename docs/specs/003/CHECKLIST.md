@@ -13,15 +13,15 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 1: Provider charge
 
-- [ ] `config.ts` validates `PAYMENTS_PROVIDER_PRIVATE_KEY` (`prv_…`) and `PAYMENTS_PROVIDER_INTEGRITY_SECRET`; `TEST_CONFIG` and `.env.example` updated
-- [ ] Domain: `ProviderCharge`, `ProviderTransaction`; `CheckoutError` gains `charge_refused`
-- [ ] Port: `charge` and `findTransaction` (by id or reference)
-- [ ] Adapter: charge with the private key, signature and 15-second timeout; lookup with a 5-second timeout; causes never carry the key
-- [ ] `CheckoutModule` exports `PAYMENTS_PROVIDER`
-- [ ] Tests: config, charge body and signature, `201`/`422`/`401`/`500`/timeout/malformed, lookup found and empty, key absent from causes
-- [ ] Scratch script charges 4242 in the sandbox through the adapter and finds it by reference
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): charge and look up payments with the provider`
+- [x] `config.ts` validates `PAYMENTS_PROVIDER_PRIVATE_KEY` (`prv_…`) and `PAYMENTS_PROVIDER_INTEGRITY_SECRET`; `TEST_CONFIG` and `.env.example` updated
+- [x] Domain: `ProviderCharge`, `ProviderTransaction`; `CheckoutError` gains `charge_refused`
+- [x] Port: `charge` and `findTransaction` (by id or reference)
+- [x] Adapter: charge with the private key, signature and 15-second timeout; lookup with a 5-second timeout; causes never carry the key
+- [x] `CheckoutModule` exports `PAYMENTS_PROVIDER`
+- [x] Tests: config, charge body and signature, `201`/`422`/`401`/`500`/timeout/malformed, lookup found and empty, key absent from causes
+- [x] Scratch script charges 4242 in the sandbox through the adapter and finds it by reference
+- [x] API coverage at 80% or more (92 tests, 100% on all four metrics)
+- [x] User commits: `feat(api): charge and look up payments with the provider`
 
 ## Phase 2: Stock, customers and deliveries
 

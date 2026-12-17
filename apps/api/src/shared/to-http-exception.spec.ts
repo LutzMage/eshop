@@ -44,6 +44,22 @@ describe('toHttpException', () => {
     log.mockRestore();
   });
 
+  it('maps charge_refused to 502, logs the cause and keeps it out of the response', () => {
+    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const cause = new Error('The provider refused the charge: 422 INPUT_VALIDATION_ERROR');
+
+    const exception = toHttpException(CheckoutError.chargeRefused(cause));
+
+    expect(exception.getStatus()).toBe(502);
+    expect(exception.getResponse()).toEqual({
+      statusCode: 502,
+      error: 'Bad Gateway',
+      message: 'The payments provider refused the payment.',
+    });
+    expect(log).toHaveBeenCalledWith('Payments provider refused a charge', cause);
+    log.mockRestore();
+  });
+
   it('maps customers_unavailable to 503, logs the cause and keeps it out of the response', () => {
     const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const cause = new Error('table unreachable');

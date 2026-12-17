@@ -9,7 +9,7 @@ import { PAYMENTS_PROVIDER, type PaymentsProvider } from './payments-provider.js
 export class GetCheckoutSettings {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
-    @Inject(PAYMENTS_PROVIDER) private readonly provider: PaymentsProvider,
+    @Inject(PAYMENTS_PROVIDER) private readonly provider: Pick<PaymentsProvider, 'getCheckout'>,
   ) {}
 
   // provider's checkout → add the shop's fees. A provider failure stays on the error track.

@@ -1,4 +1,5 @@
 import {
+  BadGatewayException,
   type HttpException,
   Logger,
   NotFoundException,
@@ -29,6 +30,9 @@ export function toHttpException(error: DomainError): HttpException {
       return new ServiceUnavailableException(
         'The payments provider is not responding. Try again in a moment.',
       );
+    case 'charge_refused':
+      logger.error('Payments provider refused a charge', error.cause);
+      return new BadGatewayException('The payments provider refused the payment.');
     case 'customers_unavailable':
       logger.error('Customer repository failed', error.cause);
       return new ServiceUnavailableException(

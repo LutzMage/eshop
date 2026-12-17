@@ -48,11 +48,13 @@ Goal: the API can charge a card token and read a charge back, before anything us
    - `charge`: `POST {API_URL}/transactions` with `Authorization: Bearer <private key>`, `AbortSignal.timeout(15_000)`, `installments: 1`, and the signature `sha256(reference + amountInCents + currency + integritySecret)` in hex from `node:crypto`.
    - `findTransaction`: `GET {API_URL}/transactions/{id}`, or `GET {API_URL}/transactions?reference=…`, with the private key and a 5-second timeout. An empty result is `undefined`.
    - Errors carry a cause the adapter writes itself (the HTTP status and the provider's error type), never the request, so the private key can't reach a log line.
-5. `CheckoutModule` exports `PAYMENTS_PROVIDER`.
-6. **Tests:**
+5. `CheckoutModule` exports `PAYMENTS_PROVIDER`. `GetCheckoutSettings` depends only on `Pick<PaymentsProvider, 'getCheckout'>`, so its tests' fakes don't grow with the port.
+6. `toHttpException` maps `charge_refused` to `502` "The payments provider refused the payment." and logs the cause. Phase 3 settles a refused charge as `ERROR`, so it shouldn't reach a client, but the shared mapper covers every kind.
+7. All three calls share one `send` helper (status and JSON body, or `provider_unavailable` on no answer).
+8. **Tests:**
    - Config: each new variable missing or invalid.
    - Adapter with `fetch` mocked: the charge body, the signature against a fixed example, the header and timeout; `201`, `422`, `401`, `500`, timeout and malformed bodies; lookup by id and by reference (found, empty); an unknown status is malformed; no logged cause contains the private key.
-7. **Manual check:** a scratch script outside the repo uses the built adapter to charge 4242 4242 4242 4242 in the sandbox and find it by reference.
+9. **Manual check:** a scratch script outside the repo uses the built adapter to charge 4242 4242 4242 4242 in the sandbox and find it by reference.
 
 Done when: API coverage stays at 80% or more.
 Commit: `feat(api): charge and look up payments with the provider`

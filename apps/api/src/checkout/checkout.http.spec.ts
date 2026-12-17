@@ -9,7 +9,9 @@ import { PAYMENTS_PROVIDER, type PaymentsProvider } from './application/payments
 import { CheckoutError } from './domain/checkout-error.js';
 import type { ProviderCheckout } from './domain/checkout-settings.js';
 
-async function createApp(provider: PaymentsProvider): Promise<INestApplication> {
+async function createApp(
+  provider: Pick<PaymentsProvider, 'getCheckout'>,
+): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(TEST_CONFIG)] })
     .overrideProvider(PAYMENTS_PROVIDER)
     .useValue(provider)

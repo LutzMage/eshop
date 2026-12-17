@@ -7,5 +7,6 @@ import { CheckoutController } from './interface/checkout.controller.js';
 @Module({
   controllers: [CheckoutController],
   providers: [GetCheckoutSettings, { provide: PAYMENTS_PROVIDER, useClass: HttpPaymentsProvider }],
+  exports: [PAYMENTS_PROVIDER],
 })
 export class CheckoutModule {}
