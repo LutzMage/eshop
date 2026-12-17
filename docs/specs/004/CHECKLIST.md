@@ -1,0 +1,116 @@
+# Checklist 004: Ship it
+
+| Spec | Plan | Branch |
+| --- | --- | --- |
+| [SPEC.md](SPEC.md) | [PLAN.md](PLAN.md) | `feature/004-ship-it` |
+
+Checking the first item moves the spec to `In progress`. When the last item is checked and everything is committed, the spec becomes `Done`. Agents check items as they finish them; only the user checks Phase 9. Agents never deploy or use the user's AWS credentials.
+
+## Phase 0: Prerequisites
+
+- [x] User creates `feature/004-ship-it` from `main` (spec 003 merged) and commits the spec, plan and checklist
+- [x] Java runtime and DynamoDB Local in the gitignored `.dynamodb-local/`, after the user approves; `npm run dynamodb:local` starts it
+- [ ] User: AWS account with root MFA, an admin user or Identity Center profile, AWS CLI v2 signed in (needed from Phase 5)
+
+## Phase 1: DynamoDB groundwork
+
+- [ ] `config.ts` reads the optional `dynamodb` block; a partial set of table names stops the API naming the missing ones
+- [ ] Shared document client and `fromAws` error helper; the cause stays in the server log
+- [ ] `test/dynamodb-tables.ts` with the four key schemas; harness creates and deletes tables
+- [ ] Contract suites for the product and delivery ports, run on both adapters
+- [ ] `DynamoDbProductRepository` (consistent scan sorted by `position`) and `DynamoDbDeliveryRepository` (read)
+- [ ] Modules pick the adapter by config
+- [ ] `jest.dynamodb.config.js` at 80% on the DynamoDB adapters; unit coverage leaves them out
+- [ ] CI `dynamodb` job with DynamoDB Local as a service container
+- [ ] API coverage at 80% or more
+- [ ] User commits: `feat(api): add DynamoDB adapters for products and deliveries`
+
+## Phase 2: Atomic orders
+
+- [ ] Ports: `placeOrder`, `settle` with its effect, `CustomerRepository.upsert`; `reserve`, `release` and `DeliveryRepository.save` removed
+- [ ] Use cases call the new methods; the compensating release and its `shortcut:` comments are gone
+- [ ] In-memory adapters share one store; existing tests pass
+- [ ] DynamoDB transactions adapter: `placeOrder` and `settle` as single `TransactWriteItems`, cancellation reasons mapped
+- [ ] DynamoDB customers adapter: race-safe `upsert`, consistent `findById`
+- [ ] Concurrency contracts on both adapters: last unit, one key, one new email, two settles
+- [ ] A sandbox purchase through `npm run dev` still works
+- [ ] API coverage at 80% or more; DynamoDB tests at 80% or more
+- [ ] User commits: `feat(api): place and settle orders in one atomic write`
+
+## Phase 3: Lambda entry point
+
+- [ ] `load-secrets.ts` reads both parameters in one call; errors name the parameter, never a value; unit-tested
+- [ ] `lambda.ts` builds the app once per cold start with `@codegenie/serverless-express`
+- [ ] `npm run bundle -w apps/api` produces `dist-lambda/index.mjs` with Swagger UI's files
+- [ ] Scratch check: the bundle answers products, docs and a keyless `POST /transactions` like the dev server
+- [ ] API coverage at 80% or more
+- [ ] User commits: `feat(api): run on Lambda with secrets from SSM`
+
+## Phase 4: Infrastructure
+
+- [ ] `infra` workspace in root `npm test` and `npm run lint`
+- [ ] `YunoGithubDeploy`: OIDC provider and a role trusted only for `main` of this repo
+- [ ] `YunoShop`: tables and seed, Lambda and grants, throttled HTTP API, bucket with OAC, CloudFront with both behaviors and the headers policy
+- [ ] Synth fails clearly without the context values or the build folders
+- [ ] Template tests: trust condition, table keys, throttling, HTTPS redirect, OAC, headers, `/api/*` policy, env without secrets, six seeded products
+- [ ] `verify` runs `cdk synth` with dummy context
+- [ ] Infra coverage at 80% or more
+- [ ] User commits: `feat(infra): describe the shop and deploy role with CDK`
+
+## Phase 5: First deploy
+
+- [ ] User bootstraps CDK in `us-east-1`
+- [ ] User puts both SSM SecureStrings
+- [ ] User deploys `YunoGithubDeploy` and sets the three GitHub variables
+- [ ] User deploys `YunoShop`; the shop URL loads over HTTPS
+- [ ] Agent checks AC-02 to AC-04 on the live URL
+- [ ] Agent checks AC-05 headers and AC-06 throttling
+- [ ] Agent checks AC-07 concurrency against the live API
+- [ ] AC-08: a redeploy puts the stock back
+- [ ] AC-09: secrets absent from the template, the Lambda's env and live responses
+- [ ] User commits: `fix: adjust the stack after the first deploy` (if anything changed)
+
+## Phase 6: CD and smoke tests
+
+- [ ] Playwright tests: declined flow in three browsers, approved flow in Chromium, no overflow at 320 and 1280px
+- [ ] Smoke tests pass locally against the live URL
+- [ ] `deploy` job: `main` only, OIDC, no cancelling, context from `vars`
+- [ ] `smoke` job runs after `deploy` and keeps the report on failure
+- [ ] User commits: `ci: deploy on merge to main and run smoke tests`
+- [ ] A real merge to `main` deploys and passes the smoke tests
+
+## Phase 7: Documentation
+
+- [ ] README: live URLs, architecture, data model with keys, deploy steps, DynamoDB and e2e tests, coverage for three workspaces, security
+- [ ] `DECISIONS.md` rows from the spec
+- [ ] `ROADMAP.md`: spec 4 as built
+- [ ] `SPEC.md` and `PLAN.md` match what was built
+- [ ] User commits: `docs: document the deployment and the AWS architecture`
+
+## Phase 8: Quality gates
+
+- [ ] Lint clean; unit tests at 80%+ on `api`, `web` and `infra`; DynamoDB tests at 80%+; build and bundle pass
+- [ ] `npm audit --audit-level=high` reports nothing
+- [ ] Naming, local-only and secrets checks clean, including `dist-lambda` and `cdk.out`
+- [ ] Lighthouse (mobile) on the live URL: performance 90+, CLS below 0.1
+- [ ] Mozilla Observatory A+ (A at least) on the live URL
+- [ ] No sideways scroll at 320, 375 and 1280px on the live URL
+- [ ] CI green on the PR, `dynamodb` job included
+
+## Phase 9: Manual acceptance (user only)
+
+- [ ] AC-01 A merge to `main` deploys with no manual step; GitHub holds no AWS keys
+- [ ] AC-02 Live purchase: 4242 approved and stock lowered; 4111 declined and stock unchanged
+- [ ] AC-03 `http://` redirects to `https://`
+- [ ] AC-04 `/api/docs` shows Swagger; `/api/v1/products` lists the six products in order
+- [ ] AC-05 Observatory A+ (A at least); every security header present
+- [ ] AC-06 60 requests at once get some `429`s
+- [ ] AC-07 Last unit raced: one `201`, one `409`; one key raced: one transaction, one charge
+- [ ] AC-08 A redeploy resets the stock
+- [ ] AC-09 Secrets absent from repo, GitHub, Lambda env, template and logs
+- [ ] AC-10 DynamoDB job passes the contracts with 80%+ coverage
+- [ ] AC-11 Smoke tests pass in Chromium, WebKit and Firefox after a deploy
+- [ ] AC-12 Lighthouse 90+ and CLS below 0.1; no sideways scroll at 320, 375 or desktop width
+- [ ] AC-13 Real iPhone in Safari: full purchase, no overflow, refresh keeps the progress
+- [ ] AC-14 README complete with the live URLs
+- [ ] AC-15 Lint clean, 80%+ on three workspaces, CI green on the PR
