@@ -1,5 +1,15 @@
-import { Module } from '@nestjs/common';
+import { type DynamicModule, Module } from '@nestjs/common';
+import { CheckoutModule } from './checkout/checkout.module.js';
+import { type AppConfig, ConfigModule } from './config.js';
 import { ProductsModule } from './products/products.module.js';
 
-@Module({ imports: [ProductsModule] })
-export class AppModule {}
+/** The config comes in from outside: `main.ts` loads it from the env, tests pass their own. */
+@Module({})
+export class AppModule {
+  static register(config: AppConfig): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [ConfigModule.register(config), ProductsModule, CheckoutModule],
+    };
+  }
+}

@@ -8,11 +8,12 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { ErrorResponseDto } from '../../shared/error-response.dto.js';
 import { respond } from '../../shared/to-http-exception.js';
 import { GetProduct } from '../application/get-product.js';
 import { GetProductStock } from '../application/get-product-stock.js';
 import { ListProducts } from '../application/list-products.js';
-import { ErrorResponseDto, ProductDto, ProductStockDto } from './product.dto.js';
+import { ProductDto, ProductStockDto } from './product.dto.js';
 
 const ApiUnavailable = () =>
   ApiServiceUnavailableResponse({ type: ErrorResponseDto, description: 'Catalog unavailable' });

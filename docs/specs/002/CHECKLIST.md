@@ -13,16 +13,16 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 1: Checkout settings API
 
-- [ ] `config.ts`: `loadConfig` validates the four variables and names each invalid one; global `ConfigModule` with `APP_CONFIG`
-- [ ] Domain: `CheckoutSettings`, `Acceptance`, `CheckoutError`
-- [ ] Application: `PaymentsProvider` port; `GetCheckoutSettings` as a `ResultAsync` chain
-- [ ] Infrastructure: `HttpPaymentsProvider` (merchant endpoint, 5-second timeout, failures logged)
-- [ ] Interface: `GET /api/v1/checkout/settings`, DTOs, Swagger `503`; `toHttpException` handles the new error kinds
-- [ ] `.env.example` with the four variables as placeholders
-- [ ] Tests: config, use case on both tracks, adapter (mapping, 500, timeout, malformed), HTTP (200, 503)
-- [ ] Settings return the sandbox's real documents
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): add checkout settings with the provider's terms`
+- [x] `config.ts`: `loadConfig` validates the four variables and names each invalid one; `AppModule.register(config)` with a global `APP_CONFIG`
+- [x] Domain: `CheckoutSettings`, `Acceptance`, `CheckoutError`
+- [x] Application: `PaymentsProvider` port; `GetCheckoutSettings` as a `ResultAsync` chain
+- [x] Infrastructure: `HttpPaymentsProvider` (merchant endpoint, 5-second timeout, failures logged)
+- [x] Interface: `GET /api/v1/checkout/settings`, DTOs, Swagger `503`; `toHttpException` handles the new error kinds
+- [x] `.env.example` with the four variables as placeholders
+- [x] Tests: config, use case on both tracks, adapter (mapping, 500, timeout, malformed), HTTP (200, 503)
+- [x] Settings return the sandbox's real documents
+- [x] API coverage at 80% or more (100% on all four metrics)
+- [x] User commits: `feat(api): add checkout settings with the provider's terms`
 
 ## Phase 2: Customers API
 

@@ -41,21 +41,21 @@ Goal: the web app can ask our API for the fees and the provider's terms.
 
 1. **Config** (`src/config.ts`):
    - `loadConfig(env)` reads `PAYMENTS_PROVIDER_API_URL`, `PAYMENTS_PROVIDER_PUBLIC_KEY`, `BASE_FEE_IN_CENTS` and `DELIVERY_FEE_IN_CENTS`.
-   - It throws an error naming every missing or invalid variable: the URL must be `https`, and the fees non-negative integers.
-   - A global `ConfigModule` provides the result under an `APP_CONFIG` token, and tests provide their own.
-   - `main.ts` already loads `.env` before Nest starts.
-2. **Domain** (`checkout/domain`): `CheckoutSettings`, `Acceptance` (`{ token, url }` for each document), and `CheckoutError` with kind `provider_unavailable`.
+   - It throws an error naming every missing or invalid variable: the URL must be `https`, the public key must start with `pub_` (so a private key can't be handed to browsers by mistake), and the fees must be non-negative integers.
+   - `main.ts` loads `.env`, calls `loadConfig(process.env)` and passes the result to `AppModule.register(config)`. A global `ConfigModule` provides it as `APP_CONFIG`.
+   - HTTP tests call `AppModule.register(TEST_CONFIG)` (`apps/api/test/test-config.ts`, outside the build and coverage), so they never depend on the shell's env.
+2. **Domain** (`checkout/domain`): `CheckoutSettings`, `ProviderCheckout` (public key, card token URL and both documents), `Acceptance` (`{ token, url }` for each document), and `CheckoutError` with kind `provider_unavailable`.
 3. **Application** (`checkout/application`):
-   - The `PaymentsProvider` port, with `getAcceptance(): ResultAsync<{ acceptance, personalData }, CheckoutError>`.
-   - The `GetCheckoutSettings` use case, which combines the configured fees and the card token URL (`{API_URL}/tokens/cards`) with the provider's acceptance.
+   - The `PaymentsProvider` port, with `getCheckout(): ResultAsync<ProviderCheckout, CheckoutError>`. Only the adapter knows the provider's URLs.
+   - The `GetCheckoutSettings` use case, which adds the configured fees to the provider's checkout.
 4. **Infrastructure** (`checkout/infrastructure`): `HttpPaymentsProvider`.
-   - Calls `GET {API_URL}/merchants/{publicKey}` with `AbortSignal.timeout(5000)`.
-   - Maps `data.presigned_acceptance` and `data.presigned_personal_data_auth` (`acceptance_token`, `permalink`).
-   - A non-2xx response, a timeout or a malformed body becomes `provider_unavailable`, with the cause logged.
+   - Calls `GET {API_URL}/merchants/{publicKey}` with `AbortSignal.timeout(5000)`, and builds the card token URL (`{API_URL}/tokens/cards`).
+   - Maps `data.presigned_acceptance` and `data.presigned_personal_data_auth` (`acceptance_token`, `permalink`). Only non-empty tokens and `https` links pass, since the page shows them as links.
+   - A non-2xx response, a timeout or a malformed body becomes `provider_unavailable`. `toHttpException` logs the cause.
 5. **Interface** (`checkout/interface`):
    - `CheckoutController`: `GET checkout/settings`.
-   - Response DTOs with `@ApiProperty`, and a documented `503`.
-   - `toHttpException` and `respond` widen to a union of the modules' errors. `provider_unavailable` maps to `503` "The payments provider is not responding. Try again in a moment."
+   - Response DTOs with `@ApiProperty`, and a documented `503`. `ErrorResponseDto` moves to `shared/`, since every module documents errors with it.
+   - `toHttpException` and `respond` widen to `DomainError`, a union of the modules' errors. `provider_unavailable` maps to `503` "The payments provider is not responding. Try again in a moment."
 6. `.env.example` gets the four variables with placeholders (`https://<sandbox-api-host>/v1`, `pub_test_<key>`, `300000`, `1200000`).
 7. **Tests:**
    - Config validation, including each missing or invalid variable.

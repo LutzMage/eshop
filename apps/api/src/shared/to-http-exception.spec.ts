@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import { Logger } from '@nestjs/common';
+import { CheckoutError } from '../checkout/domain/checkout-error.js';
 import { ProductError } from '../products/domain/product-error.js';
 import { toHttpException } from './to-http-exception.js';
 
@@ -23,6 +24,22 @@ describe('toHttpException', () => {
     expect(exception.getStatus()).toBe(503);
     expect(JSON.stringify(exception.getResponse())).not.toContain('table unreachable');
     expect(log).toHaveBeenCalledWith('Product repository failed', cause);
+    log.mockRestore();
+  });
+
+  it('maps provider_unavailable to 503, logs the cause and keeps it out of the response', () => {
+    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const cause = new Error('connect ECONNREFUSED provider.test');
+
+    const exception = toHttpException(CheckoutError.providerUnavailable(cause));
+
+    expect(exception.getStatus()).toBe(503);
+    expect(exception.getResponse()).toEqual({
+      statusCode: 503,
+      error: 'Service Unavailable',
+      message: 'The payments provider is not responding. Try again in a moment.',
+    });
+    expect(log).toHaveBeenCalledWith('Payments provider failed', cause);
     log.mockRestore();
   });
 });
