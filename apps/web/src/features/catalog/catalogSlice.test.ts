@@ -29,8 +29,6 @@ describe('catalog reducer', () => {
     let state = initial;
     for (let i = 0; i < 4; i++) state = catalogReducer(state, quantityIncremented(cat));
     expect(selectQuantity(state, cat)).toBe(2);
-    const soldOut = { id: 'tote', stock: 0 };
-    expect(selectQuantity(catalogReducer(initial, quantityIncremented(soldOut)), soldOut)).toBe(1);
   });
 
   it('never decrements below 1', () => {
@@ -54,6 +52,13 @@ describe('selectQuantity', () => {
     const fewerLeft = { id: 'mug', stock: 2 };
     expect(selectQuantity(four, fewerLeft)).toBe(2);
     expect(selectQuantity(catalogReducer(four, quantityDecremented(fewerLeft)), fewerLeft)).toBe(1);
+  });
+
+  it('is 0 for a sold-out product, whether or not it was picked', () => {
+    const soldOut = { id: 'mug', stock: 0 };
+    expect(selectQuantity(four, soldOut)).toBe(0);
+    expect(selectQuantity(initial, soldOut)).toBe(0);
+    expect(selectQuantity(catalogReducer(initial, quantityIncremented(soldOut)), soldOut)).toBe(0);
   });
 });
 

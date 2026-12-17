@@ -16,11 +16,10 @@ const initialState: CatalogState = {
   quantityProductId: null,
 };
 
-/** The featured product's quantity: 1 unless it was picked for this product, and never above its stock. */
+/** The featured product's quantity: 1 unless it was picked for it, never above its stock (0 when sold out). */
 export const selectQuantity = (catalog: CatalogState, product: Featured): number =>
-  catalog.quantityProductId === product.id
-    ? Math.max(1, Math.min(catalog.quantity, product.stock))
-    : 1;
+  // The reducers keep `quantity` at 1 or more, so the stock is the only bound left to apply.
+  Math.min(product.stock, catalog.quantityProductId === product.id ? catalog.quantity : 1);
 
 const catalogSlice = createSlice({
   name: 'catalog',
