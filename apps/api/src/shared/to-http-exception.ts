@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  ConflictException,
   type HttpException,
   Logger,
   NotFoundException,
@@ -8,10 +9,11 @@ import {
 import type { ResultAsync } from 'neverthrow';
 import type { CheckoutError } from '../checkout/domain/checkout-error.js';
 import type { CustomerError } from '../customers/domain/customer-error.js';
+import type { DeliveryError } from '../deliveries/domain/delivery-error.js';
 import type { ProductError } from '../products/domain/product-error.js';
 
 /** Every module's domain errors. One mapper turns them all into HTTP. */
-export type DomainError = ProductError | CheckoutError | CustomerError;
+export type DomainError = ProductError | CheckoutError | CustomerError | DeliveryError;
 
 const logger = new Logger('HttpErrors');
 
@@ -20,6 +22,8 @@ export function toHttpException(error: DomainError): HttpException {
   switch (error.kind) {
     case 'not_found':
       return new NotFoundException(`No product has the id ${error.id}.`);
+    case 'insufficient_stock':
+      return new ConflictException("There aren't enough units of this product left.");
     case 'repository_failure':
       logger.error('Product repository failed', error.cause);
       return new ServiceUnavailableException(
@@ -33,6 +37,13 @@ export function toHttpException(error: DomainError): HttpException {
     case 'charge_refused':
       logger.error('Payments provider refused a charge', error.cause);
       return new BadGatewayException('The payments provider refused the payment.');
+    case 'delivery_not_found':
+      return new NotFoundException(`No delivery has the id ${error.id}.`);
+    case 'deliveries_unavailable':
+      logger.error('Delivery repository failed', error.cause);
+      return new ServiceUnavailableException(
+        'Deliveries are unavailable right now. Try again in a moment.',
+      );
     case 'customers_unavailable':
       logger.error('Customer repository failed', error.cause);
       return new ServiceUnavailableException(

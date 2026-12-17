@@ -64,7 +64,7 @@ Commit: `feat(api): charge and look up payments with the provider`
 Goal: the pieces a transaction needs exist and are tested on their own.
 
 1. **Products:**
-   - `ProductError` gains `insufficient_stock` (`productId`, `available`).
+   - `ProductError` gains `insufficient_stock` (`productId`, `available`), which `toHttpException` maps to `409` "There aren't enough units of this product left." Reserving or releasing an unknown product fails with `not_found`.
    - `ProductRepository` gains `reserve(id, quantity): ResultAsync<Product, ProductError>` (fails with `insufficient_stock` unless `stock >= quantity`) and `release(id, quantity)`.
    - `InMemoryProductRepository` keeps its own copies of the seed in a `Map`, and checks and writes in one synchronous step.
    - `ProductsModule` builds the repository with `useFactory`, so every app instance (and every HTTP test) starts from the seed instead of sharing one mutated copy, and exports `PRODUCT_REPOSITORY`.
@@ -76,7 +76,7 @@ Goal: the pieces a transaction needs exist and are tested on their own.
    - Interface: `GET deliveries/:id` with `ParseUUIDPipe({ version: '4' })`, `DeliveryDto`, Swagger `400`, `404`, `503`.
    - `toHttpException`: `delivery_not_found` → `404` "No delivery has the id …"; `deliveries_unavailable` → `503`.
    - The module exports `DELIVERY_REPOSITORY`.
-4. **Tests:** reserve with enough, exactly enough and too little stock, and an unknown product; release; a fresh seed per app; `findById`; `GetDelivery` on both tracks; HTTP `200` (with a delivery saved in the test), `400` and `404`.
+4. **Tests:** reserve with enough, exactly enough and too little stock, and an unknown product; release; a fresh seed per app; `findById`; `GetDelivery` on both tracks; HTTP `200` (with a delivery saved in the test), `400`, `404` and `503`. The sample delivery lives in `apps/api/test/fixtures.ts`, outside the build and coverage, so specs can share it without importing each other.
 
 Done when: `GET /api/v1/deliveries/:id` returns `404` for an unknown UUID and `400` for `abc`, and API coverage stays at 80% or more.
 Commit: `feat(api): reserve stock and add the deliveries resource`
@@ -100,7 +100,7 @@ Goal: a full payment works through the API alone (Swagger or curl).
    - `POST transactions`: the `Idempotency-Key` header through `ParseUUIDPipe({ version: '4' })` (a missing header fails it too); `201` or `200` set the way `CustomersController` does; `CreateTransactionDto` with a nested `ShippingAddressDto` (`@ValidateNested`, `@Type`, `@IsIn(DEPARTMENTS)`).
    - `GET transactions/:id` with `ParseUUIDPipe({ version: '4' })`.
    - `TransactionDto` and `AmountsDto`; Swagger `@ApiHeader` and every error response.
-   - `toHttpException`: `insufficient_stock` → `409` "There aren't enough units of this product left."; `unknown_product` and `unknown_customer` → `422`; `idempotency_conflict` → `422` "This Idempotency-Key was already used for a different order."; `transaction_not_found` → `404`; `transactions_unavailable` → `503`.
+   - `toHttpException`: `unknown_product` and `unknown_customer` → `422`; `idempotency_conflict` → `422` "This Idempotency-Key was already used for a different order."; `transaction_not_found` → `404`; `transactions_unavailable` → `503`.
 5. `TransactionsModule` imports the products, customers, checkout and deliveries modules; `AppModule` registers it.
 6. **Tests:** every step of both use cases on both tracks with fakes (the spec's Testing list); the repository's `settle` once; HTTP `201`, `200`, `400` for each AC-07 case, `404`, `409`, `422`.
 7. **Manual check** with curl against the sandbox: 4242 settles `APPROVED` with a delivery, 4111 settles `DECLINED` with the stock back, `409`, the idempotent repeat, and a wrong private key settling `ERROR`.

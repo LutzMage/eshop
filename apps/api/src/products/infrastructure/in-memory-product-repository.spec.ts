@@ -1,4 +1,5 @@
-import { ok } from 'neverthrow';
+import { err, ok } from 'neverthrow';
+import { ProductError } from '../domain/product-error.js';
 import { InMemoryProductRepository } from './in-memory-product-repository.js';
 import { PRODUCT_SEED } from './seed/products.js';
 
@@ -18,6 +19,52 @@ describe('InMemoryProductRepository', () => {
     expect(await repository.findById('5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d')).toEqual(
       ok(undefined),
     );
+  });
+});
+
+describe('InMemoryProductRepository stock', () => {
+  const lowStock = PRODUCT_SEED.find((p) => p.stock === 2)!;
+  const unknownId = '5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d';
+  const stockOf = async (repository: InMemoryProductRepository) =>
+    (await repository.findById(lowStock.id))._unsafeUnwrap()?.stock;
+
+  it('reserves units while enough are left, down to exactly zero', async () => {
+    const repository = new InMemoryProductRepository(PRODUCT_SEED);
+
+    expect(await repository.reserve(lowStock.id, 1)).toEqual(ok({ ...lowStock, stock: 1 }));
+    expect(await repository.reserve(lowStock.id, 1)).toEqual(ok({ ...lowStock, stock: 0 }));
+    expect(await stockOf(repository)).toBe(0);
+  });
+
+  it('refuses to reserve more than is left, changing nothing', async () => {
+    const repository = new InMemoryProductRepository(PRODUCT_SEED);
+
+    expect(await repository.reserve(lowStock.id, 3)).toEqual(
+      err(ProductError.insufficientStock(lowStock.id, 2)),
+    );
+    expect(await stockOf(repository)).toBe(2);
+  });
+
+  it('releases reserved units back', async () => {
+    const repository = new InMemoryProductRepository(PRODUCT_SEED);
+    await repository.reserve(lowStock.id, 2);
+
+    expect(await repository.release(lowStock.id, 2)).toEqual(ok(lowStock));
+  });
+
+  it('fails with not_found for an unknown product', async () => {
+    const repository = new InMemoryProductRepository(PRODUCT_SEED);
+
+    expect(await repository.reserve(unknownId, 1)).toEqual(err(ProductError.notFound(unknownId)));
+    expect(await repository.release(unknownId, 1)).toEqual(err(ProductError.notFound(unknownId)));
+  });
+
+  it('never changes the seed it started from', async () => {
+    const repository = new InMemoryProductRepository(PRODUCT_SEED);
+    await repository.reserve(lowStock.id, 2);
+
+    expect(lowStock.stock).toBe(2);
+    expect(await stockOf(new InMemoryProductRepository(PRODUCT_SEED))).toBe(2);
   });
 });
 

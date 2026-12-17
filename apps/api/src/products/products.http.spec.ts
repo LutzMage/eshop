@@ -120,12 +120,37 @@ describe('Products API', () => {
   });
 });
 
+describe('Products API stock across app instances', () => {
+  it('shows reserved stock, and every new app starts from the seed', async () => {
+    const first = await createApp();
+    await first.get<ProductRepository>(PRODUCT_REPOSITORY).reserve(lowStock.id, 1);
+    const reserved = await request(first.getHttpServer()).get(
+      `/api/v1/products/${lowStock.id}/stock`,
+    );
+    await first.close();
+
+    const second = await createApp();
+    const fresh = await request(second.getHttpServer()).get(
+      `/api/v1/products/${lowStock.id}/stock`,
+    );
+    await second.close();
+
+    expect(reserved.body.available).toBe(1);
+    expect(fresh.body.available).toBe(2);
+  });
+});
+
 describe('Products API with a failing repository', () => {
   let app: INestApplication;
   const failure = ProductError.repositoryFailure(new Error('table unreachable'));
 
   beforeAll(async () => {
-    app = await createApp({ findAll: () => errAsync(failure), findById: () => errAsync(failure) });
+    app = await createApp({
+      findAll: () => errAsync(failure),
+      findById: () => errAsync(failure),
+      reserve: () => errAsync(failure),
+      release: () => errAsync(failure),
+    });
   });
   afterAll(() => app.close());
 

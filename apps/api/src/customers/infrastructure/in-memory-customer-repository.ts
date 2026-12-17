@@ -7,6 +7,11 @@ import type { CustomerError } from '../domain/customer-error.js';
 // create; spec 004's DynamoDB adapter keys on email with a conditional write.
 export class InMemoryCustomerRepository implements CustomerRepository {
   private readonly byEmail = new Map<string, Customer>();
+  private readonly byId = new Map<string, Customer>();
+
+  findById(id: string): ResultAsync<Customer | undefined, CustomerError> {
+    return okAsync(this.byId.get(id));
+  }
 
   findByEmail(email: string): ResultAsync<Customer | undefined, CustomerError> {
     return okAsync(this.byEmail.get(email));
@@ -14,6 +19,7 @@ export class InMemoryCustomerRepository implements CustomerRepository {
 
   save(customer: Customer): ResultAsync<void, CustomerError> {
     this.byEmail.set(customer.email, customer);
+    this.byId.set(customer.id, customer);
     return okAsync(undefined);
   }
 }

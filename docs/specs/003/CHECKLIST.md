@@ -25,12 +25,12 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 2: Stock, customers and deliveries
 
-- [ ] Products: `insufficient_stock`; `reserve` and `release` in the port and the in-memory adapter; fresh seed per app; `PRODUCT_REPOSITORY` exported
-- [ ] Customers: `findById`; `CUSTOMER_REPOSITORY` exported
-- [ ] Deliveries module: domain, `DeliveryRepository` port, `GetDelivery`, in-memory adapter, `GET /api/v1/deliveries/:id`, DTO, Swagger; `toHttpException` handles its errors
-- [ ] Tests: reserve and release cases, fresh seed per app, `findById`, `GetDelivery` on both tracks, HTTP `200`/`400`/`404`
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): reserve stock and add the deliveries resource`
+- [x] Products: `insufficient_stock`; `reserve` and `release` in the port and the in-memory adapter; fresh seed per app; `PRODUCT_REPOSITORY` exported
+- [x] Customers: `findById`; `CUSTOMER_REPOSITORY` exported
+- [x] Deliveries module: domain, `DeliveryRepository` port, `GetDelivery`, in-memory adapter, `GET /api/v1/deliveries/:id`, DTO, Swagger; `toHttpException` handles its errors
+- [x] Tests: reserve and release cases, fresh seed per app, `findById`, `GetDelivery` on both tracks, HTTP `200`/`400`/`404`/`503`
+- [x] API coverage at 80% or more (111 tests, 100% on all four metrics)
+- [x] User commits: `feat(api): reserve stock and add the deliveries resource`
 
 ## Phase 3: Transactions API
 
