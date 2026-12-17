@@ -53,16 +53,16 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 5: Modal and card step
 
-- [ ] `CheckoutModal`: `<dialog>` with `showModal()`, Esc and Close clear progress and refocus Pay; settings loading and error states; `showModal` stub in `jest.setup.ts`
-- [ ] `card.ts`: brand detection, Luhn, formatting, `validateCard` with the spec's messages
-- [ ] `CardStep`: local-state fields, inline VISA and Mastercard logos, blur and Continue validation, focus on first invalid field
-- [ ] `tokenizeCard`: plain `fetch` to the provider; only token, brand and last four dispatched; both error messages
-- [ ] Response shape confirmed with the sandbox test card
-- [ ] Saved-card view with "Use a different card"
-- [ ] Sheet on phones, centered from 720px, slide-up off with reduced motion
-- [ ] Tests: validators (every AC-07 case), logos, errors and focus, tokenization (OK, rejected, offline), saved card, Close and Esc
-- [ ] Web coverage at 80% or more
-- [ ] User commits: `feat(web): add checkout modal with card validation and tokenization`
+- [x] `CheckoutModal`: `<dialog>` with `showModal()`, Esc and Close clear progress and refocus Pay; settings loading and error states; `showModal` stub in `jest.setup.ts`
+- [x] `card.ts`: brand detection, Luhn, formatting, `validateCard` with the spec's messages
+- [x] `CardStep`: local-state fields, inline VISA and Mastercard logos, blur and Continue validation, focus on first invalid field
+- [x] `tokenizeCard`: plain `fetch` to the provider; only token, brand and last four dispatched; both error messages
+- [x] Response shape confirmed with the sandbox test card
+- [x] Saved-card view with "Use a different card"
+- [x] Sheet on phones, centered from 720px, slide-up off with reduced motion
+- [x] Tests: validators (every AC-07 case), logos, errors and focus, tokenization (OK, rejected, offline), saved card, Close and Esc
+- [x] Web coverage at 80% or more (100% statements, 97.2% branches)
+- [x] User commits: `feat(web): add checkout modal with card validation and tokenization`
 
 ## Phase 6: Delivery step
 

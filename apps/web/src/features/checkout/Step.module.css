@@ -1,0 +1,24 @@
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-5) var(--space-6);
+}
+
+.heading {
+  margin-top: var(--space-4);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.foot {
+  padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  border-top: var(--running-stitch);
+}

@@ -1,0 +1,49 @@
+/* Short pairs share a row; each message stays under its own field. */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.brand {
+  flex: none;
+  width: 44px;
+  height: 16px;
+}
+
+.failure {
+  margin-top: var(--space-5);
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* The saved card: a stitch line on its left, not a box. */
+.saved {
+  margin-top: 18px;
+  padding-left: 14px;
+  border-left: 4px solid var(--thread);
+}
+
+.savedCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.savedCard svg {
+  flex: none;
+}
+
+.note {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.swap {
+  margin-top: var(--space-5);
+}

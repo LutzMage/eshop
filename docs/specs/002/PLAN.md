@@ -164,6 +164,18 @@ Goal: "Pay with credit card" opens the modal, and a valid card leaves as a token
 Done when: AC-05 to AC-08 and AC-16 pass in the browser.
 Commit: `feat(web): add checkout modal with card validation and tokenization`
 
+What changed while building it:
+
+- **Where it lives:** `CheckoutModal` sits in `App`, next to the product page, and finds the Pay button by `PAY_BUTTON_ID` to give it focus back. It opens once the product is known, and closes restored progress whose product is no longer in the catalog.
+- **Closing:** Esc (the dialog's `cancel` event) and "Close checkout" close the checkout right away. The dialog's `close` event is only a fallback for when the browser closes it by itself: a browser may deliver it late, and in a hidden browser pane it never came.
+- **Shared pieces for Phase 6:** `Step` (heading focused when the step appears, fields scroll, footer pinned), `TextField` (label, message tied with `aria-describedby`, invalid state) and `BrandLogo`. The delivery step is a heading only until Phase 6.
+- **Validation:** a field is checked when it loses focus only if something was typed, and a shown message goes away as soon as the field is fixed. Continue focuses the first field marked invalid.
+- **The sandbox:**
+  - It tokenizes only its VISA test card (4242 4242 4242 4242). It turns Mastercard test numbers away, so Mastercard is covered by the unit tests and the logo, not by a live token.
+  - It doesn't check the expiry date: an expired card still gets a token, so the form's own check is the only one.
+  - It answers `201` with `data.id`, `data.brand` and `data.last_four`, which is what `tokenizeCard` maps. Its errors are `422` with `error.messages`.
+  - One request took 5 seconds, so the token request gives up after 15 seconds and says the provider couldn't be reached.
+
 ## Phase 6: Delivery step
 
 Goal: valid delivery details save the customer and reach the summary.
