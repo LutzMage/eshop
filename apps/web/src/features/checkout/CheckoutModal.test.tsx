@@ -2,9 +2,10 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { Provider } from 'react-redux';
 import App from '../../App';
 import { createStore } from '../../app/store';
+import { formatCop } from '../../shared/formatCop';
 import type { Product } from '../catalog/catalogApi';
 import type { CheckoutSettings } from './checkoutApi';
-import type { CheckoutState } from './checkoutSlice';
+import { type CheckoutState, paymentRequested } from './checkoutSlice';
 import { PROGRESS_KEY, saveProgressOnChange } from './progress';
 
 const products: Product[] = [
@@ -71,6 +72,7 @@ afterEach(() => fetchMock.mockRestore());
 
 function renderApp(checkout?: CheckoutState) {
   const store = createStore(checkout);
+  jest.spyOn(store, 'dispatch');
   saveProgressOnChange(store, localStorage);
   render(
     <Provider store={store}>
@@ -78,6 +80,30 @@ function renderApp(checkout?: CheckoutState) {
     </Provider>,
   );
   return store;
+}
+
+const card = { token: 'tok_test_5113_abc', brand: 'VISA', lastFour: '4242' } as const;
+const atDelivery: CheckoutState = { ...restored, step: 'delivery', card };
+const ana = {
+  fullName: 'Ana María Rojas',
+  email: 'ana.rojas@example.com',
+  phone: '3001234567',
+  address: 'Carrera 7 # 45-12',
+  addressNotes: 'Apto 301',
+  city: 'Bogotá',
+  department: 'Bogotá D.C.',
+};
+const customersCalls = () =>
+  fetchMock.mock.calls.filter(([input]) => urlOf(input).endsWith('/api/v1/customers'));
+
+function fillValidDelivery() {
+  type('Full name', '  Ana María Rojas ');
+  type('Email', 'ana.rojas@example.com');
+  type('Mobile', '300 123 4567');
+  type('Address', 'Carrera 7 # 45-12');
+  type('Apartment or notes (optional)', 'Apto 301');
+  type('City', 'Bogotá');
+  type('Department', 'Bogotá D.C.');
 }
 
 // A closed <dialog> is hidden, so it has no accessible name to find it by.
@@ -311,34 +337,10 @@ describe('CheckoutModal', () => {
 });
 
 describe('Delivery step', () => {
-  const card = { token: 'tok_test_5113_abc', brand: 'VISA', lastFour: '4242' } as const;
-  const atDelivery: CheckoutState = { ...restored, step: 'delivery', card };
-  const ana = {
-    fullName: 'Ana María Rojas',
-    email: 'ana.rojas@example.com',
-    phone: '3001234567',
-    address: 'Carrera 7 # 45-12',
-    addressNotes: 'Apto 301',
-    city: 'Bogotá',
-    department: 'Bogotá D.C.',
-  };
-  const customersCalls = () =>
-    fetchMock.mock.calls.filter(([input]) => urlOf(input).endsWith('/api/v1/customers'));
-
   async function openDeliveryStep(checkout = atDelivery) {
     const store = renderApp(checkout);
     await screen.findByLabelText('Full name');
     return store;
-  }
-
-  function fillValidDelivery() {
-    type('Full name', '  Ana María Rojas ');
-    type('Email', 'ana.rojas@example.com');
-    type('Mobile', '300 123 4567');
-    type('Address', 'Carrera 7 # 45-12');
-    type('Apartment or notes (optional)', 'Apto 301');
-    type('City', 'Bogotá');
-    type('Department', 'Bogotá D.C.');
   }
 
   it('shows a message under each invalid field, lets the notes stay empty and lists 33 departments', async () => {
@@ -395,7 +397,7 @@ describe('Delivery step', () => {
       delivery: ana,
       customerId: 'c1',
     });
-    expect(dialog().open).toBe(false);
+    expect(screen.getByRole('heading', { name: 'Order summary' })).toHaveFocus();
   });
 
   it("says so when the details can't be saved, and keeps them", async () => {
@@ -419,5 +421,170 @@ describe('Delivery step', () => {
     expect(field('Full name')).toHaveValue('Ana María Rojas');
     expect(field('Apartment or notes (optional)')).toHaveValue('Apto 301');
     expect(field('Department')).toHaveValue('Bogotá D.C.');
+  });
+});
+
+describe('Summary', () => {
+  const atSummary: CheckoutState = {
+    step: 'summary',
+    intent: { productId: 'kurama', quantity: 2 },
+    card,
+    delivery: ana,
+    customerId: 'c1',
+  };
+  const payLabel = `Pay ${formatCop(33_500_000)}`;
+  const amountOf = (label: string) =>
+    within(dialog()).getByText(label).nextElementSibling?.textContent;
+  const policy = () => screen.getByRole('checkbox', { name: /end-user policy/ });
+  const personalData = () => screen.getByRole('checkbox', { name: /personal data/ });
+  const paid = (store: ReturnType<typeof renderApp>) =>
+    jest.mocked(store.dispatch).mock.calls.filter(([action]) => paymentRequested.match(action));
+
+  async function openSummary(checkout = atSummary) {
+    const store = renderApp(checkout);
+    await screen.findByRole('button', { name: payLabel });
+    return store;
+  }
+
+  it('shows the amounts, the card and the address, and Pay shows the total', async () => {
+    await openSummary();
+
+    expect(dialog().open).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Order summary' })).toHaveFocus();
+    expect(amountOf('Kurama, 2 units')).toBe(formatCop(32_000_000));
+    expect(amountOf('Base fee')).toBe(formatCop(300_000));
+    expect(amountOf('Delivery fee')).toBe(formatCop(1_200_000));
+    expect(amountOf('Total')).toBe(formatCop(33_500_000));
+    expect(amountOf('Paying with')).toMatch(/VISA ending in 4242$/);
+    expect(amountOf('Delivering to')).toBe(
+      'Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.',
+    );
+  });
+
+  it('says when the provider settings fail, and Try again shows the amounts', async () => {
+    settingsReply = async () => json({ message: 'unavailable' }, 503);
+    renderApp(atSummary);
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+      "We couldn't reach the payments provider. Try again.",
+    );
+    settingsReply = async () => json(settings);
+    press('Try again');
+    expect(await screen.findByRole('button', { name: payLabel })).toBeInTheDocument();
+  });
+
+  it('links each document in a new tab', async () => {
+    await openSummary();
+
+    for (const [name, url] of [
+      ['end-user policy', settings.paymentsProvider.acceptance.url],
+      ['personal data', settings.paymentsProvider.personalData.url],
+    ]) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
+  it('asks for both documents before paying, focusing the first unticked box', async () => {
+    const store = await openSummary();
+
+    press(payLabel);
+    expect(screen.getByText('Accept both documents to pay.')).toBeInTheDocument();
+    expect(policy()).toHaveFocus();
+    expect(policy()).toHaveAttribute('aria-invalid', 'true');
+
+    fireEvent.click(policy());
+    press(payLabel);
+    expect(personalData()).toHaveFocus();
+    expect(paid(store)).toHaveLength(0);
+
+    fireEvent.click(personalData());
+    expect(screen.queryByText('Accept both documents to pay.')).not.toBeInTheDocument();
+  });
+
+  it('pays with both documents accepted, sending both tokens', async () => {
+    const store = await openSummary();
+    fireEvent.click(policy());
+    fireEvent.click(personalData());
+
+    press(payLabel);
+
+    expect(paid(store).map(([action]) => action)).toEqual([
+      paymentRequested({ acceptanceToken: 'acc', personalDataToken: 'pd' }),
+    ]);
+  });
+
+  it('goes back to the delivery step with the details filled in', async () => {
+    const store = await openSummary();
+
+    press('Back to delivery');
+
+    expect(screen.getByRole('heading', { name: deliveryHeading })).toHaveFocus();
+    expect(field('Full name')).toHaveValue('Ana María Rojas');
+    expect(store.getState().checkout.step).toBe('delivery');
+  });
+
+  it('closes, forgets the progress and focuses Pay again', async () => {
+    const store = await openSummary();
+
+    press('Close checkout');
+
+    expect(dialog().open).toBe(false);
+    expect(store.getState().checkout.step).toBe('product');
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pay with credit card' })).toHaveFocus();
+  });
+
+  it('closes restored progress whose product is gone', async () => {
+    const store = renderApp({ ...atSummary, intent: { productId: 'sold-elsewhere', quantity: 1 } });
+    await screen.findByRole('heading', { level: 2, name: 'Kurama' });
+
+    expect(store.getState().checkout.step).toBe('product');
+    expect(dialog().open).toBe(false);
+  });
+
+  it('never lets the card number or CVC reach the store, the saved progress or our API', async () => {
+    const store = await openCardStep();
+    type('Card number', '4242424242424242');
+    type('Expiry', '0899');
+    type('CVC', '987');
+    type('Name on card', 'Ana María Rojas');
+    press('Continue to delivery');
+    await screen.findByLabelText('Full name');
+    fillValidDelivery();
+    press('Continue to summary');
+    await screen.findByRole('button', { name: payLabel });
+    fireEvent.click(policy());
+    fireEvent.click(personalData());
+    press(/^Pay \$/);
+
+    // Every string anywhere in a value, so the CVC can be matched whole, not inside a timestamp.
+    const strings = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : value && typeof value === 'object'
+          ? Object.values(value).flatMap(strings)
+          : [];
+    const leaks = (value: unknown) =>
+      strings(value).filter((text) => /4242\s?4242\s?4242\s?4242/.test(text) || text === '987');
+
+    const ourRequests = fetchMock.mock.calls
+      .map(([input]) => input as Request)
+      .filter(
+        (request) => request instanceof Request && new URL(request.url).pathname.startsWith('/api'),
+      );
+    const bodies = await Promise.all(ourRequests.map((request) => request.clone().text()));
+
+    expect(paid(store)).toHaveLength(1);
+    // The checks below look at real data: the customer was sent, the token was saved.
+    expect(bodies.join()).toContain('ana.rojas@example.com');
+    expect(store.getState().checkout.card?.token).toBe(created.data.id);
+    expect(leaks(jest.mocked(store.dispatch).mock.calls)).toEqual([]);
+    expect(leaks(store.getState())).toEqual([]);
+    expect(leaks(JSON.parse(localStorage.getItem(PROGRESS_KEY)!))).toEqual([]);
+    expect(leaks([ourRequests.map((request) => request.url), bodies])).toEqual([]);
+    expect(bodies.join()).not.toMatch(/cvc|987/);
   });
 });

@@ -10,6 +10,7 @@ import styles from './CheckoutModal.module.css';
 import { backToCard, closed } from './checkoutSlice';
 import { DeliveryStep } from './DeliveryStep';
 import { Step } from './Step';
+import { SummaryBackdrop } from './SummaryBackdrop';
 
 /** The featured product's Pay button, where focus returns when the checkout closes. */
 export const PAY_BUTTON_ID = 'pay-with-card';
@@ -20,14 +21,14 @@ const Stitch = () => (
   </svg>
 );
 
-/** The card and delivery steps, in a native modal dialog over the product page. */
+/** The checkout, in a native modal dialog over the product page: the two steps, then the summary. */
 export function CheckoutModal() {
   const dispatch = useAppDispatch();
   const { step, intent } = useAppSelector((state) => state.checkout);
   const { data: products } = useGetProductsQuery();
   const product = intent && products?.find((p) => p.id === intent.productId);
-  const inModal = step === 'card' || step === 'delivery';
-  const open = inModal && !!product;
+  const inCheckout = step !== 'product';
+  const open = inCheckout && !!product;
   const settings = useGetCheckoutSettingsQuery(undefined, { skip: !open });
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -40,8 +41,8 @@ export function CheckoutModal() {
 
   // Restored progress for a product that is no longer sold can't go on.
   useEffect(() => {
-    if (inModal && products && !product) dispatch(closed());
-  }, [inModal, products, product, dispatch]);
+    if (inCheckout && products && !product) dispatch(closed());
+  }, [inCheckout, products, product, dispatch]);
 
   // Closed now, not on the dialog's `close` event, which a browser may deliver late.
   const closeCheckout = () => {
@@ -54,7 +55,7 @@ export function CheckoutModal() {
   };
 
   let content = null;
-  if (open) {
+  if (open && step !== 'summary') {
     const [number, title] =
       step === 'card' ? ([1, 'Card details'] as const) : ([2, 'Delivery details'] as const);
     if (settings.isError) {
@@ -89,7 +90,15 @@ export function CheckoutModal() {
       onCancel={closeCheckout}
       onClose={onClose}
     >
-      {open && (
+      {open && step === 'summary' && (
+        <SummaryBackdrop
+          product={product}
+          quantity={intent!.quantity}
+          settings={settings}
+          onClose={closeCheckout}
+        />
+      )}
+      {open && step !== 'summary' && (
         <div className={styles.sheet}>
           <nav className={styles.labels} aria-label="Checkout steps">
             {step === 'card' ? (

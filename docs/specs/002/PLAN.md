@@ -227,6 +227,14 @@ Goal: the customer sees what they'll pay and accepts the terms.
 Done when: AC-11, AC-12 and AC-15 pass in the browser.
 Commit: `feat(web): add order summary backdrop with terms and pay`
 
+What changed while building it:
+
+- **Same dialog:** the summary opens inside the checkout's `<dialog>`, in place of the sheet. It keeps the scrim, Esc, the focus trap, the page scroll lock and Close behaving like the two steps.
+- **Focus without scrolling:** the summary focuses its "Order summary" heading with `preventScroll`. Without it, the focus came while the front layer was still sliding up, and the browser scrolled the screen to the bottom, hiding the hoop and the tag.
+- **The hoop:** a `summary` size (132px) reuses the featured photos, since 236px covers its 116px photo at 2x. No new image sizes are built.
+- **The leak test** also checks that it read real data (the customer's email in our API's requests, the token in the store), so it can't pass without looking. It runs through the summary to Pay.
+- **Global reset:** `dl` and `dd` lose the browser's default margins, which had pushed every amount 40px to the right.
+
 ## Phase 8: Documentation
 
 1. **`README.md`:**

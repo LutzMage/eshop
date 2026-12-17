@@ -17,7 +17,9 @@
 
 /* The clasp and its screw at the top of the featured hoop. */
 .featured::before,
-.featured::after {
+.featured::after,
+.summary::before,
+.summary::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -32,12 +34,38 @@
   background: var(--hoop-dark);
 }
 
+.summary::before {
+  top: -13px;
+  width: 26px;
+  height: 17px;
+  border-radius: 5px;
+  background: var(--hoop-dark);
+}
+
+.summary::after {
+  top: -21px;
+  width: 9px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hoop-screw);
+}
+
 .featured::after {
   top: -24px;
   width: 10px;
   height: 12px;
   border-radius: 3px;
   background: var(--hoop-screw);
+}
+
+/* The summary's hoop: the featured one at 132px, clasp included. */
+.summary {
+  width: 132px;
+  margin: 0 auto;
+  padding: 8px;
+  box-shadow:
+    0 0 0 3px var(--hoop-dark),
+    inset 0 0 0 3px var(--hoop-dark);
 }
 
 .row {

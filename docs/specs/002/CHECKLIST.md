@@ -74,14 +74,14 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 7: Summary backdrop
 
-- [ ] `orderAmounts` in integer cents
-- [ ] `SummaryBackdrop`: two layers, amount rows, card and address, two required checkboxes with links, "Pay $ …", Back, Close
-- [ ] Pay shows the error when a box is unticked, and dispatches `paymentRequested` with both tokens otherwise
-- [ ] Restore on the summary refetches settings and products; a missing product closes the checkout
-- [ ] Leak test: card number and CVC in no action, state, `localStorage` value or `/api` request
-- [ ] Tests: amounts, unticked error, dispatch, Back, Close, restore
-- [ ] Web coverage at 80% or more
-- [ ] User commits: `feat(web): add order summary backdrop with terms and pay`
+- [x] `orderAmounts` in integer cents
+- [x] `SummaryBackdrop`: two layers, amount rows, card and address, two required checkboxes with links, "Pay $ …", Back, Close
+- [x] Pay shows the error when a box is unticked, and dispatches `paymentRequested` with both tokens otherwise
+- [x] Restore on the summary refetches settings and products; a missing product closes the checkout
+- [x] Leak test: card number and CVC in no action, state, `localStorage` value or `/api` request
+- [x] Tests: amounts, unticked error, dispatch, Back, Close, restore
+- [x] Web coverage at 80% or more (100% statements, 97.2% branches)
+- [x] User commits: `feat(web): add order summary backdrop with terms and pay`
 
 ## Phase 8: Documentation
 
