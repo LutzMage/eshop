@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { Provider } from 'react-redux';
 import App from '../../App';
 import { createStore } from '../../app/store';
 import { formatCop } from '../../shared/formatCop';
 import type { Product } from '../catalog/catalogApi';
 import type { CheckoutSettings } from './checkoutApi';
-import { type CheckoutState, paymentRequested } from './checkoutSlice';
+import { type CheckoutState, paymentStarted } from './checkoutSlice';
 import { PROGRESS_KEY, saveProgressOnChange } from './progress';
 
 const products: Product[] = [
@@ -40,12 +41,32 @@ const settings: CheckoutSettings = {
   },
 };
 const created = { data: { id: 'tok_test_5113_abc', brand: 'VISA', last_four: '4242' } };
+const transaction = {
+  id: '3f0c1d9e-8b7a-4c6d-9e5f-1a2b3c4d5e6f',
+  reference: 'YUNO-7F3K9Q2M',
+  status: 'PENDING',
+  productId: 'kurama',
+  quantity: 2,
+  customerId: 'c1',
+  currency: 'COP',
+  amounts: {
+    productInCents: 32_000_000,
+    baseFeeInCents: 300_000,
+    deliveryFeeInCents: 1_200_000,
+    totalInCents: 33_500_000,
+  },
+  deliveryId: null,
+  createdAt: '2026-12-17T12:00:00.000Z',
+  updatedAt: '2026-12-17T12:00:00.000Z',
+};
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const restored: CheckoutState = {
   step: 'card',
   intent: { productId: 'kurama', quantity: 1 },
   card: null,
   delivery: null,
   customerId: null,
+  payment: null,
 };
 
 const json = (body: unknown, status = 200) =>
@@ -55,8 +76,17 @@ let fetchMock: jest.SpiedFunction<typeof fetch>;
 let provider: () => Promise<Response>;
 let settingsReply: () => Promise<Response>;
 let customersReply: () => Promise<Response>;
+let transactionsReply: (request: Request) => Promise<Response>;
+let productsReply: () => Promise<Response>;
+/** `GET /transactions/:id`: pending until a test says otherwise. */
+let transactionReply: () => Promise<Response>;
 const urlOf = (input: Parameters<typeof fetch>[0]) =>
   input instanceof Request ? input.url : String(input);
+const ourCalls = (path: string) =>
+  fetchMock.mock.calls
+    .map(([input]) => input)
+    .filter((input): input is Request => input instanceof Request && urlOf(input).endsWith(path));
+const transactionsCalls = () => ourCalls('/api/v1/transactions');
 const providerCalls = () =>
   fetchMock.mock.calls.filter(
     ([input]) => urlOf(input) === settings.paymentsProvider.cardTokensUrl,
@@ -68,26 +98,33 @@ beforeEach(() => {
   provider = async () => json(created, 201);
   settingsReply = async () => json(settings);
   customersReply = async () => json({ id: 'c1' }, 201);
+  transactionsReply = async () => json(transaction, 201);
+  productsReply = async () => json(products);
+  transactionReply = async () => json(transaction);
   fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = urlOf(input);
-    if (url.endsWith('/api/v1/products')) return json(products);
+    if (url.endsWith('/api/v1/products')) return productsReply();
     if (url.endsWith('/api/v1/checkout/settings')) return settingsReply();
     if (url === settings.paymentsProvider.cardTokensUrl) return provider();
     if (url.endsWith('/api/v1/customers')) return customersReply();
+    if (url.endsWith('/api/v1/transactions')) return transactionsReply(input as Request);
+    if (url.endsWith(`/api/v1/transactions/${transaction.id}`)) return transactionReply();
     throw new Error(`Unexpected request to ${url}`);
   });
 });
 afterEach(() => fetchMock.mockRestore());
 
-function renderApp(checkout?: CheckoutState) {
+function renderApp(checkout?: CheckoutState, { strict = false } = {}) {
   const store = createStore(checkout);
   jest.spyOn(store, 'dispatch');
   saveProgressOnChange(store, localStorage);
-  render(
+  const app = (
     <Provider store={store}>
       <App />
-    </Provider>,
+    </Provider>
   );
+  // StrictMode runs effects twice, as the dev server does.
+  render(strict ? <StrictMode>{app}</StrictMode> : app);
   return store;
 }
 
@@ -497,6 +534,7 @@ describe('Summary', () => {
     card,
     delivery: ana,
     customerId: 'c1',
+    payment: null,
   };
   const payLabel = `Pay ${formatCop(33_500_000)}`;
   const amountOf = (label: string) =>
@@ -504,7 +542,7 @@ describe('Summary', () => {
   const policy = () => screen.getByRole('checkbox', { name: /end-user policy/ });
   const personalData = () => screen.getByRole('checkbox', { name: /personal data/ });
   const paid = (store: ReturnType<typeof renderApp>) =>
-    jest.mocked(store.dispatch).mock.calls.filter(([action]) => paymentRequested.match(action));
+    jest.mocked(store.dispatch).mock.calls.filter(([action]) => paymentStarted.match(action));
 
   async function openSummary(checkout = atSummary) {
     const store = renderApp(checkout);
@@ -570,17 +608,69 @@ describe('Summary', () => {
     expect(screen.queryByText('Accept both documents to pay.')).not.toBeInTheDocument();
   });
 
-  it('pays once with both documents accepted, sending both tokens', async () => {
+  it('pays where crypto.randomUUID is missing (plain HTTP), with a UUID v4 key', async () => {
+    const randomUUID = jest.spyOn(crypto, 'randomUUID');
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      const store = await openSummary();
+      fireEvent.click(policy());
+      fireEvent.click(personalData());
+      press(payLabel);
+
+      expect(paid(store)).toHaveLength(1);
+      expect(store.getState().checkout.payment?.idempotencyKey).toMatch(UUID_V4);
+    } finally {
+      randomUUID.mockRestore();
+    }
+  });
+
+  it('places one order for a double press, with a new key, the card token and both documents', async () => {
     const store = await openSummary();
     fireEvent.click(policy());
     fireEvent.click(personalData());
 
-    press(payLabel);
-    press(payLabel);
+    const pay = screen.getByRole('button', { name: payLabel });
+    fireEvent.click(pay);
+    fireEvent.click(pay);
 
-    expect(paid(store).map(([action]) => action)).toEqual([
-      paymentRequested({ acceptanceToken: 'acc', personalDataToken: 'pd' }),
-    ]);
+    expect(await screen.findByRole('heading', { name: 'Paying…' })).toHaveFocus();
+    await waitFor(() =>
+      expect(store.getState().checkout.payment?.transactionId).toBe(transaction.id),
+    );
+    expect(paid(store)).toHaveLength(1);
+    expect(transactionsCalls()).toHaveLength(1);
+    const [request] = transactionsCalls();
+    const key = store.getState().checkout.payment!.idempotencyKey;
+    expect(key).toMatch(UUID_V4);
+    expect(request.method).toBe('POST');
+    expect(request.headers.get('Idempotency-Key')).toBe(key);
+    expect(await request.clone().json()).toEqual({
+      productId: 'kurama',
+      quantity: 2,
+      customerId: 'c1',
+      cardToken: card.token,
+      acceptanceToken: 'acc',
+      personalDataToken: 'pd',
+      shippingAddress: {
+        address: 'Carrera 7 # 45-12',
+        addressNotes: 'Apto 301',
+        city: 'Bogotá',
+        department: 'Bogotá D.C.',
+      },
+    });
+    expect(screen.getByText('Paying with VISA ending in 4242.')).toBeInTheDocument();
+  });
+
+  it('fetches fresh documents once an order is placed, since each acceptance works for one charge', async () => {
+    const store = await openSummary();
+    fireEvent.click(policy());
+    fireEvent.click(personalData());
+    press(payLabel);
+    await waitFor(() =>
+      expect(store.getState().checkout.payment?.transactionId).toBe(transaction.id),
+    );
+
+    await waitFor(() => expect(ourCalls('/api/v1/checkout/settings')).toHaveLength(2));
   });
 
   it('goes back to the delivery step with the details filled in', async () => {
@@ -626,6 +716,7 @@ describe('Summary', () => {
     fireEvent.click(policy());
     fireEvent.click(personalData());
     press(/^Pay \$/);
+    await waitFor(() => expect(store.getState().checkout.payment?.transactionId).toBeTruthy());
 
     // Every string anywhere in a value, so the CVC can be matched whole, not inside a timestamp.
     const strings = (value: unknown): string[] =>
@@ -647,11 +738,319 @@ describe('Summary', () => {
     expect(paid(store)).toHaveLength(1);
     // The checks below look at real data: the customer was sent, the token was saved.
     expect(bodies.join()).toContain('ana.rojas@example.com');
-    expect(store.getState().checkout.card?.token).toBe(created.data.id);
+    expect(bodies.join()).toContain(`"cardToken":"${created.data.id}"`);
     expect(leaks(jest.mocked(store.dispatch).mock.calls)).toEqual([]);
     expect(leaks(store.getState())).toEqual([]);
     expect(leaks(JSON.parse(localStorage.getItem(PROGRESS_KEY)!))).toEqual([]);
     expect(leaks([ourRequests.map((request) => request.url), bodies])).toEqual([]);
     expect(bodies.join()).not.toMatch(/cvc|987/);
+  });
+});
+
+describe('Payment', () => {
+  const KEY = '7f3c9a52-1d4e-4b8a-9c6f-2e5d8b1a0c34';
+  const paying: CheckoutState = {
+    step: 'payment',
+    intent: { productId: 'kurama', quantity: 2 },
+    card,
+    delivery: ana,
+    customerId: 'c1',
+    payment: { idempotencyKey: KEY, transactionId: null },
+  };
+  const placed: CheckoutState = {
+    ...paying,
+    payment: { idempotencyKey: KEY, transactionId: transaction.id },
+  };
+  const productsCalls = () => ourCalls('/api/v1/products');
+  const settled = async () => {
+    await waitFor(() => expect(ourCalls('/api/v1/checkout/settings')).toHaveLength(1));
+    await act(() => Promise.resolve());
+  };
+
+  it('sends a restored order again with the same key, once even with effects run twice', async () => {
+    const store = renderApp(paying, { strict: true });
+
+    await waitFor(() =>
+      expect(store.getState().checkout.payment?.transactionId).toBe(transaction.id),
+    );
+    expect(transactionsCalls()).toHaveLength(1);
+    expect(transactionsCalls()[0].headers.get('Idempotency-Key')).toBe(KEY);
+  });
+
+  it("doesn't send a restored order that was already placed", async () => {
+    renderApp(placed, { strict: true });
+
+    expect(await screen.findByRole('heading', { name: 'Paying…' })).toHaveFocus();
+    await settled();
+    expect(transactionsCalls()).toHaveLength(0);
+  });
+
+  it('stays on a restored payment whose reserved units leave less stock than its quantity', async () => {
+    const store = renderApp({ ...placed, intent: { productId: 'kurama', quantity: 3 } });
+
+    await screen.findByRole('heading', { name: 'Paying…' });
+    await settled();
+    expect(store.getState().checkout.step).toBe('payment');
+    expect(dialog().open).toBe(true);
+  });
+
+  it.each([
+    [409, "There aren't enough units of this product left."],
+    [422, "We couldn't place your order."],
+  ])(
+    'says why a %s placed no order, and Back to the shop shows fresh stock',
+    async (status, message) => {
+      transactionsReply = async () => json({ message: 'refused' }, status);
+      const store = renderApp(paying);
+
+      expect(await within(dialog()).findByRole('alert')).toHaveTextContent(message);
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+      press('Back to the shop');
+
+      expect(store.getState().checkout.step).toBe('product');
+      expect(dialog().open).toBe(false);
+      expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+      expect(screen.getByRole('heading', { level: 2, name: 'Kurama' })).toHaveFocus();
+      await waitFor(() => expect(productsCalls()).toHaveLength(2));
+    },
+  );
+
+  it.each([
+    ['the network fails', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['our API answers 503', async () => json({ message: 'unavailable' }, 503)],
+    ['a gateway answers 502 with a page', async () => new Response('<html>', { status: 502 })],
+  ])('offers Try again when %s, sending the same key', async (_case, reply) => {
+    transactionsReply = reply;
+    const store = renderApp(paying);
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+      "We couldn't place your order. Try again.",
+    );
+    transactionsReply = async () => json(transaction, 201);
+    press('Try again');
+
+    await waitFor(() =>
+      expect(store.getState().checkout.payment?.transactionId).toBe(transaction.id),
+    );
+    expect(transactionsCalls().map((request) => request.headers.get('Idempotency-Key'))).toEqual([
+      KEY,
+      KEY,
+    ]);
+  });
+
+  it('gives up on an order that gets no answer in 30 s, and offers Try again', async () => {
+    jest.useFakeTimers();
+    try {
+      // A stalled connection: no answer until the request is aborted.
+      transactionsReply = (request) =>
+        new Promise((_resolve, reject) =>
+          request.signal.addEventListener('abort', () => reject(request.signal.reason)),
+        );
+      renderApp(paying);
+      await waitFor(() => expect(transactionsCalls()).toHaveLength(1));
+      await act(() => jest.advanceTimersByTimeAsync(30_000));
+
+      expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+        "We couldn't place your order. Try again.",
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('says when the provider settings fail before a restored order is sent, and Try again sends it', async () => {
+    settingsReply = async () => json({ message: 'unavailable' }, 503);
+    const store = renderApp(paying);
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+      "We couldn't reach the payments provider. Try again.",
+    );
+    expect(transactionsCalls()).toHaveLength(0);
+    settingsReply = async () => json(settings);
+    press('Try again');
+
+    await waitFor(() =>
+      expect(store.getState().checkout.payment?.transactionId).toBe(transaction.id),
+    );
+    expect(transactionsCalls()).toHaveLength(1);
+  });
+
+  it('ignores Esc while paying, and opens again if the browser closes it anyway', async () => {
+    const store = renderApp(placed);
+    await screen.findByRole('heading', { name: 'Paying…' });
+
+    const cancel = new Event('cancel', { cancelable: true });
+    fireEvent(dialog(), cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+    act(() => dialog().close());
+
+    expect(dialog().open).toBe(true);
+    expect(store.getState().checkout.step).toBe('payment');
+    expect(screen.queryByRole('button', { name: 'Close checkout' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Payment status', () => {
+  const placed: CheckoutState = {
+    step: 'payment',
+    intent: { productId: 'kurama', quantity: 2 },
+    card,
+    delivery: ana,
+    customerId: 'c1',
+    payment: {
+      idempotencyKey: '7f3c9a52-1d4e-4b8a-9c6f-2e5d8b1a0c34',
+      transactionId: transaction.id,
+    },
+  };
+  const settledAs = (status: string) => async () =>
+    json({ ...transaction, status, updatedAt: '2026-12-17T12:00:05.000Z' });
+  const reads = () => ourCalls(`/api/v1/transactions/${transaction.id}`);
+  const tick = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
+  const amountOf = (label: string) =>
+    within(dialog()).getByText(label).nextElementSibling?.textContent;
+  const text = () => within(dialog()).getByRole('status').textContent;
+
+  afterEach(() => jest.useRealTimers());
+
+  it('shows an approved payment with its order number, product, total and address, and forgets the card', async () => {
+    transactionReply = settledAs('APPROVED');
+    const store = renderApp(placed);
+
+    expect(await screen.findByRole('heading', { name: 'Payment approved' })).toHaveFocus();
+    expect(within(dialog()).getByText('YUNO-7F3K9Q2M')).toBeInTheDocument();
+    expect(within(dialog()).getByText('Kurama, 2 units')).toBeInTheDocument();
+    expect(amountOf('Kurama, 2 units')).toBe(formatCop(32_000_000));
+    expect(amountOf('Fees')).toBe(formatCop(1_500_000));
+    expect(amountOf('Total')).toBe(formatCop(33_500_000));
+    expect(text()).toBe(
+      "Payment approved. We're preparing your order for Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.",
+    );
+    await waitFor(() => expect(store.getState().checkout.card).toBeNull());
+    expect(localStorage.getItem(PROGRESS_KEY)).not.toContain(card.token);
+    expect(screen.queryByRole('button', { name: 'Try another card' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'DECLINED',
+      'Card declined',
+      'Card declined. The card ending in 4242 was declined. Try another card, or come back to the shop.',
+    ],
+    [
+      'VOIDED',
+      'Card declined',
+      'Card declined. The card ending in 4242 was declined. Try another card, or come back to the shop.',
+    ],
+    [
+      'ERROR',
+      'Payment not processed',
+      "Payment not processed. We couldn't process this payment. Try another card, or come back to the shop.",
+    ],
+  ])(
+    'shows a %s payment, says no money was taken and keeps the card',
+    async (status, heading, said) => {
+      transactionReply = settledAs(status);
+      const store = renderApp(placed);
+
+      expect(await screen.findByRole('heading', { name: heading })).toHaveFocus();
+      expect(text()).toBe(said);
+      expect(within(dialog()).getByText('No money was taken.')).toBeInTheDocument();
+      expect(within(dialog()).queryByText('Total')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Try another card' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Back to the shop' })).toBeInTheDocument();
+      expect(store.getState().checkout.card).toEqual(card);
+    },
+  );
+
+  it('Try another card opens an empty card step with the delivery details kept, fresh settings and fresh stock', async () => {
+    // Refreshed while pending: the list still shows the units this order had reserved.
+    productsReply = async () =>
+      json(products.map((p) => (p.id === 'kurama' ? { ...p, stock: 0 } : p)));
+    transactionReply = settledAs('DECLINED');
+    const store = renderApp(placed);
+    await screen.findByRole('heading', { name: 'Card declined' });
+
+    productsReply = async () => json(products);
+    press('Try another card');
+
+    expect(await screen.findByRole('heading', { name: cardHeading })).toHaveFocus();
+    expect(field('Card number')).toHaveValue('');
+    expect(store.getState().checkout).toMatchObject({
+      step: 'card',
+      card: null,
+      payment: null,
+      delivery: ana,
+      customerId: 'c1',
+    });
+    await waitFor(() => expect(ourCalls('/api/v1/products')).toHaveLength(2));
+    await waitFor(() => expect(ourCalls('/api/v1/checkout/settings')).toHaveLength(2));
+    expect(store.getState().checkout.step).toBe('card');
+    expect(dialog().open).toBe(true);
+  });
+
+  it('Back to the shop after an approved payment shows fresh stock and focuses the product', async () => {
+    transactionReply = settledAs('APPROVED');
+    const store = renderApp(placed);
+    await screen.findByRole('heading', { name: 'Payment approved' });
+
+    press('Back to the shop');
+
+    expect(store.getState().checkout.step).toBe('product');
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Kurama' })).toHaveFocus();
+    await waitFor(() => expect(ourCalls('/api/v1/products')).toHaveLength(2));
+  });
+
+  it('checks every 2 seconds while pending and stops at a final status', async () => {
+    jest.useFakeTimers();
+    renderApp(placed);
+    expect(await screen.findByRole('heading', { name: 'Paying…' })).toHaveFocus();
+    expect(reads()).toHaveLength(1);
+
+    await tick(2000);
+    expect(reads()).toHaveLength(2);
+
+    transactionReply = settledAs('APPROVED');
+    await tick(2000);
+    expect(screen.getByRole('heading', { name: 'Payment approved' })).toHaveFocus();
+    expect(reads()).toHaveLength(3);
+
+    await tick(10_000);
+    expect(reads()).toHaveLength(3);
+  });
+
+  it('shows the order number from the order itself when every status check fails', async () => {
+    jest.useFakeTimers();
+    transactionReply = () => Promise.reject(new TypeError('Failed to fetch'));
+    renderApp({ ...placed, payment: { ...placed.payment!, transactionId: null } });
+    await tick(64_000);
+
+    expect(screen.getByRole('heading', { name: 'Still processing' })).toBeInTheDocument();
+    expect(within(dialog()).getByText('YUNO-7F3K9Q2M')).toBeInTheDocument();
+    expect(transactionsCalls()).toHaveLength(1);
+  });
+
+  it('says it is still processing after 60 seconds of failed checks, and Check again finds the result', async () => {
+    jest.useFakeTimers();
+    transactionReply = () => Promise.reject(new TypeError('Failed to fetch'));
+    renderApp(placed);
+    await tick(59_000);
+    expect(screen.getByRole('heading', { name: 'Paying…' })).toBeInTheDocument();
+
+    // The screen mounts a few ms in (the store batches renders on a timer): 60 s from then.
+    await tick(2000);
+    expect(screen.getByRole('heading', { name: 'Still processing' })).toHaveFocus();
+    expect(text()).toBe(
+      "Still processing. The payments provider hasn't confirmed this payment yet. Keep your order number in case you need to ask about it.",
+    );
+    expect(screen.getByRole('button', { name: 'Back to the shop' })).toBeInTheDocument();
+    const checked = reads().length;
+    await tick(10_000);
+    expect(reads()).toHaveLength(checked);
+
+    transactionReply = settledAs('APPROVED');
+    press('Check again');
+    await tick(2000);
+    expect(screen.getByRole('heading', { name: 'Payment approved' })).toHaveFocus();
   });
 });

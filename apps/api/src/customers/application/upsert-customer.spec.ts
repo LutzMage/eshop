@@ -43,10 +43,12 @@ describe('UpsertCustomer', () => {
   it('passes a repository failure along, whether finding or saving', async () => {
     const failure = CustomerError.unavailable(new Error('table unreachable'));
     const cantFind: CustomerRepository = {
+      findById: () => okAsync(undefined),
       findByEmail: () => errAsync(failure),
       save: () => okAsync(undefined),
     };
     const cantSave: CustomerRepository = {
+      findById: () => okAsync(undefined),
       findByEmail: () => okAsync(undefined),
       save: () => errAsync(failure),
     };
@@ -64,5 +66,14 @@ describe('InMemoryCustomerRepository', () => {
     expect(await repository.save(customer)).toEqual(ok(undefined));
     expect(await repository.findByEmail(ana.email)).toEqual(ok(customer));
     expect(await repository.findByEmail('nobody@example.com')).toEqual(ok(undefined));
+  });
+
+  it('finds a customer by id, also after an update, and nothing for an unknown id', async () => {
+    const repository = new InMemoryCustomerRepository();
+    await repository.save({ id: 'c1', ...ana });
+    await repository.save({ id: 'c1', ...ana, phone: '3109876543' });
+
+    expect(await repository.findById('c1')).toEqual(ok({ id: 'c1', ...ana, phone: '3109876543' }));
+    expect(await repository.findById('c2')).toEqual(ok(undefined));
   });
 });

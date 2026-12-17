@@ -1,5 +1,12 @@
 import { createStore } from '../../app/store';
-import { cardSaved, type CheckoutState, closed, initialCheckout, started } from './checkoutSlice';
+import {
+  cardSaved,
+  type CheckoutState,
+  closed,
+  type DeliveryDetails,
+  initialCheckout,
+  started,
+} from './checkoutSlice';
 import { loadProgress, PROGRESS_KEY, saveProgress, saveProgressOnChange } from './progress';
 
 const MINUTE = 60_000;
@@ -11,7 +18,23 @@ const atDelivery: CheckoutState = {
   intent: { productId: 'kurama', quantity: 1 },
   card,
 };
-const saved = (checkout: unknown, savedAt = now, version = 1) =>
+const delivery: DeliveryDetails = {
+  fullName: 'Ana María Rojas',
+  email: 'ana.rojas@example.com',
+  phone: '3001234567',
+  address: 'Carrera 7 # 45-12',
+  addressNotes: '',
+  city: 'Bogotá',
+  department: 'Bogotá D.C.',
+};
+const paying: CheckoutState = {
+  ...atDelivery,
+  step: 'payment',
+  delivery,
+  customerId: 'c1',
+  payment: { idempotencyKey: 'k1', transactionId: null },
+};
+const saved = (checkout: unknown, savedAt = now, version = 2) =>
   JSON.stringify({ version, savedAt, checkout });
 
 beforeEach(() => localStorage.clear());
@@ -20,7 +43,7 @@ describe('saveProgress', () => {
   it('saves the checkout with a version and the time', () => {
     saveProgress(localStorage, atDelivery, now);
     expect(JSON.parse(localStorage.getItem(PROGRESS_KEY)!)).toEqual({
-      version: 1,
+      version: 2,
       savedAt: now,
       checkout: atDelivery,
     });
@@ -56,18 +79,31 @@ describe('loadProgress', () => {
   it.each([
     ['30 minutes old', saved(atDelivery, now - 30 * MINUTE)],
     ['saved in the future', saved(atDelivery, now + MINUTE)],
-    ['from another version', saved(atDelivery, now, 2)],
-    ['not JSON', '{"version":1,'],
+    ['in the shape before payments (version 1)', saved(atDelivery, now, 1)],
+    ['not JSON', '{"version":2,'],
     ['not an object', '42'],
-    ['an unknown step', saved({ ...atDelivery, step: 'payment' })],
+    ['an unknown step', saved({ ...atDelivery, step: 'shipped' })],
     ['on the product page', saved(initialCheckout)],
     ['missing the product', saved({ ...atDelivery, intent: null })],
     ['at delivery without a card', saved({ ...atDelivery, card: null })],
     ['at the summary without delivery details', saved({ ...atDelivery, step: 'summary' })],
+    ['paying without a key', saved({ ...paying, payment: null })],
+    ['paying without the card before the order is placed', saved({ ...paying, card: null })],
   ])('discards progress %s and removes it', (_case, value) => {
     localStorage.setItem(PROGRESS_KEY, value);
     expect(loadProgress(localStorage, now)).toBeUndefined();
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+  });
+
+  it.each([
+    ['before the order is placed', paying],
+    [
+      'once approved, without the card',
+      { ...paying, card: null, payment: { idempotencyKey: 'k1', transactionId: 't1' } },
+    ],
+  ])('restores the payment step %s', (_case, checkout) => {
+    localStorage.setItem(PROGRESS_KEY, saved(checkout));
+    expect(loadProgress(localStorage, now)).toEqual(checkout);
   });
 
   it('returns nothing when the browser refuses storage', () => {
@@ -88,7 +124,7 @@ describe('saveProgressOnChange', () => {
     store.dispatch(started({ productId: 'kurama', quantity: 1 }));
     store.dispatch(cardSaved(card));
     const value = JSON.parse(localStorage.getItem(PROGRESS_KEY)!);
-    expect(value).toEqual({ version: 1, savedAt: now, checkout: atDelivery });
+    expect(value).toEqual({ version: 2, savedAt: now, checkout: atDelivery });
     expect(Object.keys(value)).not.toContain('catalog');
 
     store.dispatch(closed());

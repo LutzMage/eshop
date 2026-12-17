@@ -6,5 +6,7 @@ export const api = createApi({
   // Absolute on the page's own origin: same requests in the browser, and valid for Node's
   // `Request` in tests (RTK Query builds one before calling fetch).
   baseQuery: fetchBaseQuery({ baseUrl: `${window.location.origin}${API_BASE}` }),
+  // Products: fresh stock after a purchase. CheckoutSettings: fresh acceptance tokens for each charge.
+  tagTypes: ['Products', 'CheckoutSettings'],
   endpoints: () => ({}),
 });

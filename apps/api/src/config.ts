@@ -1,7 +1,14 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 
 export interface AppConfig {
-  readonly paymentsProvider: { readonly apiUrl: string; readonly publicKey: string };
+  readonly paymentsProvider: {
+    readonly apiUrl: string;
+    readonly publicKey: string;
+    /** Charges and reads transactions; never leaves the API. */
+    readonly privateKey: string;
+    /** Signs each charge's reference, amount and currency; never leaves the API. */
+    readonly integritySecret: string;
+  };
   readonly fees: { readonly baseInCents: number; readonly deliveryInCents: number };
 }
 
@@ -31,6 +38,16 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     (value) => value.startsWith('pub_'),
     'a public key (pub_…)',
   );
+  const privateKey = read(
+    'PAYMENTS_PROVIDER_PRIVATE_KEY',
+    (value) => value.startsWith('prv_'),
+    'a private key (prv_…)',
+  );
+  const integritySecret = read(
+    'PAYMENTS_PROVIDER_INTEGRITY_SECRET',
+    (value) => value !== '',
+    'the integrity secret',
+  );
   const cents = 'a whole number of cents, 0 or more';
   const baseFee = read('BASE_FEE_IN_CENTS', isCents, cents);
   const deliveryFee = read('DELIVERY_FEE_IN_CENTS', isCents, cents);
@@ -38,7 +55,12 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   if (problems.length > 0) throw new Error(`Invalid configuration: ${problems.join('; ')}.`);
 
   return {
-    paymentsProvider: { apiUrl: apiUrl.replace(/\/+$/, ''), publicKey },
+    paymentsProvider: {
+      apiUrl: apiUrl.replace(/\/+$/, ''),
+      publicKey,
+      privateKey,
+      integritySecret,
+    },
     fees: { baseInCents: Number(baseFee), deliveryInCents: Number(deliveryFee) },
   };
 }

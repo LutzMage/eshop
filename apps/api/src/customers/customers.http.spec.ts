@@ -69,7 +69,11 @@ describe('POST /api/v1/customers with the repository down', () => {
 
   beforeAll(async () => {
     const failure = CustomerError.unavailable(new Error('table unreachable'));
-    app = await createApp({ findByEmail: () => errAsync(failure), save: () => errAsync(failure) });
+    app = await createApp({
+      findById: () => errAsync(failure),
+      findByEmail: () => errAsync(failure),
+      save: () => errAsync(failure),
+    });
   });
   afterAll(() => app.close());
 

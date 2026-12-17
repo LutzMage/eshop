@@ -68,6 +68,13 @@
     inset 0 0 0 3px var(--hoop-dark);
 }
 
+/* The payment status hoop: the summary's, smaller, so the receipt tag fits under it. */
+.status {
+  composes: summary;
+  width: 104px;
+  padding: 7px;
+}
+
 .row {
   width: 76px;
   padding: 6px;

@@ -13,7 +13,9 @@ import { ProductsController } from './interface/products.controller.js';
     ListProducts,
     GetProduct,
     GetProductStock,
-    { provide: PRODUCT_REPOSITORY, useValue: new InMemoryProductRepository(PRODUCT_SEED) },
+    // A factory, so every app instance starts from the seed instead of sharing one stock.
+    { provide: PRODUCT_REPOSITORY, useFactory: () => new InMemoryProductRepository(PRODUCT_SEED) },
   ],
+  exports: [PRODUCT_REPOSITORY],
 })
 export class ProductsModule {}

@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { type SyntheticEvent, useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { api } from '../../app/api';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { Button } from '../../shared/Button';
 import { formatCop } from '../../shared/formatCop';
@@ -7,13 +8,16 @@ import { useGetProductsQuery } from '../catalog/catalogApi';
 import { CardStep } from './CardStep';
 import { useGetCheckoutSettingsQuery } from './checkoutApi';
 import styles from './CheckoutModal.module.css';
-import { backToCard, closed } from './checkoutSlice';
+import { anotherCardChosen, backToCard, closed } from './checkoutSlice';
 import { DeliveryStep } from './DeliveryStep';
+import { PaymentStep } from './PaymentStep';
 import { Step } from './Step';
 import { SummaryBackdrop } from './SummaryBackdrop';
 
 /** The featured product's Pay button, where focus returns when the checkout closes. */
 export const PAY_BUTTON_ID = 'pay-with-card';
+/** The featured product's heading, where "Back to the shop" puts focus: its Pay button may be gone. */
+export const PRODUCT_HEADING_ID = 'featured-product';
 
 const Stitch = () => (
   <svg className={styles.stitch} viewBox="0 0 16 16" aria-hidden="true">
@@ -25,10 +29,11 @@ const Stitch = () => (
 export function CheckoutModal() {
   const dispatch = useAppDispatch();
   const { step, intent } = useAppSelector((state) => state.checkout);
-  const { data: products } = useGetProductsQuery();
+  const { data: products, isFetching: refreshingStock } = useGetProductsQuery();
   const product = intent && products?.find((p) => p.id === intent.productId);
   const inCheckout = step !== 'product';
   const open = inCheckout && !!product;
+  const onSheet = open && (step === 'card' || step === 'delivery');
   const settings = useGetCheckoutSettingsQuery(undefined, { skip: !open });
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -40,24 +45,44 @@ export function CheckoutModal() {
   }, [open]);
 
   // Restored progress can't go on for a product that is gone or no longer has that many in stock.
+  // Once paying, the order's own reserved units have lowered the stock, so only a gone product counts;
+  // and stock being fetched again (after "Try another card") isn't judged until it arrives.
+  const paying = step === 'payment';
   useEffect(() => {
-    if (inCheckout && products && (!product || product.stock < intent!.quantity)) {
-      dispatch(closed());
-    }
-  }, [inCheckout, products, product, intent, dispatch]);
+    if (!inCheckout || !products || refreshingStock) return;
+    if (!product || (!paying && product.stock < intent!.quantity)) dispatch(closed());
+  }, [inCheckout, paying, products, refreshingStock, product, intent, dispatch]);
 
   // Closed now, not on the dialog's `close` event, which a browser may deliver late.
   const closeCheckout = () => {
     flushSync(() => dispatch(closed()));
     document.getElementById(PAY_BUTTON_ID)?.focus();
   };
-  // The browser closed the dialog by itself while a step was showing.
+  const backToShop = () => {
+    flushSync(() => dispatch(closed()));
+    dispatch(api.util.invalidateTags(['Products']));
+    document.getElementById(PRODUCT_HEADING_ID)?.focus();
+  };
+  // A failed payment's units are released, and the next charge needs fresh acceptance tokens.
+  const tryAnotherCard = () => {
+    dispatch(api.util.invalidateTags(['Products', 'CheckoutSettings']));
+    dispatch(anotherCardChosen());
+  };
+  // A payment in progress can't be abandoned with Esc.
+  const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (paying) event.preventDefault();
+    else closeCheckout();
+  };
+  // The browser closed the dialog by itself while a step was showing. Some browsers do so on a
+  // second Esc even when the first was refused, so a payment in progress opens it again.
   const onClose = () => {
-    if (open) closeCheckout();
+    if (!open) return;
+    if (paying) dialogRef.current!.showModal();
+    else closeCheckout();
   };
 
   let content = null;
-  if (open && step !== 'summary') {
+  if (onSheet) {
     const [number, title] =
       step === 'card' ? ([1, 'Card details'] as const) : ([2, 'Delivery details'] as const);
     if (settings.isError) {
@@ -89,7 +114,7 @@ export function CheckoutModal() {
       ref={dialogRef}
       className={styles.dialog}
       aria-label="Checkout"
-      onCancel={closeCheckout}
+      onCancel={onCancel}
       onClose={onClose}
     >
       {open && step === 'summary' && (
@@ -100,7 +125,16 @@ export function CheckoutModal() {
           onClose={closeCheckout}
         />
       )}
-      {open && step !== 'summary' && (
+      {open && paying && (
+        <PaymentStep
+          product={product}
+          quantity={intent!.quantity}
+          settings={settings}
+          onBackToShop={backToShop}
+          onTryAnotherCard={tryAnotherCard}
+        />
+      )}
+      {onSheet && (
         <div className={styles.sheet}>
           <nav className={styles.labels} aria-label="Checkout steps">
             {step === 'card' ? (

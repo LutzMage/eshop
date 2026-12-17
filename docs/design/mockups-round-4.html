@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuno payment status: round 4</title>
+<style>
+@font-face{font-family:"Pixelify Sans Variable";src:url(../../node_modules/@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2) format("woff2-variations");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Hanken Grotesk Variable";src:url(../../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2) format("woff2-variations");font-weight:100 900;font-display:swap}
+
+/* The board around the phones: not part of the design. */
+*{box-sizing:border-box}
+body{margin:0;background:#E3E0E8;color:#2A2630;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.intro{max-width:72ch;margin:0 auto;padding:40px 24px 0}
+.intro h1{font-size:22px;font-weight:600;margin:0 0 6px}
+.intro p{margin:0 0 6px;color:#5D5866}
+.option{max-width:1300px;margin:0 auto;padding:44px 24px 8px}
+.option>h2{font-size:19px;font-weight:600;margin:0}
+.option>p{margin:2px 0 0;color:#5D5866;max-width:80ch}
+.board{display:flex;flex-wrap:wrap;gap:48px 44px;padding:32px 10px 24px}
+figure{margin:0;width:375px}
+figcaption{margin-top:28px;padding:0 4px}
+figcaption strong{display:block;font-size:16px;font-weight:600}
+figcaption span{color:#5D5866}
+hr.part{max-width:1300px;margin:40px auto 0;border:0;border-top:1px solid #C9C4D2}
+
+/* ---------- Sampler tokens and shared components ---------- */
+.screen{
+  --linen:#F0EBF5;--linen-hole:#D6CAE5;--thread:#5E2A84;--stitch:#8E66B8;--floss:#B48FD6;--ink:#2E1A3F;--ink-muted:#5F5178;
+  --hoop:#CFA273;--hoop-dark:#9E744A;--hoop-screw:#8A8F99;--photo-bg:#E3D5F1;--tally-hole:#BFAFD6;--error:#A8323A;--success:#2F6B3A;
+  --display:"Pixelify Sans Variable",system-ui,sans-serif;--body:"Hanken Grotesk Variable",system-ui,sans-serif;
+  --dur-base:300ms;--ease-out:cubic-bezier(.2,.7,.2,1);
+  --ring:0 0 0 3px var(--linen),0 0 0 6px var(--thread);
+  position:relative;isolation:isolate;width:375px;height:667px;overflow:hidden;border-radius:30px;
+  box-shadow:0 0 0 10px #1F1C24,0 24px 48px rgba(31,28,36,.28);
+  background-color:var(--linen);background-image:radial-gradient(circle at 3.5px 3.5px,var(--linen-hole) 1.1px,transparent 1.6px);background-size:7px 7px;
+  color:var(--ink);font:400 16px/1.55 var(--body);
+}
+.screen *{margin:0}
+.screen.scrolls{overflow-y:auto;scrollbar-width:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--ink-muted)}
+.small{font-size:14px;line-height:1.4}
+.strong{font-weight:600}
+.title{font:700 30px/1.1 var(--display);color:var(--thread)}
+.heading{font:700 18px/1.2 var(--display);color:var(--thread)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.scrim{position:absolute;inset:0;background:rgb(46 26 63 / .55)}
+.sheet{position:absolute;inset:14px 0 0;display:flex;flex-direction:column;background:var(--linen);border-radius:22px 22px 0 0;animation:up var(--dur-base) var(--ease-out) both}
+.sheet-body{flex:1;overflow-y:auto;scrollbar-width:none;padding:0 20px 24px}
+.sheet-foot{padding:12px 20px 20px;border-top:2px dashed var(--floss)}
+@keyframes up{from{transform:translateY(100%)}}
+
+button{font:inherit;cursor:pointer}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--thread)}
+.text-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 4px;border:0;border-radius:10px;background:transparent;color:var(--thread);font:600 16px/1 var(--body)}
+.primary{display:block;width:100%;padding:17px;border:0;border-radius:14px;background:var(--thread);color:var(--linen);font:600 17px/1 var(--body);outline:2px dashed var(--floss);outline-offset:-7px}
+.primary:active{transform:translateY(1px)}
+.secondary{display:block;width:100%;padding:15px;border:2px dashed var(--stitch);border-radius:14px;background:transparent;color:var(--thread);font:600 17px/1 var(--body)}
+.screen button:focus-visible,.screen a:focus-visible{outline-color:var(--floss);box-shadow:var(--ring)}
+.screen a{color:var(--thread);font-weight:600;text-underline-offset:3px;border-radius:4px}
+
+.mini{flex:none;width:56px;aspect-ratio:1;border-radius:50%;padding:4px;background:var(--hoop);box-shadow:0 0 0 2px var(--hoop-dark),inset 0 0 0 2px var(--hoop-dark)}
+.mini img,.hoop img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--photo-bg)}
+.hoop{position:relative;width:132px;aspect-ratio:1;margin:0 auto;border-radius:50%;padding:8px;background:var(--hoop);box-shadow:0 0 0 3px var(--hoop-dark),inset 0 0 0 3px var(--hoop-dark)}
+.hoop::before{content:"";position:absolute;left:50%;top:-13px;width:26px;height:17px;margin-left:-13px;border-radius:5px;background:var(--hoop-dark)}
+.hoop::after{content:"";position:absolute;left:50%;top:-21px;width:9px;height:10px;margin-left:-4.5px;border-radius:3px;background:var(--hoop-screw)}
+
+.field{display:grid;gap:6px;margin-top:16px}
+.field>label,.field>.label{font-size:14px;line-height:1.4;font-weight:600}
+.field .opt{font-weight:400;color:var(--ink-muted)}
+.input{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px 0 14px;border:2px solid var(--stitch);border-radius:10px;background:var(--linen)}
+.input input,.input select{flex:1;min-width:0;width:100%;height:48px;border:0;padding:0;background:transparent;color:var(--ink);font:400 16px/1 var(--body);outline:0;appearance:none}
+.input:focus-within{border-color:var(--thread);box-shadow:var(--ring)}
+.input.invalid{border-color:var(--error)}
+.input .brand{flex:none;width:44px;height:16px}
+.input .chev{flex:none;width:20px;height:20px;color:var(--thread);pointer-events:none}
+.msg{font-size:14px;line-height:1.4;color:var(--error)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+
+.order{display:flex;align-items:center;gap:14px}
+.order>div{flex:1}
+
+.check{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 0;font-size:16px;line-height:1.45;cursor:pointer}
+.check input{position:absolute;opacity:0;width:24px;height:24px}
+.check .box{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-top:1px;border:2px solid var(--stitch);border-radius:6px;background:var(--linen);color:var(--thread)}
+.check .box svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;opacity:0}
+.check input:checked+.box svg{opacity:1}
+.check input:focus-visible+.box{box-shadow:var(--ring)}
+.check.invalid .box{border-color:var(--error)}
+
+.tally{display:flex;gap:2px}
+.tally svg{width:16px;height:16px}
+.tally .x{fill:none;stroke:var(--thread);stroke-width:2.6;stroke-linecap:round}
+.tally .hole{fill:var(--tally-hole)}
+.on-thread{color:var(--linen)}
+.on-thread button{color:var(--linen)}
+.on-thread button:focus-visible{box-shadow:0 0 0 3px var(--thread),0 0 0 6px var(--linen)}
+
+
+/* ---------- Status screens, shared ---------- */
+.option{max-width:1760px}
+hr.part{max-width:1760px}
+.st{position:absolute;inset:0;display:flex;flex-direction:column}
+.st-body{flex:1;overflow-y:auto;scrollbar-width:none;padding:28px 20px 16px}
+.st-foot{display:grid;gap:12px;padding:12px 20px 20px;border-top:2px dashed var(--floss)}
+.ledger div{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.ledger .lead{flex:1;border-bottom:2px dashed var(--floss);transform:translateY(-5px)}
+.ledger dd{font-variant-numeric:tabular-nums}
+.ledger .total dt{font-weight:600}
+.ledger .total dd{font-weight:600}
+.facts{margin-top:14px;padding-top:6px;border-top:2px dashed var(--floss)}
+.facts div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:6px 0;font-size:14px;line-height:1.4}
+.facts dt{color:var(--ink-muted)}
+.facts dd{font-weight:600}
+.center{text-align:center}
+.lede{margin-top:8px}
+.ref{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.facts.tight{margin-top:16px}
+.facts .ref{font-size:16px}
+.draw path{stroke-dasharray:1;animation:draw 420ms var(--ease-out) both}
+@keyframes draw{from{stroke-dashoffset:1}}
+.mark{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hole{fill:var(--tally-hole)}
+.xs{fill:none;stroke:var(--thread);stroke-width:2.2;stroke-linecap:round}
+.xs.soft{stroke:var(--stitch)}
+
+/* ---------- A. Hoop ring ---------- */
+.ha .ringwrap{position:relative;width:244px;height:244px;margin:0 auto}
+.ha svg.ring{position:absolute;inset:0;width:100%;height:100%}
+.ha .hoop{position:absolute;top:42px;left:42px;width:160px;margin:0;padding:10px}
+.ha .patch{position:absolute;right:30px;bottom:30px;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--linen);box-shadow:inset 0 0 0 3px currentColor}
+.ha .patch svg{width:34px;height:34px}
+.ok{color:var(--success)}
+.no{color:var(--error)}
+.ha h2.title{margin-top:18px}
+
+/* ---------- B. Receipt tag ---------- */
+.hb .hoop{width:104px;margin-top:20px;padding:7px}
+.hb .tag{position:relative;width:286px;margin:38px auto 0;padding:30px 20px 18px;border:2px solid var(--thread);border-radius:14px;background:var(--linen)}
+.hb .tag::before{content:"";position:absolute;top:9px;left:50%;width:12px;height:12px;margin-left:-6px;border:2px solid var(--thread);border-radius:50%;background:var(--linen)}
+.hb .thread{position:absolute;top:-40px;left:50%;width:2px;height:51px;margin-left:-1px;background:var(--thread)}
+.hb .tag.open{border-style:dashed}
+.hb .corner{position:absolute;top:12px;right:12px;width:30px;height:30px}
+.hb .tag .state{font:700 22px/1.15 var(--display);color:var(--thread);padding-right:28px}
+.hb .tag .ledger{margin-top:10px}
+.hb .tag .ledger div{padding:3px 0;font-size:15px}
+.hb .tag .ledger .total{margin-top:6px;padding-top:8px;border-top:2px dashed var(--thread)}
+.hb .tag .ledger .total dd{font-size:22px}
+.hb svg.hem{display:block;width:100%;height:12px;margin-top:12px}
+.hb .after{margin-top:14px}
+
+/* ---------- C. Sampler motif ---------- */
+.hc .panel{width:216px;height:216px;margin:0 auto;padding:10px;border-radius:6px;background:var(--linen);box-shadow:0 0 0 2px var(--stitch)}
+.hc .panel svg{display:block;width:100%;height:100%}
+.hc h2.title{margin-top:22px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="intro">
+  <h1>Yuno payment status: round 4</h1>
+  <p>Three options for the screen after Pay, each in its four states: waiting, approved, declined and still processing. iPhone SE size (375 × 667), with real shop data: one Kurama, $ 175.000 in total, order YUNO-7F3K9Q2M.</p>
+  <p>All three count the status checks in stitches: the app asks every 2 seconds and gives up after 60, so a full round is 30 checks. Each result’s heading takes focus and sits in a polite live region. Reload to see the check and X draw.</p>
+  <p><strong>Chosen: option B (receipt tag).</strong> Recorded in the sampler-design skill.</p>
+</section>
+
+<section class="option">
+  <h2>A. Hoop ring</h2>
+  <p>The product stays in its hoop, the one bold element. Around it, a ring of 30 stitch holes fills as the app checks the payment, and the result is a round patch sewn onto the hoop.</p>
+  <div class="board">
+    <figure>
+      <div class="screen ha"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="ringwrap"><svg class="ring" viewBox="0 0 244 244" aria-hidden="true" data-ring="7" data-tone=""></svg><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div></div><div role="status"><h2 class="title center" tabindex="-1">Paying…</h2><p class="lede center">$ 175.000 with VISA ending in 4242</p><p class="small muted center" style="margin-top:6px">This takes a few seconds. Keep this page open.</p></div><p class="small muted center" style="margin-top:14px">Order <span class="ref">YUNO-7F3K9Q2M</span></p></div>
+      </section></div>
+      <figcaption><strong>Waiting</strong><span>One stitch per status check, every 2 seconds: a full ring is 60 seconds. No Close button and no Esc while paying.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen ha"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="ringwrap"><svg class="ring" viewBox="0 0 244 244" aria-hidden="true" data-ring="30" data-tone=""></svg><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div><span class="patch ok"><svg viewBox="0 0 24 24" class="mark draw" aria-hidden="true"><path pathLength="1" stroke="currentColor" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div role="status"><h2 class="title center" tabindex="-1">Payment approved</h2><p class="lede center">We’re preparing your order.</p></div><dl class="facts tight">
+  <div><dt>Order</dt><dd class="ref">YUNO-7F3K9Q2M</dd></div>
+  <div><dt>Product</dt><dd>Kurama, 1 unit</dd></div>
+  <div><dt>Paid</dt><dd>$ 175.000 with VISA ending in 4242</dd></div>
+  <div><dt>Delivering to</dt><dd>Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.</dd></div>
+</dl></div><div class="st-foot"><button class="primary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Approved</strong><span>The ring completes and a round patch with a check is sewn onto the hoop, drawn once.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen ha"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="ringwrap"><svg class="ring" viewBox="0 0 244 244" aria-hidden="true" data-ring="4" data-tone=""></svg><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div><span class="patch no"><svg viewBox="0 0 24 24" class="mark draw" aria-hidden="true"><path pathLength="1" stroke="currentColor" d="M6.5 6.5l11 11"/><path pathLength="1" stroke="currentColor" d="M17.5 6.5l-11 11" style="animation-delay:180ms"/></svg></span></div><div role="status"><h2 class="title center" tabindex="-1">Card declined</h2><p class="lede center">The card ending in 4242 was declined. No money was taken.</p></div><p class="small muted center" style="margin-top:8px">Try another card, or come back to the shop.</p></div><div class="st-foot"><button class="primary">Try another card</button><button class="secondary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Declined</strong><span>The ring stops where the answer came. Error reads “Payment not processed” in the same layout.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen ha"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="ringwrap"><svg class="ring" viewBox="0 0 244 244" aria-hidden="true" data-ring="30" data-tone="soft"></svg><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div></div><div role="status"><h2 class="title center" tabindex="-1">Still processing</h2><p class="lede center">The payments provider hasn’t confirmed this payment yet. Keep your order number in case you need to ask about it.</p></div><p class="small muted center" style="margin-top:14px">Order <span class="ref">YUNO-7F3K9Q2M</span></p></div><div class="st-foot"><button class="primary">Check again</button><button class="secondary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Still processing</strong><span>A full ring in the lighter stitch: 60 seconds of checks and no answer. “Check again” starts a new ring.</span></figcaption>
+    </figure>
+  </div>
+</section>
+<hr class="part">
+
+<section class="option">
+  <h2>B. Receipt tag</h2>
+  <p>Carries on from the summary you chose: the hanging price tag becomes the receipt. Its edge is a running stitch while the payment is open and sews shut when it settles; the result is stitched in the tag’s corner.</p>
+  <div class="board">
+    <figure>
+      <div class="screen hb"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div><div class="tag open"><span class="thread" aria-hidden="true"></span><p class="state">Paying…</p><p class="small muted">Order <span class="ref">YUNO-7F3K9Q2M</span></p><dl class="ledger"><div><dt>Kurama, 1 unit</dt><span class="lead"></span><dd>$ 160.000</dd></div><div><dt>Fees</dt><span class="lead"></span><dd>$ 15.000</dd></div><div class="total"><dt>Total</dt><span class="lead"></span><dd>$ 175.000</dd></div></dl><svg class="hem" viewBox="0 0 246 12" aria-hidden="true" data-hem="7"></svg></div><div class="after" role="status"><h2 class="sr" tabindex="-1">Paying</h2><p class="center">Paying with VISA ending in 4242.</p><p class="small muted center" style="margin-top:4px">This takes a few seconds. Keep this page open.</p></div></div>
+      </section></div>
+      <figcaption><strong>Waiting</strong><span>The summary’s tag stays. Its edge turns to a running stitch while the payment is open, and its hem gains one stitch per check.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen hb"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div><div class="tag"><span class="thread" aria-hidden="true"></span><span class="corner ok"><svg viewBox="0 0 24 24" class="mark draw" aria-hidden="true"><path pathLength="1" stroke="currentColor" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><p class="state">Paid</p><p class="small muted">Order <span class="ref">YUNO-7F3K9Q2M</span></p><dl class="ledger"><div><dt>Kurama, 1 unit</dt><span class="lead"></span><dd>$ 160.000</dd></div><div><dt>Fees</dt><span class="lead"></span><dd>$ 15.000</dd></div><div class="total"><dt>Total</dt><span class="lead"></span><dd>$ 175.000</dd></div></dl></div><div class="after" role="status"><h2 class="sr" tabindex="-1">Payment approved</h2><p><b>Payment approved.</b> We’re preparing your order for Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.</p></div></div><div class="st-foot"><button class="primary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Approved</strong><span>The tag becomes the receipt: its edge sews shut and a check is stitched in its corner.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen hb"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div><div class="tag"><span class="thread" aria-hidden="true"></span><span class="corner no"><svg viewBox="0 0 24 24" class="mark draw" aria-hidden="true"><path pathLength="1" stroke="currentColor" d="M6.5 6.5l11 11"/><path pathLength="1" stroke="currentColor" d="M17.5 6.5l-11 11" style="animation-delay:180ms"/></svg></span><p class="state">Not paid</p><p class="small muted">Order <span class="ref">YUNO-7F3K9Q2M</span></p><p class="small" style="margin-top:10px">No money was taken.</p></div><div class="after" role="status"><h2 class="sr" tabindex="-1">Card declined</h2><p><b>Card declined.</b> The card ending in 4242 was declined. Try another card, or come back to the shop.</p></div></div><div class="st-foot"><button class="primary">Try another card</button><button class="secondary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Declined</strong><span>The tag keeps only what matters after a failure. Error says “We couldn’t process this payment” instead.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen hb"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="hoop"><img src="../../apps/web/src/assets/products/kurama.jpg" alt=""></div><div class="tag open"><span class="thread" aria-hidden="true"></span><p class="state">Still processing</p><p class="small muted">Order <span class="ref">YUNO-7F3K9Q2M</span></p><dl class="ledger"><div><dt>Kurama, 1 unit</dt><span class="lead"></span><dd>$ 160.000</dd></div><div><dt>Fees</dt><span class="lead"></span><dd>$ 15.000</dd></div><div class="total"><dt>Total</dt><span class="lead"></span><dd>$ 175.000</dd></div></dl><svg class="hem" viewBox="0 0 246 12" aria-hidden="true" data-hem="30"></svg></div><div class="after" role="status"><h2 class="sr" tabindex="-1">Still processing</h2><p>The payments provider hasn’t confirmed this payment yet. Keep your order number in case you need to ask about it.</p></div></div><div class="st-foot"><button class="primary">Check again</button><button class="secondary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Still processing</strong><span>The hem is full but the edge is still open: no answer yet.</span></figcaption>
+    </figure>
+  </div>
+</section>
+<hr class="part">
+
+<section class="option">
+  <h2>C. Sampler motif</h2>
+  <p>No photo: the bold element is a small cross-stitch sampler. Its frame stitches itself as the app checks, and the result is cross-stitched in the middle, a check or an X built from X stitches like the stock tally.</p>
+  <div class="board">
+    <figure>
+      <div class="screen hc"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="panel"><svg viewBox="0 0 196 196" aria-hidden="true" data-frame="7" data-motif=""></svg></div><div role="status"><h2 class="title center" tabindex="-1">Paying…</h2><p class="lede center">$ 175.000 with VISA ending in 4242</p><p class="small muted center" style="margin-top:6px">This takes a few seconds. Keep this page open.</p></div><p class="small muted center" style="margin-top:14px">Order <span class="ref">YUNO-7F3K9Q2M</span></p></div>
+      </section></div>
+      <figcaption><strong>Waiting</strong><span>The frame stitches itself, one stitch per check; the middle stays bare linen until there’s an answer.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen hc"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="panel"><svg viewBox="0 0 196 196" aria-hidden="true" data-frame="30" data-motif="check"></svg></div><div role="status"><h2 class="title center" tabindex="-1">Payment approved</h2><p class="lede center">We’re preparing your order.</p></div><dl class="facts tight">
+  <div><dt>Order</dt><dd class="ref">YUNO-7F3K9Q2M</dd></div>
+  <div><dt>Product</dt><dd>Kurama, 1 unit</dd></div>
+  <div><dt>Paid</dt><dd>$ 175.000</dd></div>
+  <div><dt>Delivering to</dt><dd>Ana María Rojas, Carrera 7 # 45-12, Apto 301, Bogotá, Bogotá D.C.</dd></div>
+</dl></div><div class="st-foot"><button class="primary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Approved</strong><span>A check cross-stitched X by X in the middle, drawn once in about half a second.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen hc"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="panel"><svg viewBox="0 0 196 196" aria-hidden="true" data-frame="4" data-motif="cross"></svg></div><div role="status"><h2 class="title center" tabindex="-1">Card declined</h2><p class="lede center">The card ending in 4242 was declined. No money was taken.</p></div><p class="small muted center" style="margin-top:8px">Try another card, or come back to the shop.</p></div><div class="st-foot"><button class="primary">Try another card</button><button class="secondary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Declined</strong><span>The same motif as an X in the error color. Error uses it too, with “Payment not processed”.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="screen hc"><section class="st" aria-label="Payment">
+        <div class="st-body"><div class="panel"><svg viewBox="0 0 196 196" aria-hidden="true" data-frame="30" data-motif="dots"></svg></div><div role="status"><h2 class="title center" tabindex="-1">Still processing</h2><p class="lede center">The payments provider hasn’t confirmed this payment yet. Keep your order number in case you need to ask about it.</p></div><p class="small muted center" style="margin-top:14px">Order <span class="ref">YUNO-7F3K9Q2M</span></p></div><div class="st-foot"><button class="primary">Check again</button><button class="secondary">Back to the shop</button></div>
+      </section></div>
+      <figcaption><strong>Still processing</strong><span>A full frame in the lighter stitch, and three stitches in the middle: unfinished, not failed.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg', TOTAL = 30;
+const el = (name, attrs) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const xStitch = (svg, x, y, r, cls, delay, color) => {
+  for (const [a, b, c, d] of [[x - r, y - r, x + r, y + r], [x + r, y - r, x - r, y + r]]) {
+    const l = el('line', { x1: a, y1: b, x2: c, y2: d, class: cls, pathLength: 1 });
+    if (color) { l.style.stroke = color; l.style.strokeWidth = 3; }
+    if (delay != null) { l.style.strokeDasharray = 1; l.style.animation = 'draw 220ms var(--ease-out) both'; l.style.animationDelay = delay + 'ms'; }
+    svg.append(l);
+  }
+};
+document.querySelectorAll('[data-ring]').forEach((svg) => {
+  const done = +svg.dataset.ring, soft = svg.dataset.tone === 'soft';
+  for (let i = 0; i < TOTAL; i++) {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / TOTAL, x = 122 + 114 * Math.cos(a), y = 122 + 114 * Math.sin(a);
+    i < done ? xStitch(svg, x, y, 4.2, 'xs' + (soft ? ' soft' : '')) : svg.append(el('circle', { cx: x, cy: y, r: 2.6, class: 'hole' }));
+  }
+});
+document.querySelectorAll('[data-hem]').forEach((svg) => {
+  const done = +svg.dataset.hem;
+  for (let i = 0; i < TOTAL; i++) {
+    const x = 2 + i * 8.2;
+    svg.append(i < done ? el('line', { x1: x, y1: 6, x2: x + 5, y2: 6, class: 'xs' }) : el('circle', { cx: x + 2.5, cy: 6, r: 1.8, class: 'hole' }));
+  }
+});
+document.querySelectorAll('[data-frame]').forEach((svg) => {
+  const done = +svg.dataset.frame, motif = svg.dataset.motif, N = 11, C = 196 / N;
+  const cell = (c, r) => [c * C + C / 2, r * C + C / 2];
+  const border = [];
+  for (let i = 0; i < N; i++) border.push([i, 0]);
+  for (let i = 1; i < N; i++) border.push([N - 1, i]);
+  for (let i = N - 2; i >= 0; i--) border.push([i, N - 1]);
+  for (let i = N - 2; i > 0; i--) border.push([0, i]);
+  const marks = {
+    check: [[2,6],[3,7],[4,8],[5,7],[6,6],[7,5],[8,4],[2,5],[3,6],[4,7],[5,6],[6,5],[7,4],[8,3]],
+    cross: [[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[8,2],[7,3],[6,4],[4,6],[3,7],[2,8]],
+    dots: [[3,5],[5,5],[7,5]],
+  }[motif] || [];
+  const stitched = new Set(marks.map(String));
+  // The 40 border cells stand for the 30 checks: the frame closes at 60 seconds.
+  const borderDone = Math.round((done / TOTAL) * border.length);
+  const soft = motif === 'dots';
+  border.forEach(([c, r], i) => {
+    const [x, y] = cell(c, r);
+    i < borderDone ? xStitch(svg, x, y, 5, 'xs' + (soft ? ' soft' : '')) : svg.append(el('circle', { cx: x, cy: y, r: 2.4, class: 'hole' }));
+  });
+  for (let c = 1; c < N - 1; c++) for (let r = 1; r < N - 1; r++) {
+    if (stitched.has(String([c, r]))) continue;
+    const [x, y] = cell(c, r);
+    svg.append(el('circle', { cx: x, cy: y, r: 2.4, class: 'hole' }));
+  }
+  const color = motif === 'cross' ? 'var(--error)' : motif === 'check' ? 'var(--success)' : 'var(--thread)';
+  marks.forEach(([c, r], i) => { const [x, y] = cell(c, r); xStitch(svg, x, y, 6.2, 'xs', motif === 'dots' ? null : i * 35, color); });
+});
+</script>
+</body>
+</html>

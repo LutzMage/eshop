@@ -7,7 +7,7 @@ export type Picture = {
   img: { src: string; w: number; h: number };
 };
 
-export type HoopSize = 'featured' | 'summary' | 'row';
+export type HoopSize = 'featured' | 'summary' | 'status' | 'row';
 
 // Each photo at 1x and 2x of the size it shows at, as AVIF with WebP as fallback.
 const featured = import.meta.glob<Picture>('../assets/products/*.{jpg,jpeg,png,webp}', {
@@ -21,9 +21,14 @@ const row = import.meta.glob<Picture>('../assets/products/*.{jpg,jpeg,png,webp}'
   query: { w: '76;152', format: 'avif;webp', as: 'picture' },
 });
 
-// The summary hoop (116px photo) uses the featured sizes: 236px covers it at 2x too.
+// The summary and status hoops (116 and 90px photos) use the featured sizes: 236px covers them at 2x.
 const featuredPictures = bySlug(featured);
-const pictures = { featured: featuredPictures, summary: featuredPictures, row: bySlug(row) };
+const pictures = {
+  featured: featuredPictures,
+  summary: featuredPictures,
+  status: featuredPictures,
+  row: bySlug(row),
+};
 
 export const productPicture = (slug: string, size: HoopSize): Picture | undefined =>
   pictures[size].get(slug);

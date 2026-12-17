@@ -10,5 +10,6 @@ import { CustomersController } from './interface/customers.controller.js';
     UpsertCustomer,
     { provide: CUSTOMER_REPOSITORY, useClass: InMemoryCustomerRepository },
   ],
+  exports: [CUSTOMER_REPOSITORY],
 })
 export class CustomersModule {}

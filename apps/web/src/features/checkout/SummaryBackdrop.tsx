@@ -8,7 +8,8 @@ import { Hoop } from '../catalog/Hoop';
 import { BrandLogo } from './BrandLogo';
 import { BRAND_NAMES } from './card';
 import type { useGetCheckoutSettingsQuery } from './checkoutApi';
-import { backToDelivery, paymentRequested } from './checkoutSlice';
+import { backToDelivery, paymentStarted } from './checkoutSlice';
+import { newIdempotencyKey } from './idempotencyKey';
 import { orderAmounts } from './orderAmounts';
 import styles from './SummaryBackdrop.module.css';
 
@@ -54,13 +55,10 @@ export function SummaryBackdrop({ product, quantity, settings, onClose }: Summar
     if (unticked) unticked.focus();
     // One payment request per summary: a double press must never become two charges.
     else if (provider && !requested.current) {
+      // The payment step sends the order with this key and the documents' tokens.
+      const idempotencyKey = newIdempotencyKey();
       requested.current = true;
-      dispatch(
-        paymentRequested({
-          acceptanceToken: provider.acceptance.token,
-          personalDataToken: provider.personalData.token,
-        }),
-      );
+      dispatch(paymentStarted({ idempotencyKey }));
     }
   };
 

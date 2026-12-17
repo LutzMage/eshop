@@ -21,10 +21,14 @@ const failure = ProductError.repositoryFailure(new Error('table unreachable'));
 const working: ProductRepository = {
   findAll: () => okAsync([product]),
   findById: (id) => okAsync(id === product.id ? product : undefined),
+  reserve: () => okAsync(product),
+  release: () => okAsync(product),
 };
 const broken: ProductRepository = {
   findAll: () => errAsync(failure),
   findById: () => errAsync(failure),
+  reserve: () => errAsync(failure),
+  release: () => errAsync(failure),
 };
 
 describe('ListProducts', () => {
