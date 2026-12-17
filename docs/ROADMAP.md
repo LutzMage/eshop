@@ -18,8 +18,8 @@ Done when: tests pass at 80%+ on both apps, the CI check is green on the PR, and
 Goal: the customer gets from a product to a ready-to-pay summary, and a refresh never loses progress.
 
 - Modal with the card form (Luhn, expiry, CVC, holder) and live VISA / Mastercard logo, plus the delivery form, all validated.
-- Card tokenized against the provider sandbox with the public key; provider terms fetched and accepted by the customer.
-- `POST /customers` (validated, upsert by email).
+- Card tokenized against the provider sandbox with the public key; provider terms accepted by the customer.
+- `GET /checkout/settings` (fees, public key and the provider's terms) and `POST /customers` (validated, upsert by email).
 - Summary backdrop: product amount × quantity + base fee + delivery fee, and the Pay button.
 - Progress saved (whitelisted slice, TTL) and restored on load.
 

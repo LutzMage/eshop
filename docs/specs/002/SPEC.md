@@ -140,7 +140,7 @@ The web app checks these for quick feedback; the API checks again because it is 
 A backdrop in the Material sense: a back layer keeps the order's context and a front layer slides up with the amounts.
 
 - Product name and quantity, product amount (price × quantity), base fee, delivery fee and total, all in COP.
-- Paying with "VISA ending in 4242"; delivering to the address, city and department. "Back" returns to the delivery step.
+- Paying with "VISA ending in 4242"; delivering to the address, city and department. "Back to delivery" returns to the delivery step.
 - Two required checkboxes, each linking to the provider's document (new tab, `rel="noopener noreferrer"`): the end-user policy and the personal-data authorization.
 - The Pay button reads "Pay $ 175.000". Without both boxes ticked, pressing it shows "Accept both documents to pay." under them and moves focus to the first unticked box, so the button is never disabled. The focus move matters: in the chosen design the boxes sit below the fold on an iPhone SE. With both ticked, it dispatches `checkout/paymentRequested` with the two acceptance tokens; spec 003 sends the transaction from it, and in this spec it has no visible effect.
 - Amounts are integer cents. The total shown is for the customer only: spec 003's API recomputes it from the product price and its own fees and never trusts the client's.
@@ -168,7 +168,7 @@ type CheckoutState = {
 Built with the `sampler-design` skill. Before building, the user picks from 3 mockups each for the modal (both steps) and for the summary backdrop, and the choice is recorded in the skill. The final status screen gets its mockups in spec 003.
 
 - **Modal:** a native `<dialog>` opened with `showModal()`, which brings focus trapping, Esc and an inert page behind it. On phones it is a full-height sheet sliding up from the bottom; from 720px it is centered at 480px. The heading says the step ("Card details, step 1 of 2"), and the product and quantity show at the top.
-- **Buttons:** "Continue to delivery", "Continue to summary" and "Close checkout". The way back is the step label: once the card step is done, its "1 Card" label at the top of the sheet becomes a button named "1 Card: back to card details". While a request runs, the primary button says what is happening ("Checking your card…", "Saving your details…"), the form is `aria-busy`, and a second press does nothing.
+- **Buttons:** "Continue to delivery", "Continue to summary", "Back to delivery", "Pay $ …" and "Close checkout". The way back is the step label: once the card step is done, its "1 Card" label at the top of the sheet becomes a button named "1 Card: back to card details". While a request runs, the primary button says what is happening ("Checking your card…", "Saving your details…"), the form is `aria-busy`, and a second press does nothing.
 - **Validation:** fields are checked when they lose focus and on Continue. On Continue, focus moves to the first invalid field. Messages sit under their field, tied to it with `aria-describedby` and `aria-invalid`.
 - **Inputs:** `inputmode="numeric"` for number, expiry, CVC and mobile; `cc-*` `autocomplete` values, so password managers can fill the card.
 - **Settings errors:** if `/checkout/settings` fails, the modal shows "We couldn't reach the payments provider. Try again." with a "Try again" button, and nothing can be submitted.

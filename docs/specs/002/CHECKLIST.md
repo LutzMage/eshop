@@ -85,38 +85,38 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 8: Documentation
 
-- [ ] README: `.env` setup, new endpoints, `Customer` and `CheckoutSettings` models, checkout flow, coverage table
-- [ ] `DECISIONS.md`: settings from the API, card fields outside Redux, progress whitelist and key, consent not saved
-- [ ] `ROADMAP.md`: spec 2 lists the settings endpoint
-- [ ] `SPEC.md` and `PLAN.md` match what was built
-- [ ] User commits: `docs: document checkout settings, customers and the checkout flow`
+- [x] README: `.env` setup, new endpoints, `Customer` and `CheckoutSettings` models, checkout flow, coverage table
+- [x] `DECISIONS.md`: settings from the API, card fields outside Redux, progress whitelist and key, consent not saved
+- [x] `ROADMAP.md`: spec 2 lists the settings endpoint
+- [x] `SPEC.md` and `PLAN.md` match what was built
+- [x] User commits: `docs: document checkout settings, customers and the checkout flow`
 
 ## Phase 9: Quality gates
 
-- [ ] Lint clean; tests at 80%+ on both apps; build passes
-- [ ] `npm audit --audit-level=high` reports nothing
-- [ ] Naming and local-only checks clean
-- [ ] Agent walks the flow at 320 and 375px and keyboard-only
-- [ ] Lighthouse (mobile) on the product page: performance 90+, CLS below 0.1
-- [ ] CI green on the PR
+- [x] Lint clean; tests at 80%+ on both apps (API 71 at 100%, web 169 at 100% / 97.19% branches); build passes
+- [x] `npm audit --audit-level=high` reports nothing
+- [x] Naming and local-only checks clean
+- [x] Agent walks the flow at 320 and 375px and keyboard-only
+- [x] Lighthouse (mobile) on the product page: performance 90+, CLS below 0.1 (99, CLS 0.001)
+- [x] CI green on the PR
 
 ## Phase 10: Manual acceptance (user only)
 
-- [ ] AC-01 `GET /api/v1/checkout/settings` returns fees and both documents; a bad provider URL gives `503`
-- [ ] AC-02 `POST /api/v1/customers` returns `201`, and `200` with the same id for the same email in other case
-- [ ] AC-03 `400` for a missing field, bad email, bad mobile, short name and unknown field
-- [ ] AC-04 Swagger documents both new endpoints with schemas and errors
-- [ ] AC-05 Pay opens the modal at the card step; Esc and Close return focus to Pay and clear progress
-- [ ] AC-06 VISA and Mastercard logos appear as the number is typed; groups of 4
-- [ ] AC-07 Each invalid card case shows its message and focuses the first invalid field
-- [ ] AC-08 Test card 4242 is tokenized by the provider and the delivery step opens; Back shows the saved card
-- [ ] AC-09 Delivery validation messages; optional notes; 33 departments
-- [ ] AC-10 Valid delivery sends only name, email and mobile to `/api/v1/customers`, then shows the summary
-- [ ] AC-11 Summary amounts, card, address and "Pay $ total" are right
-- [ ] AC-12 Unticked terms block Pay with a message; links open the documents; Pay dispatches both tokens
-- [ ] AC-13 A refresh at card, delivery and summary returns to the same step with its data
-- [ ] AC-14 Progress older than 30 minutes or malformed is discarded
-- [ ] AC-15 Card number and CVC never appear in storage, Redux or requests to `/api`
-- [ ] AC-16 Provider blocked: the error message shows and typed values stay
-- [ ] AC-17 No overflow at 320 and 375px; keyboard-only flow with focus ring; reduced motion stops slide-ups
+- [x] AC-01 `GET /api/v1/checkout/settings` returns fees and both documents; a bad provider URL gives `503`
+- [x] AC-02 `POST /api/v1/customers` returns `201`, and `200` with the same id for the same email in other case
+- [x] AC-03 `400` for a missing field, bad email, bad mobile, short name and unknown field
+- [x] AC-04 Swagger documents both new endpoints with schemas and errors
+- [x] AC-05 Pay opens the modal at the card step; Esc and Close return focus to Pay and clear progress
+- [x] AC-06 VISA and Mastercard logos appear as the number is typed; groups of 4
+- [x] AC-07 Each invalid card case shows its message and focuses the first invalid field
+- [x] AC-08 Test card 4242 is tokenized by the provider and the delivery step opens; Back shows the saved card
+- [x] AC-09 Delivery validation messages; optional notes; 33 departments
+- [x] AC-10 Valid delivery sends only name, email and mobile to `/api/v1/customers`, then shows the summary
+- [x] AC-11 Summary amounts, card, address and "Pay $ total" are right
+- [x] AC-12 Unticked terms block Pay with a message; links open the documents; Pay dispatches both tokens
+- [x] AC-13 A refresh at card, delivery and summary returns to the same step with its data
+- [x] AC-14 Progress older than 30 minutes or malformed is discarded
+- [x] AC-15 Card number and CVC never appear in storage, Redux or requests to `/api`
+- [x] AC-16 Provider blocked: the error message shows and typed values stay
+- [x] AC-17 No overflow at 320 and 375px; keyboard-only flow with focus ring; reduced motion stops slide-ups
 - [ ] AC-18 Lint clean, tests at 80%+ on both apps, CI green on the PR
