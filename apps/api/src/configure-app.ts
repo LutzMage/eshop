@@ -16,7 +16,7 @@ export function configureApp(app: INestApplication): void {
 
   const config = new DocumentBuilder()
     .setTitle('Yuno API')
-    .setDescription('Catalog, stock and checkout of the Yuno shop.')
+    .setDescription('Catalog, stock, checkout and customers of the Yuno shop.')
     .setVersion('1')
     .build();
   SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, config));

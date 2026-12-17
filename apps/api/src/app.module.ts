@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { CheckoutModule } from './checkout/checkout.module.js';
+import { CustomersModule } from './customers/customers.module.js';
 import { type AppConfig, ConfigModule } from './config.js';
 import { ProductsModule } from './products/products.module.js';
 
@@ -9,7 +10,7 @@ export class AppModule {
   static register(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
-      imports: [ConfigModule.register(config), ProductsModule, CheckoutModule],
+      imports: [ConfigModule.register(config), ProductsModule, CheckoutModule, CustomersModule],
     };
   }
 }

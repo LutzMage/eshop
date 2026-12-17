@@ -73,7 +73,7 @@ Goal: the delivery step can save who is buying.
 
 1. **Domain** (`customers/domain`):
    - `Customer` (`id`, `fullName`, `email`, `phone`) and the email normalizer (trim, lowercase).
-   - `CustomerError` with kind `repository_failure`.
+   - `CustomerError` with kind `customers_unavailable`. Not `repository_failure`: the products module already uses that kind, and the shared mapper picks the message by kind.
 2. **Application** (`customers/application`):
    - The `CustomerRepository` port: `findByEmail(email)` and `save(customer)`.
    - `UpsertCustomer`: normalize → find → create with `crypto.randomUUID()` or update name and phone → save. It returns `{ customer, created }`.
@@ -82,13 +82,13 @@ Goal: the delivery step can save who is buying.
    - `CustomersController`: `POST customers`.
    - `CreateCustomerDto`:
      - `fullName`: trimmed, 3–80 characters.
-     - `email`: `IsEmail`, at most 254 characters.
+     - `email`: trimmed, `IsEmail`, at most 254 characters.
      - `phone`: `Matches(/^3\d{9}$/)`.
-   - The response DTO is `Customer`. The status is `201` or `200` from `created` (`@Res({ passthrough: true })`), and both are documented in Swagger with the `400`.
+   - The response DTO is `Customer`. The status is `201` or `200` from `created` (`@Res({ passthrough: true })`), and both are documented in Swagger with the `400` and `503`. The `400` uses a new shared `ValidationErrorResponseDto`, since `ValidationPipe` sends one message per problem as an array.
 5. **Tests:**
    - The use case: new customer, existing customer (different case), repository failure.
    - The adapter.
-   - HTTP: `201`, `200` with the same id, and each `400` case from AC-03, including an unknown field.
+   - HTTP: `201`, `200` with the same id, each `400` case from AC-03 (including an unknown field), and the `503` with the repository failing.
 
 Done when: AC-02, AC-03 and AC-04 pass, and API coverage stays at 80% or more.
 Commit: `feat(api): add customers endpoint with upsert by email`

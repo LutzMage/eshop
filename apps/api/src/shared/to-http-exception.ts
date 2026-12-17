@@ -6,10 +6,11 @@ import {
 } from '@nestjs/common';
 import type { ResultAsync } from 'neverthrow';
 import type { CheckoutError } from '../checkout/domain/checkout-error.js';
+import type { CustomerError } from '../customers/domain/customer-error.js';
 import type { ProductError } from '../products/domain/product-error.js';
 
 /** Every module's domain errors. One mapper turns them all into HTTP. */
-export type DomainError = ProductError | CheckoutError;
+export type DomainError = ProductError | CheckoutError | CustomerError;
 
 const logger = new Logger('HttpErrors');
 
@@ -27,6 +28,11 @@ export function toHttpException(error: DomainError): HttpException {
       logger.error('Payments provider failed', error.cause);
       return new ServiceUnavailableException(
         'The payments provider is not responding. Try again in a moment.',
+      );
+    case 'customers_unavailable':
+      logger.error('Customer repository failed', error.cause);
+      return new ServiceUnavailableException(
+        'Your details could not be saved right now. Try again in a moment.',
       );
   }
 }

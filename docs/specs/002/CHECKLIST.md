@@ -26,13 +26,13 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 2: Customers API
 
-- [ ] Domain: `Customer`, email normalizer, `CustomerError`
-- [ ] Application: `CustomerRepository` port; `UpsertCustomer` returning `{ customer, created }`
-- [ ] Infrastructure: `InMemoryCustomerRepository`
-- [ ] Interface: `POST /api/v1/customers` with `CreateCustomerDto`; `201` or `200`; Swagger with `400`
-- [ ] Tests: use case (new, existing in other case, failure), adapter, HTTP (201, 200 same id, every 400 case)
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): add customers endpoint with upsert by email`
+- [x] Domain: `Customer`, email normalizer, `CustomerError`
+- [x] Application: `CustomerRepository` port; `UpsertCustomer` returning `{ customer, created }`
+- [x] Infrastructure: `InMemoryCustomerRepository`
+- [x] Interface: `POST /api/v1/customers` with `CreateCustomerDto`; `201` or `200`; Swagger with `400` and `503`
+- [x] Tests: use case (new, existing in other case, failure), adapter, HTTP (201, 200 same id, every 400 case)
+- [x] API coverage at 80% or more (100% on all four metrics)
+- [x] User commits: `feat(api): add customers endpoint with upsert by email`
 
 ## Phase 3: Design mockups
 

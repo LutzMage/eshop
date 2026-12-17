@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { Logger } from '@nestjs/common';
 import { CheckoutError } from '../checkout/domain/checkout-error.js';
+import { CustomerError } from '../customers/domain/customer-error.js';
 import { ProductError } from '../products/domain/product-error.js';
 import { toHttpException } from './to-http-exception.js';
 
@@ -40,6 +41,22 @@ describe('toHttpException', () => {
       message: 'The payments provider is not responding. Try again in a moment.',
     });
     expect(log).toHaveBeenCalledWith('Payments provider failed', cause);
+    log.mockRestore();
+  });
+
+  it('maps customers_unavailable to 503, logs the cause and keeps it out of the response', () => {
+    const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const cause = new Error('table unreachable');
+
+    const exception = toHttpException(CustomerError.unavailable(cause));
+
+    expect(exception.getStatus()).toBe(503);
+    expect(exception.getResponse()).toEqual({
+      statusCode: 503,
+      error: 'Service Unavailable',
+      message: 'Your details could not be saved right now. Try again in a moment.',
+    });
+    expect(log).toHaveBeenCalledWith('Customer repository failed', cause);
     log.mockRestore();
   });
 });
