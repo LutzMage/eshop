@@ -2,7 +2,7 @@
 
 | Author | Spec ID | Status | Branch | Last Updated |
 | --- | --- | --- | --- | --- |
-| Camilo C. Pacheco | 001 | In progress | `feature/001-foundation-and-catalog` | 2026-12-16 |
+| Camilo C. Pacheco | 001 | Done | `feature/001-foundation-and-catalog` | 2026-12-16 |
 
 ## Summary
 

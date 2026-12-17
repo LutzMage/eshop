@@ -1,4 +1,5 @@
 // The only module that touches `import.meta`; Jest replaces it with test/productImages.cjs.
+import { bySlug } from './bySlug';
 
 /** A `<picture>`: one srcset per format, and the largest image of the last format as fallback. */
 export type Picture = {
@@ -19,10 +20,6 @@ const row = import.meta.glob<Picture>('../assets/products/*.{jpg,jpeg,png,webp}'
   import: 'default',
   query: { w: '76;152', format: 'avif;webp', as: 'picture' },
 });
-
-/** File name without folder or extension: `../assets/products/moon-mug.jpg` → `moon-mug`. */
-const bySlug = (pictures: Record<string, Picture>) =>
-  new Map(Object.entries(pictures).map(([path, p]) => [path.replace(/^.*\/|\.\w+$/g, ''), p]));
 
 const pictures = { featured: bySlug(featured), row: bySlug(row) };
 

@@ -104,3 +104,14 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 - [x] AC-15 AVIF / WebP at 1× and 2×, lazy list images, Lighthouse CLS below 0.1 and performance 90+
 - [x] AC-16 Lint clean; tests at 80%+ on both apps
 - [x] AC-17 CI runs on the PR and passes with audit, lint, test and build steps
+
+## Clarification 01: The real catalog arrives in spec 001
+
+See [CLARIFICATION_01.md](CLARIFICATION_01.md). The changes were built in Phase 6 (`10afaf7`) and documented in Phase 7 (`48e4f9c`).
+
+- [x] The seed holds the owner's 6 products instead of placeholders
+- [x] Photos cropped to 960 × 960 JPEGs named by slug, metadata removed
+- [x] The featured description renders with `lang="es"`
+- [x] Swagger examples show a real product
+- [x] Stock states: sold out 0, low 1–2, normal 3+; the seed test checks all three
+- [x] `SPEC.md`, `PLAN.md`, `DECISIONS.md` and `README.md` describe the real catalog

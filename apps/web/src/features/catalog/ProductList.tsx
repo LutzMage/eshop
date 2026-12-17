@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { formatCop } from '../../shared/formatCop';
 import type { Product } from './catalogApi';
 import { Hoop } from './Hoop';
@@ -7,11 +8,12 @@ import { stockLabel } from './stockLabel';
 type ProductListProps = { products: readonly Product[]; onSelect: (productId: string) => void };
 
 export function ProductList({ products, onSelect }: ProductListProps) {
+  const headingId = useId();
   if (products.length === 0) return null;
 
   return (
-    <section className={styles.more} aria-labelledby="more-heading">
-      <h2 id="more-heading" className={styles.heading}>
+    <section className={styles.more} aria-labelledby={headingId}>
+      <h2 id={headingId} className={styles.heading}>
         More from the workshop
       </h2>
       <ul className={styles.list}>

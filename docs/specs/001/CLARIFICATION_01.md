@@ -2,7 +2,7 @@
 
 | Spec | Plan | Checklist | Status |
 | --- | --- | --- | --- |
-| [SPEC.md](SPEC.md) | [PLAN.md](PLAN.md) | [CHECKLIST.md](CHECKLIST.md) | `draft` |
+| [SPEC.md](SPEC.md) | [PLAN.md](PLAN.md) | [CHECKLIST.md](CHECKLIST.md) | `In progress` |
 
 The spec kept placeholder products until spec 004. The owner supplied the real products and photos during Phase 6, so they replaced the placeholders there. This records that scope change. Its changes are already in Phase 6 (commit `10afaf7`).
 

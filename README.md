@@ -4,12 +4,12 @@
 
 Yuno is a small online shop for handmade amigurumi and chenille pieces. A customer picks a product and a quantity, and pays by credit card through a payments provider's sandbox. The work is split into four specs; this README covers what is built so far.
 
-| Spec                          | Scope                                    | Status      |
-| ----------------------------- | ---------------------------------------- | ----------- |
-| [001](docs/specs/001/SPEC.md) | Monorepo, products API, product page, CI | In progress |
-| 002                           | Card, delivery and summary               | Planned     |
-| 003                           | Payment and fulfillment                  | Planned     |
-| 004                           | Deployment to AWS, deploy on every merge | Planned     |
+| Spec                          | Scope                                    | Status  |
+| ----------------------------- | ---------------------------------------- | ------- |
+| [001](docs/specs/001/SPEC.md) | Monorepo, products API, product page, CI | Done    |
+| 002                           | Card, delivery and summary               | Planned |
+| 003                           | Payment and fulfillment                  | Planned |
+| 004                           | Deployment to AWS, deploy on every merge | Planned |
 
 ## Stack
 
@@ -110,12 +110,12 @@ type Product = {
 
 `npm test` runs both apps' tests; each app fails if any coverage metric drops below 80%. CI runs the same command on every pull request and every push to `main`, and posts this table in the run's summary.
 
-Latest run (API: 27 tests, web: 26 tests):
+Latest run (API: 27 tests, web: 30 tests):
 
 | App | Statements | Branches | Functions | Lines |
 | --- | ---------- | -------- | --------- | ----- |
 | api | 100%       | 100%     | 100%      | 100%  |
-| web | 99.29%     | 95.74%   | 100%      | 100%  |
+| web | 99.34%     | 95.91%   | 100%      | 100%  |
 
 To print the table after a test run: `node scripts/coverage-summary.mjs`.
 
