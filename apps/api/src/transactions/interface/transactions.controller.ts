@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   createParamDecorator,
@@ -31,7 +32,11 @@ import { GetTransaction } from '../application/get-transaction.js';
 import { toPublicTransaction } from '../domain/transaction.js';
 import { CreateTransactionDto, TransactionDto } from './transaction.dto.js';
 
-const uuidV4 = () => new ParseUUIDPipe({ version: '4' });
+// A list, like ValidationPipe's messages, so this 400 matches the body's documented shape.
+const keyPipe = new ParseUUIDPipe({
+  version: '4',
+  exceptionFactory: () => new BadRequestException(['Idempotency-Key must be a UUID v4.']),
+});
 
 /** The raw Idempotency-Key header; unlike @Headers, a custom decorator takes pipes. */
 const IdempotencyKey = createParamDecorator(
@@ -68,7 +73,7 @@ export class TransactionsController {
   })
   @ApiServiceUnavailableResponse({ type: ErrorResponseDto, description: 'Storage unavailable' })
   async create(
-    @IdempotencyKey(uuidV4()) idempotencyKey: string,
+    @IdempotencyKey(keyPipe) idempotencyKey: string,
     @Body() body: CreateTransactionDto,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -86,7 +91,7 @@ export class TransactionsController {
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'The id is not a UUID v4' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'No transaction has this id' })
   @ApiServiceUnavailableResponse({ type: ErrorResponseDto, description: 'Storage unavailable' })
-  get(@Param('id', uuidV4()) id: string) {
+  get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
     return respond(this.getTransaction.execute(id).map(toPublicTransaction));
   }
 }

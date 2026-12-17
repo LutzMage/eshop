@@ -69,42 +69,42 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 - [x] Approved drops the card token; "Try another card" fetches fresh settings; "Back to the shop" fetches fresh products and focuses the product's heading
 - [x] Stitched check and X draw once; reduced motion shows them drawn
 - [x] Tests: each state, polling stop and 60-second limit, "Check again", the three actions, focus, no card data in the transaction request
-- [ ] Browser check against the sandbox: approved, declined then another card, refreshes, 320px, keyboard only (all but keyboard only done)
+- [x] Browser check against the sandbox: approved, declined then another card, refreshes, 320px, keyboard only
 - [x] Web coverage at 80% or more
-- [ ] User commits: `feat(web): add the payment status screen`
+- [x] User commits: `feat(web): add the payment status screen`
 
 ## Phase 7: Documentation
 
-- [ ] README: `.env` secrets, new endpoints, `Transaction` and `Delivery` models, data model, payment flow, sandbox cards, coverage table
-- [ ] `DECISIONS.md`: idempotency row; "Payment status" and "Progress on refresh" updated
-- [ ] `ROADMAP.md`: spec 3 matches what was built
-- [ ] `SPEC.md` (order-not-placed messages included) and `PLAN.md` match what was built
-- [ ] User commits: `docs: document transactions, deliveries and the payment flow`
+- [x] README: `.env` secrets, new endpoints, `Transaction` and `Delivery` models, data model, payment flow, sandbox cards, coverage table
+- [x] `DECISIONS.md`: idempotency row; "Payment status" and "Progress on refresh" updated
+- [x] `ROADMAP.md`: spec 3 matches what was built
+- [x] `SPEC.md` (order-not-placed messages included) and `PLAN.md` match what was built
+- [x] User commits: `docs: document transactions, deliveries and the payment flow`
 
 ## Phase 8: Quality gates
 
-- [ ] Lint clean; tests at 80%+ on both apps; build passes
-- [ ] `npm audit --audit-level=high` reports nothing
-- [ ] Naming and local-only checks clean
-- [ ] Private key and integrity secret absent from `apps/web/dist`, API responses and API logs
-- [ ] Agent walks the payment flow at 320 and 375px and keyboard-only
-- [ ] Lighthouse (mobile) on the product page: performance 90+, CLS below 0.1
-- [ ] CI green on the PR
+- [x] Lint clean; tests at 80%+ on both apps; build passes
+- [x] `npm audit --audit-level=high` reports nothing
+- [x] Naming and local-only checks clean
+- [x] Private key and integrity secret absent from `apps/web/dist`, API responses and API logs
+- [x] Agent walks the payment flow at 320 and 375px and keyboard-only
+- [x] Lighthouse (mobile) on the product page: performance 90+, CLS below 0.1
+- [x] CI green on the PR
 
 ## Phase 9: Manual acceptance (user only)
 
-- [ ] AC-01 4242 is approved: order number, product, quantity, total, address; stock lower after "Back to the shop"
-- [ ] AC-02 4111 is declined, says no money was taken; stock unchanged
-- [ ] AC-03 "Try another card" keeps the delivery details; 4242 then approves and stock drops once
-- [ ] AC-04 Transactions and deliveries read back right; unknown UUID `404`, non-UUID `400`
-- [ ] AC-05 More units than in stock gives `409`; stock unchanged
-- [ ] AC-06 Same `Idempotency-Key` twice gives `201` then `200` with the same id; another quantity gives `422`
-- [ ] AC-07 `400` for each invalid request case; unknown product or customer gives `422`
-- [ ] AC-08 Double-clicking Pay sends one `POST /api/v1/transactions`
-- [ ] AC-09 Refresh while paying or on the result shows the same order; "Back to the shop" clears it
-- [ ] AC-10 Blocked status checks show "still processing" after 60 s; "Check again" shows the result
-- [ ] AC-11 Invalid private key: the payment couldn't be processed; stock unchanged
-- [ ] AC-12 Private key and integrity secret in no response, web build file or log line
-- [ ] AC-13 Swagger documents the three endpoints, the header and every error
-- [ ] AC-14 Status states fit at 320 and 375px; focus on the result; keyboard-only with focus ring; reduced motion shows the check or X drawn
-- [ ] AC-15 Lint clean, tests at 80%+ on both apps, CI green on the PR
+- [x] AC-01 4242 is approved: order number, product, quantity, total, address; stock lower after "Back to the shop"
+- [x] AC-02 4111 is declined, says no money was taken; stock unchanged
+- [x] AC-03 "Try another card" keeps the delivery details; 4242 then approves and stock drops once
+- [x] AC-04 Transactions and deliveries read back right; unknown UUID `404`, non-UUID `400`
+- [x] AC-05 More units than in stock gives `409`; stock unchanged
+- [x] AC-06 Same `Idempotency-Key` twice gives `201` then `200` with the same id; another quantity gives `422`
+- [x] AC-07 `400` for each invalid request case; unknown product or customer gives `422`
+- [x] AC-08 Double-clicking Pay sends one `POST /api/v1/transactions`
+- [x] AC-09 Refresh while paying or on the result shows the same order; "Back to the shop" clears it
+- [x] AC-10 Blocked status checks show "still processing" after 60 s; "Check again" shows the result
+- [x] AC-11 Invalid private key: the payment couldn't be processed; stock unchanged
+- [x] AC-12 Private key and integrity secret in no response, web build file or log line
+- [x] AC-13 Swagger documents the three endpoints, the header and every error
+- [x] AC-14 Status states fit at 320 and 375px; focus on the result; keyboard-only with focus ring; reduced motion shows the check or X drawn
+- [x] AC-15 Lint clean, tests at 80%+ on both apps, CI green on the PR

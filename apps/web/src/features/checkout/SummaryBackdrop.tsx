@@ -9,6 +9,7 @@ import { BrandLogo } from './BrandLogo';
 import { BRAND_NAMES } from './card';
 import type { useGetCheckoutSettingsQuery } from './checkoutApi';
 import { backToDelivery, paymentStarted } from './checkoutSlice';
+import { newIdempotencyKey } from './idempotencyKey';
 import { orderAmounts } from './orderAmounts';
 import styles from './SummaryBackdrop.module.css';
 
@@ -54,9 +55,10 @@ export function SummaryBackdrop({ product, quantity, settings, onClose }: Summar
     if (unticked) unticked.focus();
     // One payment request per summary: a double press must never become two charges.
     else if (provider && !requested.current) {
-      requested.current = true;
       // The payment step sends the order with this key and the documents' tokens.
-      dispatch(paymentStarted({ idempotencyKey: crypto.randomUUID() }));
+      const idempotencyKey = newIdempotencyKey();
+      requested.current = true;
+      dispatch(paymentStarted({ idempotencyKey }));
     }
   };
 

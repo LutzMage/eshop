@@ -29,10 +29,10 @@ Done when: a refresh at any step comes back to that step, and no card number or 
 
 Goal: the whole checkout works end to end against the sandbox.
 
-- `POST /transactions`: validate, reserve stock, create `PENDING`, charge through the provider adapter (integrity signature), return the transaction number.
+- `POST /transactions` with a required `Idempotency-Key`: validate, reserve stock, create `PENDING`, charge through the provider adapter (integrity signature), return the order number.
 - `GET /transactions/:id`: syncs with the provider while pending, then finalizes once (status; stock released on failure; delivery created on approval).
 - `GET /deliveries/:id`.
-- Final status screen, then back to the product page with fresh stock.
+- Final status screen (a receipt tag), "Try another card" after a failure, then back to the product page with fresh stock.
 - Error paths: out of stock, declined card, provider down or slow, double submit (idempotency key).
 
 Done when: approved and declined sandbox cards both finish correctly, and stock is right after each.

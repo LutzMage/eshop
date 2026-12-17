@@ -73,10 +73,16 @@ export class CreateTransaction {
       .andThen((existing): ResultAsync<PlacedOrder, OrderError> => {
         if (!existing)
           return this.place(order).map((transaction) => ({ transaction, created: true }));
+        const { address, addressNotes = '', city, department } = order.shippingAddress;
+        const shipTo = existing.shippingAddress;
         const same =
           existing.productId === order.productId &&
           existing.quantity === order.quantity &&
-          existing.customerId === order.customerId;
+          existing.customerId === order.customerId &&
+          shipTo.address === address &&
+          shipTo.addressNotes === addressNotes &&
+          shipTo.city === city &&
+          shipTo.department === department;
         return same
           ? okAsync({ transaction: existing, created: false })
           : errAsync(TransactionError.idempotencyConflict());

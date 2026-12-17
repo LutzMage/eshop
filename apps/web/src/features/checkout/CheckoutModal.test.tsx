@@ -76,7 +76,7 @@ let fetchMock: jest.SpiedFunction<typeof fetch>;
 let provider: () => Promise<Response>;
 let settingsReply: () => Promise<Response>;
 let customersReply: () => Promise<Response>;
-let transactionsReply: () => Promise<Response>;
+let transactionsReply: (request: Request) => Promise<Response>;
 let productsReply: () => Promise<Response>;
 /** `GET /transactions/:id`: pending until a test says otherwise. */
 let transactionReply: () => Promise<Response>;
@@ -107,7 +107,7 @@ beforeEach(() => {
     if (url.endsWith('/api/v1/checkout/settings')) return settingsReply();
     if (url === settings.paymentsProvider.cardTokensUrl) return provider();
     if (url.endsWith('/api/v1/customers')) return customersReply();
-    if (url.endsWith('/api/v1/transactions')) return transactionsReply();
+    if (url.endsWith('/api/v1/transactions')) return transactionsReply(input as Request);
     if (url.endsWith(`/api/v1/transactions/${transaction.id}`)) return transactionReply();
     throw new Error(`Unexpected request to ${url}`);
   });
@@ -608,6 +608,22 @@ describe('Summary', () => {
     expect(screen.queryByText('Accept both documents to pay.')).not.toBeInTheDocument();
   });
 
+  it('pays where crypto.randomUUID is missing (plain HTTP), with a UUID v4 key', async () => {
+    const randomUUID = jest.spyOn(crypto, 'randomUUID');
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      const store = await openSummary();
+      fireEvent.click(policy());
+      fireEvent.click(personalData());
+      press(payLabel);
+
+      expect(paid(store)).toHaveLength(1);
+      expect(store.getState().checkout.payment?.idempotencyKey).toMatch(UUID_V4);
+    } finally {
+      randomUUID.mockRestore();
+    }
+  });
+
   it('places one order for a double press, with a new key, the card token and both documents', async () => {
     const store = await openSummary();
     fireEvent.click(policy());
@@ -820,6 +836,26 @@ describe('Payment', () => {
       KEY,
       KEY,
     ]);
+  });
+
+  it('gives up on an order that gets no answer in 30 s, and offers Try again', async () => {
+    jest.useFakeTimers();
+    try {
+      // A stalled connection: no answer until the request is aborted.
+      transactionsReply = (request) =>
+        new Promise((_resolve, reject) =>
+          request.signal.addEventListener('abort', () => reject(request.signal.reason)),
+        );
+      renderApp(paying);
+      await waitFor(() => expect(transactionsCalls()).toHaveLength(1));
+      await act(() => jest.advanceTimersByTimeAsync(30_000));
+
+      expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+        "We couldn't place your order. Try again.",
+      );
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('says when the provider settings fail before a restored order is sent, and Try again sends it', async () => {

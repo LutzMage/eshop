@@ -83,14 +83,19 @@ export class HttpPaymentsProvider implements PaymentsProvider {
         ? `/transactions/${encodeURIComponent(by.id)}`
         : `/transactions?reference=${encodeURIComponent(by.reference)}`;
     const init = { headers: { Authorization: `Bearer ${privateKey}` } };
-    return send(`${apiUrl}${path}`, init, READ_TIMEOUT_MS)
-      .andThen(succeeded)
-      .andThen((json): Result<ProviderTransaction | undefined, CheckoutError> => {
-        const data = (json as { data?: unknown } | null)?.data;
-        // By reference the provider answers a list; by id, the transaction itself.
-        if (Array.isArray(data)) return data.length === 0 ? ok(undefined) : toTransaction(data[0]);
-        return toTransaction(data);
-      });
+    return (
+      send(`${apiUrl}${path}`, init, READ_TIMEOUT_MS)
+        // An id the provider doesn't know is an answer, not an outage: no charge exists.
+        .andThen((reply) => ('id' in by && reply.status === 404 ? ok(null) : succeeded(reply)))
+        .andThen((json): Result<ProviderTransaction | undefined, CheckoutError> => {
+          if (json === null) return ok(undefined);
+          const data = (json as { data?: unknown }).data;
+          // By reference the provider answers a list; by id, the transaction itself.
+          if (Array.isArray(data))
+            return data.length === 0 ? ok(undefined) : toTransaction(data[0]);
+          return toTransaction(data);
+        })
+    );
   }
 }
 

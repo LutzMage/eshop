@@ -154,6 +154,16 @@ describe('CreateTransaction', () => {
     );
   });
 
+  it('refuses a repeated key with another shipping address', async () => {
+    const { create } = setup();
+    await create.execute(order);
+    const moved = { ...order.shippingAddress, address: 'Carrera 8 # 10-20' };
+
+    expect(await create.execute({ ...order, shippingAddress: moved })).toEqual(
+      err(TransactionError.idempotencyConflict()),
+    );
+  });
+
   it('fails for an unknown product or customer without reserving or charging', async () => {
     const { create, provider, stock } = setup();
     const unknown = '5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d';
@@ -282,11 +292,15 @@ describe('GetTransaction', () => {
       expect(provider.findTransaction).toHaveBeenCalledWith({ reference: placed.reference });
     });
 
-    it('stays PENDING while young, and settles ERROR once older than a minute', async () => {
+    it('stays PENDING for 10 minutes, and settles ERROR once older', async () => {
       const { get, placed, readsAs, stock } = await unclear();
       readsAs(undefined);
 
       expect((await get.execute(placed.id))._unsafeUnwrap().status).toBe('PENDING');
+      // A provider slow to list a new charge must not turn a paid order into "no money was taken".
+      jest.spyOn(Date, 'now').mockReturnValue(Date.parse(placed.createdAt) + 2 * 60_000);
+      expect((await get.execute(placed.id))._unsafeUnwrap().status).toBe('PENDING');
+      expect(UNKNOWN_REFERENCE_GRACE_MS).toBe(10 * 60_000);
       jest
         .spyOn(Date, 'now')
         .mockReturnValue(Date.parse(placed.createdAt) + UNKNOWN_REFERENCE_GRACE_MS + 1);

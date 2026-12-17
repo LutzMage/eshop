@@ -96,7 +96,7 @@ type Delivery = {
 - **Amounts come from the server.** The body carries no price or total: the API computes product price × quantity + base fee + delivery fee from the product and its own config, the same fees `GET /checkout/settings` shows.
 - **Shipping address rules** match the delivery step: address 5–120 characters, notes up to 120, city 2–60, department one of the 33 in the web app's list (copied into the API's domain, since the API is the trust boundary). The address is kept on the transaction and copied into the delivery on approval. Transaction responses leave it out; the delivery returns it.
 - **The customer id is a link, not a proof.** Anyone can learn a customer's id through `POST /customers`, so it grants nothing: it only ties the order to a customer, whose email goes to the provider with the charge. No response returns the customer's email or phone.
-- **Idempotency.** `Idempotency-Key` is required and must be a UUID v4. The first request with a key creates the transaction. A repeat with the same key and the same product, quantity and customer returns `200` with that transaction, and nothing is reserved or charged again. A repeat with a different order returns `422`.
+- **Idempotency.** `Idempotency-Key` is required and must be a UUID v4. The first request with a key creates the transaction. A repeat with the same key and the same product, quantity, customer and shipping address returns `200` with that transaction, and nothing is reserved or charged again. A repeat with a different order returns `422`.
 - **Errors** follow the existing mapper: causes in the server log, a generic message to the client.
 
 ### Transaction lifecycle
@@ -124,7 +124,7 @@ stateDiagram-v2
 
 `GetTransaction` settles a `PENDING` transaction when it's read:
 
-- With a provider id it reads that charge; without one it looks the reference up. A reference the provider doesn't know, on a transaction older than 1 minute, settles as `ERROR`; younger, it stays `PENDING`.
+- With a provider id it reads that charge; without one it looks the reference up. A reference or charge id the provider doesn't know (an empty list, or `404`), on a transaction older than 10 minutes, settles as `ERROR`; younger, it stays `PENDING`. The wait is long on purpose: settling too early would tell a charged customer that no money was taken.
 - If the provider doesn't answer within 5 s, the stored transaction is returned unchanged (`200`), so a slow provider never breaks the status screen.
 - **Settling happens once.** The status moves from `PENDING` with a conditional write; only the call that wins runs the side effects: on `APPROVED` it creates the delivery and stores its id; on `DECLINED`, `VOIDED` or `ERROR` it releases the stock. A transaction already settled is returned as stored, without asking the provider.
 
@@ -237,7 +237,7 @@ Built with the `sampler-design` skill. The user picked option B, the receipt tag
 ## Out of scope
 
 - Webhooks from the provider (the events key), refunds, voiding from our side and installments other than 1.
-- Expiring transactions stuck in `PENDING`: their stock stays reserved until someone reads them, which settles them.
+- Expiring transactions stuck in `PENDING`: their stock stays reserved until someone reads them, which settles them. While the provider can't be read at all (a network outage, or a wrong or rotated private key), they stay `PENDING`: a charge may exist, so its units aren't put back on sale.
 - Delivery tracking or statuses after `PREPARING`, emails and receipts, order history, and listing transactions or deliveries.
 - Accounts and login: anyone with a transaction or delivery id can read it.
 - Payment methods other than cards, and card brands other than VISA and Mastercard.

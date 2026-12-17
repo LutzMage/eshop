@@ -45,6 +45,8 @@ export const transactionsApi = api.injectEndpoints({
         method: 'POST',
         headers: { 'Idempotency-Key': idempotencyKey },
         body,
+        // Above the API's 15 s charge limit: a stalled connection ends in "Try again", not "Paying…" forever.
+        timeout: 30_000,
       }),
       // Each acceptance token works for one charge, so the next order needs fresh ones.
       invalidatesTags: ['CheckoutSettings'],

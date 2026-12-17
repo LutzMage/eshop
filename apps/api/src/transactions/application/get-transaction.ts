@@ -13,8 +13,9 @@ import {
   type TransactionRepository,
 } from './transaction-repository.js';
 
-/** How long a charge whose reply was lost may take to show up at the provider. */
-export const UNKNOWN_REFERENCE_GRACE_MS = 60_000;
+/** How long a charge whose reply was lost may take to show up at the provider. Generous: settling
+ * too early would tell a charged customer that no money was taken. */
+export const UNKNOWN_REFERENCE_GRACE_MS = 10 * 60_000;
 
 const logger = new Logger('GetTransaction');
 

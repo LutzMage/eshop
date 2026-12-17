@@ -204,6 +204,11 @@ describe('HttpPaymentsProvider', () => {
       );
     });
 
+    it('returns nothing when the provider has no charge with the id', async () => {
+      fetchMock.mockResolvedValue(json({ error: { type: 'NOT_FOUND_ERROR' } }, 404));
+      expect(await provider.findTransaction({ id: 'tx-1' })).toEqual(ok(undefined));
+    });
+
     it('returns nothing when no charge has the reference', async () => {
       fetchMock.mockResolvedValue(json({ data: [] }));
       expect(await provider.findTransaction({ reference: 'YUNO-UNKNOWN0' })).toEqual(ok(undefined));

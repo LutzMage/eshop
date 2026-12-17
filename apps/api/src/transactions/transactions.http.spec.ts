@@ -125,8 +125,9 @@ describe('Transactions API', () => {
       () => post(body({ shippingAddress: { ...body().shippingAddress, department: 'Narnia' } })),
     ],
     ['no card token', () => post(body({ cardToken: undefined }))],
-  ])('returns 400 for %s', async (_case, send) => {
-    await send().expect(400);
+  ])('returns 400 for %s, with its messages as a list like Swagger says', async (_case, send) => {
+    const { body: error } = await send().expect(400);
+    expect(error.message).toEqual(expect.arrayContaining([expect.any(String)]));
   });
 
   it('returns 404 for an unknown transaction and 400 for an id that is not a UUID', async () => {
