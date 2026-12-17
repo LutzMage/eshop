@@ -8,6 +8,7 @@ import { CardStep } from './CardStep';
 import { useGetCheckoutSettingsQuery } from './checkoutApi';
 import styles from './CheckoutModal.module.css';
 import { backToCard, closed } from './checkoutSlice';
+import { DeliveryStep } from './DeliveryStep';
 import { Step } from './Step';
 
 /** The featured product's Pay button, where focus returns when the checkout closes. */
@@ -76,7 +77,7 @@ export function CheckoutModal() {
     } else if (step === 'card') {
       content = <CardStep provider={settings.data.paymentsProvider} />;
     } else {
-      content = <Step number={2} title="Delivery details" />;
+      content = <DeliveryStep />;
     }
   }
 

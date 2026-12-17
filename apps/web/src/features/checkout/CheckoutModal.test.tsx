@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import App from '../../App';
 import { createStore } from '../../app/store';
@@ -44,6 +44,7 @@ const json = (body: unknown, status = 200) =>
 let fetchMock: jest.SpiedFunction<typeof fetch>;
 let provider: () => Promise<Response>;
 let settingsReply: () => Promise<Response>;
+let customersReply: () => Promise<Response>;
 const urlOf = (input: Parameters<typeof fetch>[0]) =>
   input instanceof Request ? input.url : String(input);
 const providerCalls = () =>
@@ -56,11 +57,13 @@ beforeEach(() => {
   Object.assign(window, { scrollTo: jest.fn(), matchMedia: () => ({ matches: false }) });
   provider = async () => json(created, 201);
   settingsReply = async () => json(settings);
+  customersReply = async () => json({ id: 'c1' }, 201);
   fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = urlOf(input);
     if (url.endsWith('/api/v1/products')) return json(products);
     if (url.endsWith('/api/v1/checkout/settings')) return settingsReply();
     if (url === settings.paymentsProvider.cardTokensUrl) return provider();
+    if (url.endsWith('/api/v1/customers')) return customersReply();
     throw new Error(`Unexpected request to ${url}`);
   });
 });
@@ -304,5 +307,117 @@ describe('CheckoutModal', () => {
     await screen.findByRole('heading', { level: 2, name: 'Kurama' });
     expect(store.getState().checkout.step).toBe('product');
     expect(dialog().open).toBe(false);
+  });
+});
+
+describe('Delivery step', () => {
+  const card = { token: 'tok_test_5113_abc', brand: 'VISA', lastFour: '4242' } as const;
+  const atDelivery: CheckoutState = { ...restored, step: 'delivery', card };
+  const ana = {
+    fullName: 'Ana María Rojas',
+    email: 'ana.rojas@example.com',
+    phone: '3001234567',
+    address: 'Carrera 7 # 45-12',
+    addressNotes: 'Apto 301',
+    city: 'Bogotá',
+    department: 'Bogotá D.C.',
+  };
+  const customersCalls = () =>
+    fetchMock.mock.calls.filter(([input]) => urlOf(input).endsWith('/api/v1/customers'));
+
+  async function openDeliveryStep(checkout = atDelivery) {
+    const store = renderApp(checkout);
+    await screen.findByLabelText('Full name');
+    return store;
+  }
+
+  function fillValidDelivery() {
+    type('Full name', '  Ana María Rojas ');
+    type('Email', 'ana.rojas@example.com');
+    type('Mobile', '300 123 4567');
+    type('Address', 'Carrera 7 # 45-12');
+    type('Apartment or notes (optional)', 'Apto 301');
+    type('City', 'Bogotá');
+    type('Department', 'Bogotá D.C.');
+  }
+
+  it('shows a message under each invalid field, lets the notes stay empty and lists 33 departments', async () => {
+    await openDeliveryStep();
+    type('Full name', 'Al');
+    type('Email', 'ana@');
+    type('Mobile', '300 123 456');
+    type('Address', 'Cra');
+    type('City', 'B');
+
+    press('Continue to summary');
+
+    expect(messageFor('Full name')).toBe('Enter your full name.');
+    expect(messageFor('Email')).toBe('Enter an email like name@example.com.');
+    expect(messageFor('Mobile')).toBe('Enter a mobile number: 10 digits starting with 3.');
+    expect(messageFor('Address')).toBe('Enter the street and number.');
+    expect(messageFor('Apartment or notes (optional)')).toBeUndefined();
+    expect(messageFor('City')).toBe('Enter the city.');
+    expect(messageFor('Department')).toBe('Choose a department.');
+    expect(field('Full name')).toHaveFocus();
+    expect(customersCalls()).toHaveLength(0);
+
+    const departments = field('Department') as unknown as HTMLSelectElement;
+    expect([...departments.options].filter((option) => option.value)).toHaveLength(33);
+  });
+
+  it('saves only the name, email and mobile, then moves on to the summary', async () => {
+    let answer!: (response: Response) => void;
+    customersReply = () => new Promise((resolve) => (answer = resolve));
+    const store = await openDeliveryStep();
+    fillValidDelivery();
+
+    press('Continue to summary');
+    const busy = screen.getByRole('button', { name: 'Saving your details…' });
+    expect(busy.closest('form')).toHaveAttribute('aria-busy', 'true');
+    press('Saving your details…');
+    // RTK Query sends the request a tick after the click.
+    await waitFor(() => expect(customersCalls()).toHaveLength(1));
+
+    const request = customersCalls()[0][0] as Request;
+    expect(request.method).toBe('POST');
+    expect(await request.json()).toEqual({
+      fullName: 'Ana María Rojas',
+      email: 'ana.rojas@example.com',
+      phone: '3001234567',
+    });
+
+    await act(async () => answer(json({ id: 'c1', ...ana }, 201)));
+
+    expect(customersCalls()).toHaveLength(1);
+
+    expect(store.getState().checkout).toMatchObject({
+      step: 'summary',
+      delivery: ana,
+      customerId: 'c1',
+    });
+    expect(dialog().open).toBe(false);
+  });
+
+  it("says so when the details can't be saved, and keeps them", async () => {
+    customersReply = async () => json({ message: 'unavailable' }, 503);
+    const store = await openDeliveryStep();
+    fillValidDelivery();
+
+    press('Continue to summary');
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+      "We couldn't save your details. Try again.",
+    );
+    expect(field('Mobile')).toHaveValue('300 123 4567');
+    expect(field('Department')).toHaveValue('Bogotá D.C.');
+    expect(store.getState().checkout.step).toBe('delivery');
+  });
+
+  it('fills the fields back in from restored progress', async () => {
+    await openDeliveryStep({ ...atDelivery, delivery: ana, customerId: 'c1' });
+
+    expect(field('Full name')).toHaveValue('Ana María Rojas');
+    expect(field('Apartment or notes (optional)')).toHaveValue('Apto 301');
+    expect(field('Department')).toHaveValue('Bogotá D.C.');
   });
 });

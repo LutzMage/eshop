@@ -66,11 +66,11 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 6: Delivery step
 
-- [ ] `delivery.ts`: `DEPARTMENTS` (33) and `validateDelivery`
-- [ ] `DeliveryStep`: `autocomplete` fields, prefill on restore, `saveCustomer` then `deliverySaved`, the "1 Card" label goes back, busy and error states
-- [ ] Tests: validators, department count, request body has only name, email and mobile, prefill, API failure, Back
-- [ ] Web coverage at 80% or more
-- [ ] User commits: `feat(web): add delivery step and save the customer`
+- [x] `delivery.ts`: `DEPARTMENTS` (33) and `validateDelivery`
+- [x] `DeliveryStep`: `autocomplete` fields, prefill on restore, `saveCustomer` then `deliverySaved`, the "1 Card" label goes back, busy and error states
+- [x] Tests: validators, department count, request body has only name, email and mobile, prefill, API failure, Back
+- [x] Web coverage at 80% or more (100% statements, 97.5% branches)
+- [x] User commits: `feat(web): add delivery step and save the customer`
 
 ## Phase 7: Summary backdrop
 

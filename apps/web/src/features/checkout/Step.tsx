@@ -9,10 +9,12 @@ type StepProps = {
   footer?: ReactNode;
   onSubmit?: FormEventHandler<HTMLFormElement>;
   busy?: boolean;
+  /** Why the last Continue failed, announced as an alert under the fields. */
+  failure?: string;
 };
 
 /** One step of the checkout sheet: its heading and fields scroll, its button stays pinned. */
-export function Step({ number, title, children, footer, onSubmit, busy }: StepProps) {
+export function Step({ number, title, children, footer, onSubmit, busy, failure }: StepProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Each step announces itself when it appears.
@@ -26,6 +28,11 @@ export function Step({ number, title, children, footer, onSubmit, busy }: StepPr
           <span className="visually-hidden">, step {number} of 2</span>
         </h2>
         {children}
+        {failure && (
+          <p className={styles.failure} role="alert">
+            {failure}
+          </p>
+        )}
       </div>
       {footer && <div className={styles.foot}>{footer}</div>}
     </form>

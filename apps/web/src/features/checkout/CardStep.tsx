@@ -1,11 +1,10 @@
-import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { Button } from '../../shared/Button';
 import { BrandLogo } from './BrandLogo';
 import {
   BRAND_NAMES,
-  type CardErrors,
   type CardFields,
   detectBrand,
   formatCardNumber,
@@ -16,22 +15,21 @@ import styles from './CardStep.module.css';
 import type { CheckoutSettings } from './checkoutApi';
 import { cardCleared, cardSaved } from './checkoutSlice';
 import { Step } from './Step';
-import { TextField } from './TextField';
+import { FieldPair, TextField } from './TextField';
 import { tokenizeCard } from './tokenizeCard';
-
-type Field = keyof CardFields;
+import { useFieldChecks } from './useFieldChecks';
 
 const EMPTY: CardFields = { number: '', expiry: '', cvc: '', holder: '' };
-const FORMAT: Record<Field, (value: string) => string> = {
+const FORMAT = {
   number: formatCardNumber,
   expiry: formatExpiry,
-  cvc: (value) => value.replace(/\D/g, '').slice(0, 3),
-  holder: (value) => value,
+  cvc: (value: string) => value.replace(/\D/g, '').slice(0, 3),
 };
 const FAILURES = {
   rejected: "The payments provider couldn't verify this card. Check the number and expiry.",
   unreachable: "We couldn't reach the payments provider. Try again.",
 };
+const validate = (fields: CardFields) => validateCard(fields, new Date());
 
 type CardStepProps = { provider: CheckoutSettings['paymentsProvider'] };
 
@@ -39,8 +37,7 @@ type CardStepProps = { provider: CheckoutSettings['paymentsProvider'] };
 export function CardStep({ provider }: CardStepProps) {
   const dispatch = useAppDispatch();
   const saved = useAppSelector((state) => state.checkout.card);
-  const [fields, setFields] = useState(EMPTY);
-  const [errors, setErrors] = useState<CardErrors>({});
+  const { fields, field, checkAll } = useFieldChecks(EMPTY, validate, FORMAT);
   const [failure, setFailure] = useState<string>();
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
@@ -77,35 +74,11 @@ export function CardStep({ provider }: CardStepProps) {
     );
   }
 
-  const change = (name: Field) => (event: ChangeEvent<HTMLInputElement>) => {
-    const next = { ...fields, [name]: FORMAT[name](event.target.value) };
-    setFields(next);
-    // Once a message shows, it goes away as soon as the field is fixed.
-    if (errors[name]) setErrors({ ...errors, [name]: validateCard(next, new Date())[name] });
-  };
-  const blur = (name: Field) => () => {
-    if (fields[name]) setErrors({ ...errors, [name]: validateCard(fields, new Date())[name] });
-  };
-  const props = (name: Field) => ({
-    value: fields[name],
-    error: errors[name],
-    onChange: change(name),
-    onBlur: blur(name),
-  });
-
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (sending.current) return;
-    const found = validateCard(fields, new Date());
-    flushSync(() => {
-      setErrors(found);
-      setFailure(undefined);
-    });
-    if (Object.keys(found).length > 0) {
-      // Fields are in form order, so the first marked one is the first to fix.
-      event.currentTarget.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-      return;
-    }
+    setFailure(undefined);
+    if (!checkAll(event.currentTarget)) return;
 
     sending.current = true;
     setBusy(true);
@@ -123,6 +96,7 @@ export function CardStep({ provider }: CardStepProps) {
       title="Card details"
       onSubmit={submit}
       busy={busy}
+      failure={failure}
       footer={
         <Button type="submit">{busy ? 'Checking your card…' : 'Continue to delivery'}</Button>
       }
@@ -133,30 +107,25 @@ export function CardStep({ provider }: CardStepProps) {
         autoComplete="cc-number"
         adornment={brand && <BrandLogo brand={brand} className={styles.brand} />}
         ref={numberRef}
-        {...props('number')}
+        {...field('number')}
       />
-      <div className={styles.pair}>
+      <FieldPair>
         <TextField
           label="Expiry"
           placeholder="MM/YY"
           inputMode="numeric"
           autoComplete="cc-exp"
-          {...props('expiry')}
+          {...field('expiry')}
         />
-        <TextField label="CVC" inputMode="numeric" autoComplete="cc-csc" {...props('cvc')} />
-      </div>
+        <TextField label="CVC" inputMode="numeric" autoComplete="cc-csc" {...field('cvc')} />
+      </FieldPair>
       <TextField
         label="Name on card"
         autoComplete="cc-name"
         autoCapitalize="words"
         spellCheck={false}
-        {...props('holder')}
+        {...field('holder')}
       />
-      {failure && (
-        <p className={styles.failure} role="alert">
-          {failure}
-        </p>
-      )}
     </Step>
   );
 }

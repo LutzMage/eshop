@@ -1,23 +1,7 @@
-/* Short pairs share a row; each message stays under its own field. */
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  align-items: start;
-}
-
 .brand {
   flex: none;
   width: 44px;
   height: 16px;
-}
-
-.failure {
-  margin-top: var(--space-5);
-  color: var(--error);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 
 /* The saved card: a stitch line on its left, not a box. */

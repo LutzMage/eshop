@@ -196,6 +196,13 @@ Goal: valid delivery details save the customer and reach the summary.
 Done when: AC-09 and AC-10 pass in the browser.
 Commit: `feat(web): add delivery step and save the customer`
 
+What changed while building it:
+
+- **Shared with the card step:** `useFieldChecks` holds a form's fields and messages (check on blur once something is typed, clear a message as soon as the field is fixed, check all and focus the first invalid field on Continue). The card step now uses it too. `Step` shows the failure alert, `FieldPair` lays out city and department like expiry and CVC, and `SelectField` is the department list with a stitched chevron.
+- **What's sent and saved:** `cleanDelivery` trims every field and takes the spaces out of the mobile number, so the API, the saved progress and the summary all get the same values.
+- **The "1 Card" label** already went back to the card in Phase 5, so this phase adds nothing to it.
+- **Narrow phones:** at 320px the department column is about 100px wide, so a long name like "San Andrés y Providencia" shows cut off once chosen. The open list shows every name in full.
+
 ## Phase 7: Summary backdrop
 
 Goal: the customer sees what they'll pay and accepts the terms.

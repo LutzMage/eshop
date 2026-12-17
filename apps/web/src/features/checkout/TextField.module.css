@@ -11,6 +11,7 @@
 }
 
 .box {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -32,7 +33,8 @@
   border-color: var(--error);
 }
 
-.box input {
+.box input,
+.box select {
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -47,6 +49,14 @@
   box-shadow: none;
 }
 
+.box select {
+  /* Room for the chevron, which sits over the select so any tap opens it. */
+  padding-right: 28px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.box select:has(option[value='']:checked),
 .box input::placeholder {
   color: var(--ink-muted);
 }
@@ -55,4 +65,30 @@
   color: var(--error);
   font-size: 14px;
   line-height: 1.4;
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-3);
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Short pairs share a row; each message stays under its own field. */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.optional {
+  color: var(--ink-muted);
+  font-weight: 400;
 }
