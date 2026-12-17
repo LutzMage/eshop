@@ -5,7 +5,7 @@ description: Visual design system for the shop's UI ("Sampler", cross-stitch on 
 
 # Sampler design system
 
-The shop looks like a cross-stitch sampler: purple thread on lavender linen, with products shown in embroidery hoops. Whimsy lives in the details; the layout stays calm. Reference mockup: `docs/design/mockups-round-2.html`, direction D.
+The shop looks like a cross-stitch sampler: purple thread on lavender linen, with products shown in embroidery hoops. Whimsy lives in the details; the layout stays calm. Reference mockups: `docs/design/mockups-round-2.html`, direction D (product page), and `docs/design/mockups-round-3.html`, modal C and summary B (checkout).
 
 Shop name: **Yuno**.
 
@@ -15,7 +15,7 @@ Shop name: **Yuno**.
 2. **Craft, not costume.** The magic comes from the craft: stitches, hoops, linen, thread. No decorative stars, sparkles, wands or crystal balls.
 3. **Decoration carries information.** The stitch tally is the stock level, and a running stitch separates sections. Don't add ornaments that mean nothing.
 4. **Mobile is the design.** Design at 375 × 667 (iPhone SE); nothing may overflow down to 320px wide. On the product page, the Pay button is visible without scrolling.
-5. **Not covered here? Ask.** New screens (card and delivery modal, summary backdrop, final status) get 3 mockups in this style for the user to choose from before they're built. Record each choice in this file.
+5. **Not covered here? Ask.** New screens get 3 mockups in this style for the user to choose from before they're built, and each choice is recorded in this file. Chosen so far: the product page, the checkout modal and the summary. Still to choose: the final status screen.
 
 ## Tokens
 
@@ -93,7 +93,7 @@ Surfaces raised above the page (modal, backdrop) use plain `--linen`, without th
 
 ## Components
 
-**Hoop** (product photo). A circle with an 11px `--hoop` ring and 3px `--hoop-dark` edges inside and out (`box-shadow: 0 0 0 3px var(--hoop-dark), inset 0 0 0 3px var(--hoop-dark)`). At the top sit a clasp (30 × 20, `--hoop-dark`, radius 5) and a screw (10 × 12, `--hoop-screw`, radius 3). Featured product: 236px. List rows: 76px with a 6px ring and no clasp. The photo is square with `object-fit: cover` on `--photo-bg`.
+**Hoop** (product photo). A circle with an 11px `--hoop` ring and 3px `--hoop-dark` edges inside and out (`box-shadow: 0 0 0 3px var(--hoop-dark), inset 0 0 0 3px var(--hoop-dark)`). At the top sit a clasp (30 × 20, `--hoop-dark`, radius 5) and a screw (10 × 12, `--hoop-screw`, radius 3). Featured product: 236px. Summary back layer: 132px with an 8px ring, a 26 × 17 clasp and a 9 × 10 screw. List rows: 76px with a 6px ring and no clasp. The photo is square with `object-fit: cover` on `--photo-bg`.
 
 **Stock tally.** Ten 16px cells. Each unit in stock is an X stitch: two strokes, 2.6px wide, round caps, in `--thread`. Empty cells are `--tally-hole` dots, and 10 or more units fill every cell. The tally is `aria-hidden`; the exact count always follows as text ("7 left"). With no stock, all cells are empty, the text reads "Sold out", and the Pay button is replaced by that text (no disabled buttons).
 
@@ -108,6 +108,49 @@ Surfaces raised above the page (modal, backdrop) use plain `--linen`, without th
 **Focus ring** (every interactive element): `box-shadow: 0 0 0 3px var(--linen), 0 0 0 6px var(--thread)`. Never remove focus styles.
 
 **Icons.** No icon library. The few icons are inline SVG strokes 2–2.6px wide with round caps, like thread: a stitched check for success, a stitched X for failure, − and +. VISA and Mastercard logos are the only exception, shown inside the card number field.
+
+## Checkout
+
+Modal C ("Woven labels") and summary B ("Hanging tag") from round 3.
+
+**Scrim.** Behind the modal and the summary, the page is covered by `--ink` at 55% (`rgb(46 26 63 / .55)`). No blur.
+
+**Sheet.** The modal is a native `<dialog>`: plain `--linen`, square corners (it's a piece of cloth), full width and height from 62px below the top on phones. From 720px it centers at 480px wide. It slides up on open. Inside, the form scrolls; the footer stays pinned, with a running stitch above it and the one primary button.
+
+**Step labels.** Two woven labels sewn on the sheet's top edge, in a `<nav aria-label="Checkout steps">`: "1 Card" and "2 Delivery". 40px tall, body 14/600, square bottom, 6px top corners, and a 10px X stitch at each end, as if sewn on.
+
+| State | Background | Text and X stitches | Element |
+| --- | --- | --- | --- |
+| Current | `--thread` | `--linen` text, `--floss` X | text with `aria-current="step"` |
+| Done | `--linen` with a 2px `--stitch` edge (no bottom) | `--thread` text, `--stitch` X | `<button>`: it is the way back to that step. Its name starts with its text: "1 Card: back to card details" |
+| Not reached | `--linen` with a 2px `--tally-hole` edge | `--ink-muted` text, `--tally-hole` X | text |
+
+The close button is a 44px `--linen` circle with a stitched X, on the scrim above the sheet's top-right corner, named "Close checkout".
+
+**Hem.** The first row inside the sheet, between two running stitches, 8px below the top edge: product name (16/600), quantity ("1 unit", 14 `--ink-muted`) and amount (14/600), on one line.
+
+**Step heading.** Section heading style (display 18) under the hem: "Card details" or "Delivery details", with ", step 1 of 2" visually hidden.
+
+**Fields.** Text fields as above, 16px apart. Short pairs (expiry and CVC, city and department) share a row: two equal columns, 12px gap. The department select is a text field with `appearance: none` and a stitched chevron (2.4px, `--thread`) on the right. Messages sit under their own field, even in a pair.
+
+**Brand logos.** VISA and Mastercard, inline SVG, 44 × 16 inside the right end of the card number field; nothing else ever uses brand colors.
+
+**Saved card.** A 4px solid `--thread` line on the left (a stitch, not a box), with the logo and "VISA ending in 4242" (600), then "Checked by the payments provider. Only the last four digits are kept." (14, `--ink-muted`). "Use a different card" is a secondary button under it.
+
+**Summary backdrop.** Two layers.
+- Back layer, on the linen weave: "Back to delivery" (text button with a stitched chevron) and "Close checkout" on one row, then the product in a 132px hoop.
+- Front layer: plain `--linen`, 22px top corners, slides up over the back layer. Its content scrolls; "Pay $ 175.000" stays pinned at the bottom with a running stitch above it.
+
+**Price tag.** The front layer's bold thing: a 262px tag, centered, rising 22px above the layer's edge. `--linen`, 2px solid `--thread` border, 14px corners, a 12px punched hole (2px `--thread` ring) at the top, and a 2px `--thread` thread from the hole up to the bottom of the hoop. Inside, the amounts:
+- One row per amount (product with quantity, base fee, delivery fee): label left, amount right, joined by a running-stitch leader (`2px dashed var(--floss)`).
+- The total under a 2px dashed `--thread` rule: "Total" (600) and the amount in the price style (24/600).
+- Amounts use `font-variant-numeric: tabular-nums`.
+
+**Facts.** Under the tag, a two-column list (96px labels in 14 `--ink-muted`, values 14/600): "Paying with" with the logo and "VISA ending in 4242", and "Delivering to" with name and address.
+
+**Checkboxes.** A 24px box, 2px `--stitch` border, 6px corners, on `--linen`; ticked, it holds a `--thread` X stitch. The whole row is the label (44px tall at least); the document's name inside it is a link (`--thread`, 600, underlined) that opens in a new tab. Invalid: `--error` border and the message under the boxes.
+
+**Pay with a box unticked.** Shows "Accept both documents to pay." and moves focus to the first unticked box, which scrolls it into view: on an iPhone SE the boxes sit below the fold.
 
 ## Images
 

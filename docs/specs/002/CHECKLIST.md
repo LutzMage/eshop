@@ -36,10 +36,10 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 3: Design mockups
 
-- [ ] `docs/design/mockups-round-3.html`: 3 modal options (card and delivery steps) and 3 summary options, at iPhone SE size
-- [ ] User picks the modal and summary designs
-- [ ] Choice and new components recorded in the `sampler-design` skill
-- [ ] User commits: `docs(design): add checkout modal and summary mockups`
+- [x] `docs/design/mockups-round-3.html`: 3 modal options (card and delivery steps) and 3 summary options, at iPhone SE size
+- [x] User picks the modal and summary designs: modal C (woven labels), summary B (hanging tag)
+- [x] Choice and new components recorded in the `sampler-design` skill
+- [x] User commits: `docs(design): add checkout modal and summary mockups`
 
 ## Phase 4: Checkout state and progress
 
@@ -67,7 +67,7 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 ## Phase 6: Delivery step
 
 - [ ] `delivery.ts`: `DEPARTMENTS` (33) and `validateDelivery`
-- [ ] `DeliveryStep`: `autocomplete` fields, prefill on restore, `saveCustomer` then `deliverySaved`, Back to card, busy and error states
+- [ ] `DeliveryStep`: `autocomplete` fields, prefill on restore, `saveCustomer` then `deliverySaved`, the "1 Card" label goes back, busy and error states
 - [ ] Tests: validators, department count, request body has only name, email and mobile, prefill, API failure, Back
 - [ ] Web coverage at 80% or more
 - [ ] User commits: `feat(web): add delivery step and save the customer`

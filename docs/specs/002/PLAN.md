@@ -172,7 +172,7 @@ Goal: valid delivery details save the customer and reach the summary.
 2. **`DeliveryStep`:**
    - Fields with the spec's `autocomplete` values, prefilled from `delivery` on restore.
    - Continue: validate → `saveCustomer({ fullName, email, phone })` → `deliverySaved`.
-   - "Back to card" (`backToCard`).
+   - The "1 Card" step label, a button once the card step is done (`backToCard`).
    - The busy label "Saving your details…". An API failure shows "We couldn't save your details. Try again."
 3. **Tests:**
    - The validators and the department count.
@@ -191,7 +191,7 @@ Goal: the customer sees what they'll pay and accepts the terms.
    - A back layer with the order's context, and a front layer that slides up.
    - Amount rows in COP, the card ("VISA ending in 4242") and the delivery address.
    - Two required checkboxes with links to the documents (new tab, `rel="noopener noreferrer"`). Their ticks live in local state only.
-   - "Pay $ …": with a box unticked it shows "Accept both documents to pay."; with both ticked it dispatches `paymentRequested` with both tokens.
+   - "Pay $ …": with a box unticked it shows "Accept both documents to pay." and focuses the first unticked box; with both ticked it dispatches `paymentRequested` with both tokens.
    - "Back" (`backToDelivery`) and "Close checkout".
 3. **Restore:** with step `summary`, settings and products are fetched again. If the saved product no longer exists, the checkout closes.
 4. **The card-data leak test:**

@@ -142,7 +142,7 @@ A backdrop in the Material sense: a back layer keeps the order's context and a f
 - Product name and quantity, product amount (price × quantity), base fee, delivery fee and total, all in COP.
 - Paying with "VISA ending in 4242"; delivering to the address, city and department. "Back" returns to the delivery step.
 - Two required checkboxes, each linking to the provider's document (new tab, `rel="noopener noreferrer"`): the end-user policy and the personal-data authorization.
-- The Pay button reads "Pay $ 175.000". Without both boxes ticked, pressing it shows "Accept both documents to pay." under them, so the button is never disabled. With both ticked, it dispatches `checkout/paymentRequested` with the two acceptance tokens; spec 003 sends the transaction from it, and in this spec it has no visible effect.
+- The Pay button reads "Pay $ 175.000". Without both boxes ticked, pressing it shows "Accept both documents to pay." under them and moves focus to the first unticked box, so the button is never disabled. The focus move matters: in the chosen design the boxes sit below the fold on an iPhone SE. With both ticked, it dispatches `checkout/paymentRequested` with the two acceptance tokens; spec 003 sends the transaction from it, and in this spec it has no visible effect.
 - Amounts are integer cents. The total shown is for the customer only: spec 003's API recomputes it from the product price and its own fees and never trusts the client's.
 
 ### State and progress across a refresh
@@ -168,7 +168,7 @@ type CheckoutState = {
 Built with the `sampler-design` skill. Before building, the user picks from 3 mockups each for the modal (both steps) and for the summary backdrop, and the choice is recorded in the skill. The final status screen gets its mockups in spec 003.
 
 - **Modal:** a native `<dialog>` opened with `showModal()`, which brings focus trapping, Esc and an inert page behind it. On phones it is a full-height sheet sliding up from the bottom; from 720px it is centered at 480px. The heading says the step ("Card details, step 1 of 2"), and the product and quantity show at the top.
-- **Buttons:** "Continue to delivery", "Continue to summary", "Back to card" and "Close checkout". While a request runs, the primary button says what is happening ("Checking your card…", "Saving your details…"), the form is `aria-busy`, and a second press does nothing.
+- **Buttons:** "Continue to delivery", "Continue to summary" and "Close checkout". The way back is the step label: once the card step is done, its "1 Card" label at the top of the sheet becomes a button named "1 Card: back to card details". While a request runs, the primary button says what is happening ("Checking your card…", "Saving your details…"), the form is `aria-busy`, and a second press does nothing.
 - **Validation:** fields are checked when they lose focus and on Continue. On Continue, focus moves to the first invalid field. Messages sit under their field, tied to it with `aria-describedby` and `aria-invalid`.
 - **Inputs:** `inputmode="numeric"` for number, expiry, CVC and mobile; `cc-*` `autocomplete` values, so password managers can fill the card.
 - **Settings errors:** if `/checkout/settings` fails, the modal shows "We couldn't reach the payments provider. Try again." with a "Try again" button, and nothing can be submitted.
@@ -204,11 +204,11 @@ Built with the `sampler-design` skill. Before building, the user picks from 3 mo
 | AC-05 | "Pay with credit card" opens the modal at the card step, showing the product and quantity. Esc or "Close checkout" closes it, returns focus to "Pay with credit card" and clears saved progress. |
 | AC-06 | Typing a number starting with 4 shows the VISA logo; 51–55 or 2221–2720 shows Mastercard. The number shows in groups of 4. |
 | AC-07 | Continue shows the right message under each field and focuses the first invalid one for: 15 digits, a failed checksum (4242 4242 4242 4241), another brand (6011 1111 1111 1117), an expired month, month 13, a 2-digit CVC, and a 4-character name. |
-| AC-08 | With 4242 4242 4242 4242, a future expiry, any 3-digit CVC and a valid name, Continue sends one request to the provider's token URL (Network tab) and opens the delivery step. "Back to card" shows "VISA ending in 4242" and "Use a different card". |
+| AC-08 | With 4242 4242 4242 4242, a future expiry, any 3-digit CVC and a valid name, Continue sends one request to the provider's token URL (Network tab) and opens the delivery step. Pressing the "1 Card" label shows "VISA ending in 4242" and "Use a different card". |
 | AC-09 | The delivery form shows a message for each invalid field, accepts an empty "Apartment or notes", and its department list has 33 options. |
 | AC-10 | A valid delivery form sends `POST /api/v1/customers` with only name, email and mobile, then shows the summary. |
 | AC-11 | The summary shows the product and quantity, product amount, base fee $ 3.000, delivery fee $ 12.000, a total equal to their sum, the card brand and last four, and the delivery address. The Pay button shows the total. |
-| AC-12 | Pay with a box unticked shows "Accept both documents to pay." and nothing else happens. The two links open the provider's documents in a new tab. With both ticked, Pay dispatches `checkout/paymentRequested` with both tokens (Redux DevTools). |
+| AC-12 | Pay with a box unticked shows "Accept both documents to pay.", moves focus to the first unticked box, and nothing else happens. The two links open the provider's documents in a new tab. With both ticked, Pay dispatches `checkout/paymentRequested` with both tokens (Redux DevTools). |
 | AC-13 | A refresh at the card, delivery and summary steps comes back to the same step with its saved data (empty card form unless tokenized, delivery fields filled, summary complete). |
 | AC-14 | Saved progress older than 30 minutes (edit `savedAt` in DevTools) or malformed is discarded on refresh, and the app opens on the product page. |
 | AC-15 | Through the whole flow, the card number and CVC appear in no `localStorage` value, no Redux state or action (DevTools), and no request to `/api` (Network tab). |
