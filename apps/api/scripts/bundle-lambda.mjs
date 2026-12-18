@@ -41,7 +41,10 @@ await build({
   logLevel: 'warning',
 });
 
-// Swagger UI serves its files from swagger-ui-dist's folder, which in the bundle is __dirname.
+// @nestjs/swagger finds Swagger UI with a require() made at runtime, which esbuild can't follow,
+// so swagger-ui-dist ships as a real package next to the bundle. Its source maps stay behind.
 const swaggerUi = createRequire(import.meta.url)('swagger-ui-dist').getAbsoluteFSPath();
-// Its source maps are most of the folder and aren't needed to serve the docs.
-cpSync(swaggerUi, outdir, { recursive: true, filter: (path) => !path.endsWith('.map') });
+cpSync(swaggerUi, `${outdir}/node_modules/swagger-ui-dist`, {
+  recursive: true,
+  filter: (path) => !path.endsWith('.map'),
+});

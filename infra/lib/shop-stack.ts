@@ -96,7 +96,8 @@ export class ShopStack extends Stack {
       httpApi,
       stageName: '$default',
       autoDeploy: true,
-      throttle: { rateLimit: 20, burstLimit: 40 },
+      // At the account's Lambda concurrency (10 on new accounts): more is a clean 429, not a 503.
+      throttle: { rateLimit: 10, burstLimit: 10 },
     });
 
     const bucket = new Bucket(this, 'Web', {

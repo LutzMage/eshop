@@ -85,11 +85,11 @@ describe('ShopStack API', () => {
     assert.match(statements, /dynamodb:PutItem/);
   });
 
-  it('throttles the HTTP API at 20 requests a second, bursts of 40', () => {
+  it('throttles the HTTP API at 10 requests a second, bursts of 10', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
       StageName: '$default',
       AutoDeploy: true,
-      DefaultRouteSettings: { ThrottlingRateLimit: 20, ThrottlingBurstLimit: 40 },
+      DefaultRouteSettings: { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 10 },
     });
   });
 });
