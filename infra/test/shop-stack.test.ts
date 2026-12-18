@@ -155,10 +155,24 @@ describe('ShopStack web', () => {
     });
   });
 
-  it('deploys the web build and clears the cache', () => {
-    template.hasResourceProperties('Custom::CDKBucketDeployment', {
-      DistributionPaths: ['/*'],
+  it('deploys the hashed assets cached for a year, before the rest', () => {
+    const deployments = template.findResources('Custom::CDKBucketDeployment');
+    assert.equal(Object.keys(deployments).length, 2);
+    const [assetsId] = Object.entries(deployments).find(
+      ([, d]) => d.Properties.Include?.[0] === 'assets/*',
+    )!;
+    const assets = deployments[assetsId].Properties;
+    assert.deepEqual(assets.Exclude, ['*']);
+    assert.deepEqual(assets.SystemMetadata, {
+      'cache-control': 'public, max-age=31536000, immutable',
     });
+    assert.equal(assets.DistributionPaths, undefined);
+
+    const [, rest] = Object.entries(deployments).find(([id]) => id !== assetsId)!;
+    assert.deepEqual(rest.Properties.Exclude, ['assets/*']);
+    assert.deepEqual(rest.Properties.SystemMetadata, { 'cache-control': 'no-cache' });
+    assert.deepEqual(rest.Properties.DistributionPaths, ['/*']);
+    assert.ok(rest.DependsOn?.includes(assetsId), 'index.html goes up after its assets');
   });
 
   it('outputs the shop and API docs URLs', () => {

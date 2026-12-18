@@ -18,7 +18,7 @@ import { AttributeType, BillingMode, Table } from 'aws-cdk-lib/aws-dynamodb';
 import { Architecture, Code, Function, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
-import { BucketDeployment, Source } from 'aws-cdk-lib/aws-s3-deployment';
+import { BucketDeployment, CacheControl, Source } from 'aws-cdk-lib/aws-s3-deployment';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import {
   AwsCustomResource,
@@ -131,13 +131,25 @@ export class ShopStack extends Stack {
         },
       },
     });
-    new BucketDeployment(this, 'WebDeployment', {
+    // Vite's hashed files never change under one name; index.html and the favicon must be fresh.
+    const assets = new BucketDeployment(this, 'WebAssets', {
       sources: [Source.asset(props.webBuild)],
       destinationBucket: bucket,
+      exclude: ['*'],
+      include: ['assets/*'],
+      cacheControl: [CacheControl.fromString('public, max-age=31536000, immutable')],
+      memoryLimit: 512,
+    });
+    const pages = new BucketDeployment(this, 'WebDeployment', {
+      sources: [Source.asset(props.webBuild)],
+      destinationBucket: bucket,
+      exclude: ['assets/*'],
+      cacheControl: [CacheControl.noCache()],
       distribution,
       distributionPaths: ['/*'],
       memoryLimit: 512,
     });
+    pages.node.addDependency(assets);
 
     const shopUrl = `https://${distribution.distributionDomainName}`;
     new CfnOutput(this, 'ShopUrl', { value: shopUrl });
