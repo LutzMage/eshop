@@ -2,7 +2,7 @@
 
 | Author | Spec ID | Status | Branch | Last Updated |
 | --- | --- | --- | --- | --- |
-| Camilo C. Pacheco | 004 | In progress | `feature/004-ship-it` | 2026-12-17 |
+| Camilo C. Pacheco | 004 | In progress | `feature/004-ship-it` | 2026-12-18 |
 
 ## Summary
 
@@ -30,7 +30,7 @@ flowchart LR
 | Region `us-east-1` | Every service and the always-free tier; CloudFront serves pages and photos from an edge near Colombia either way |
 | CloudFront's default domain (`d….cloudfront.net`) | HTTPS with nothing to buy or verify |
 | Lambda on Node 24, arm64, 1024 MB, 25 s timeout | Cheaper per ms on arm64; more memory shortens the Nest cold start; 25 s covers the 15 s charge and stays under the HTTP API's 30 s limit |
-| Bundle: esbuild over the `nest build` output, not over the TypeScript sources | esbuild can't emit decorator metadata, which Nest's injection and `class-validator` need; `tsc` already emitted it. `@aws-sdk/*` stays external (it ships with the runtime) and `swagger-ui-dist` is copied in, since Swagger reads its files from disk |
+| Bundle: esbuild over the `nest build` output, not over the TypeScript sources | esbuild can't emit decorator metadata, which Nest's injection and `class-validator` need; `tsc` already emitted it. `@aws-sdk/*` stays external (it ships with the runtime). `swagger-ui-dist` ships as a package in `dist-lambda/node_modules/`: `@nestjs/swagger` finds it with a runtime `require()` and reads its files from disk |
 | No SPA fallback | The app has no router: it always loads at `/`, so CloudFront's default root object is enough. A distribution-wide error page would also turn the API's real `404`s into `index.html` |
 | DynamoDB on demand | No capacity to tune; at a reviewer's traffic it costs cents. `TransactWriteItems` consumes double writes, which would throttle small provisioned tables |
 | Tables destroyed with the stack | An assessment: `cdk destroy` leaves nothing behind |
@@ -108,7 +108,7 @@ flowchart LR
 ```
 
 - `dynamodb` runs on every PR and push, in parallel with `verify`.
-- `deploy` runs only on pushes to `main`, after both pass, one at a time (`concurrency`, no cancelling a running deploy). It assumes the role through OIDC (`id-token: write`); GitHub stores no AWS keys.
+- `deploy` runs only on pushes to `main`, after both pass, one at a time (`concurrency`, no cancelling a running deploy; runs on `main` are never cancelled either). It assumes the role through OIDC (`id-token: write`) with no GitHub environment, since one would change the token's subject the role trusts; GitHub stores no AWS keys.
 - `smoke` runs the Playwright tests against the stack's URL output.
 
 ### Smoke tests

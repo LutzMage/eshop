@@ -204,6 +204,11 @@ Run one at a time (running them together has restarted the machine's VM):
 4. On the live URL: Lighthouse (mobile) performance 90+ and CLS below 0.1; Mozilla Observatory A+ (or A); no sideways scroll at 320, 375 and 1280px.
 5. CI green on the PR, the `dynamodb` job included.
 
+As found:
+- Lighthouse 13.9 (mobile, two runs on the live URL): performance 100, accessibility 100, CLS 0.001. Best practices was 96: the page declared no icon, so browsers asked for `/favicon.ico` and S3 answered `403`. The web app now ships `favicon.svg` (a stitched X).
+- Lighthouse also found no `Cache-Control` on the hashed files. The web build now goes up in two `BucketDeployment`s: `assets/*` with `public, max-age=31536000, immutable`, then the rest (`index.html`, the favicon) with `no-cache`, which invalidates CloudFront. Both fixes go live with the next deploy.
+- PageSpeed Insights' shared quota was used up, so Lighthouse ran locally with Playwright's Chromium.
+
 ## Phase 9: Manual acceptance
 
 The user checks every acceptance criterion, AC-13 on a real iPhone in Safari. Agents don't do this phase.

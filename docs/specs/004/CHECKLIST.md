@@ -81,20 +81,20 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 7: Documentation
 
-- [ ] README: live URLs, architecture, data model with keys, deploy steps, DynamoDB and e2e tests, coverage for three workspaces, security
-- [ ] `DECISIONS.md` rows from the spec
-- [ ] `ROADMAP.md`: spec 4 as built
-- [ ] `SPEC.md` and `PLAN.md` match what was built
+- [x] README: live URLs, architecture, data model with keys, deploy steps, DynamoDB and e2e tests, coverage for three workspaces, security
+- [x] `DECISIONS.md` rows from the spec
+- [x] `ROADMAP.md`: spec 4 as built
+- [x] `SPEC.md` and `PLAN.md` match what was built
 - [ ] User commits: `docs: document the deployment and the AWS architecture`
 
 ## Phase 8: Quality gates
 
-- [ ] Lint clean; unit tests at 80%+ on `api`, `web` and `infra`; DynamoDB tests at 80%+; build and bundle pass
-- [ ] `npm audit --audit-level=high` reports nothing
-- [ ] Naming, local-only and secrets checks clean, including `dist-lambda` and `cdk.out`
-- [ ] Lighthouse (mobile) on the live URL: performance 90+, CLS below 0.1
-- [ ] Mozilla Observatory A+ (A at least) on the live URL
-- [ ] No sideways scroll at 320, 375 and 1280px on the live URL
+- [x] Lint clean; unit tests at 80%+ on `api`, `web` and `infra`; DynamoDB tests at 80%+; build and bundle pass
+- [x] `npm audit --audit-level=high` reports nothing
+- [x] Naming, local-only and secrets checks clean, including `dist-lambda` and `cdk.out`
+- [x] Lighthouse (mobile) on the live URL: performance 90+, CLS below 0.1
+- [x] Mozilla Observatory A+ (A at least) on the live URL
+- [x] No sideways scroll at 320, 375 and 1280px on the live URL
 - [ ] CI green on the PR, `dynamodb` job included
 
 ## Phase 9: Manual acceptance (user only)
