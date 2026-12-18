@@ -7,15 +7,28 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/coverage']),
+  globalIgnores([
+    '**/dist',
+    '**/dist-lambda',
+    '**/cdk.out',
+    '**/coverage',
+    '**/playwright-report',
+    '**/test-results',
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['apps/api/**/*.ts', '**/*.{js,cjs,mjs}'],
+    files: [
+      'apps/api/**/*.ts',
+      'infra/**/*.ts',
+      'apps/web/playwright.config.ts',
+      'apps/web/e2e/**/*.ts',
+      '**/*.{js,cjs,mjs}',
+    ],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['**/*.spec.ts', '**/*.test.{ts,tsx}'],
+    files: ['**/*.spec.ts', '**/*.test.{ts,tsx}', 'apps/api/test/**/*.ts'],
     languageOptions: { globals: globals.jest },
   },
   {

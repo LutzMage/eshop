@@ -1,8 +1,11 @@
 # dependencies and build output
 node_modules/
 dist/
+dist-lambda/
 build/
 coverage/
+playwright-report/
+test-results/
 cdk.out/
 *.tsbuildinfo
 *.log
@@ -24,3 +27,6 @@ cdk.out/
 Thumbs.db
 .vscode/
 .idea/
+
+# DynamoDB Local for development (downloaded from AWS)
+/.dynamodb-local/

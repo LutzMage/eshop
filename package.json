@@ -2,7 +2,8 @@
   "name": "eshop",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "infra"
   ],
   "engines": {
     "node": ">=24"
@@ -12,7 +13,8 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "npm test --workspaces",
-    "build": "npm run build --workspaces"
+    "build": "npm run build --workspaces",
+    "dynamodb:local": "cd .dynamodb-local && java -Djava.library.path=./DynamoDBLocal_lib -jar DynamoDBLocal.jar -inMemory -sharedDb -port 8000"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

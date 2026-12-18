@@ -8,6 +8,7 @@ import { AppModule } from '../app.module.js';
 import { configureApp } from '../configure-app.js';
 import { DELIVERY_REPOSITORY, type DeliveryRepository } from './application/delivery-repository.js';
 import { DeliveryError } from './domain/delivery-error.js';
+import type { InMemoryDeliveryRepository } from './infrastructure/in-memory-delivery-repository.js';
 
 async function createApp(repository?: DeliveryRepository): Promise<INestApplication> {
   let builder = Test.createTestingModule({ imports: [AppModule.register(TEST_CONFIG)] });
@@ -26,7 +27,7 @@ describe('GET /api/v1/deliveries/:id', () => {
 
   beforeAll(async () => {
     app = await createApp();
-    await app.get<DeliveryRepository>(DELIVERY_REPOSITORY).save(delivery);
+    app.get<InMemoryDeliveryRepository>(DELIVERY_REPOSITORY).add(delivery);
   });
   afterAll(() => app.close());
 
@@ -60,7 +61,7 @@ describe('GET /api/v1/deliveries/:id with the repository down', () => {
 
   beforeAll(async () => {
     const failure = DeliveryError.unavailable(new Error('table unreachable'));
-    app = await createApp({ findById: () => errAsync(failure), save: () => errAsync(failure) });
+    app = await createApp({ findById: () => errAsync(failure) });
   });
   afterAll(() => app.close());
 

@@ -4,6 +4,10 @@ import { imagetools } from 'vite-imagetools';
 
 export default defineConfig({
   plugins: [react(), imagetools()],
+  build: {
+    // The CSP's font-src is 'self' only, so a small font must stay a file, never a data: URL.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   server: {
     // Same origin as production: the browser never calls the API cross-origin.
     proxy: { '/api': 'http://localhost:3000' },

@@ -240,6 +240,8 @@
   border-radius: 6px;
   background: var(--linen);
   color: var(--thread);
+  /* Drawn over the real checkbox: clicks go through to it. */
+  pointer-events: none;
 }
 
 .box svg {

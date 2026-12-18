@@ -36,10 +36,10 @@ const order: PlaceOrder = {
 
 /** The provider answers a charge with this status, and later reads with `readStatus`. */
 function setup(chargeStatus: ProviderTransactionStatus = 'PENDING') {
-  const transactions = new InMemoryTransactionRepository();
   const products = new InMemoryProductRepository(PRODUCT_SEED);
-  const customers = new InMemoryCustomerRepository();
   const deliveries = new InMemoryDeliveryRepository();
+  const transactions = new InMemoryTransactionRepository(products, deliveries);
+  const customers = new InMemoryCustomerRepository();
   let readStatus: ProviderTransactionStatus | undefined = 'PENDING';
   const provider = {
     getCheckout: jest.fn<PaymentsProvider['getCheckout']>(),
@@ -56,7 +56,7 @@ function setup(chargeStatus: ProviderTransactionStatus = 'PENDING') {
       ),
     ),
   };
-  const settle = new SettleTransaction(transactions, products, deliveries);
+  const settle = new SettleTransaction(transactions);
   const create = new CreateTransaction(
     transactions,
     products,
@@ -65,7 +65,7 @@ function setup(chargeStatus: ProviderTransactionStatus = 'PENDING') {
     TEST_CONFIG,
     settle,
   );
-  void customers.save(ana);
+  void customers.upsert(ana);
   return {
     transactions,
     products,
@@ -190,10 +190,10 @@ describe('CreateTransaction', () => {
     expect(provider.charge).not.toHaveBeenCalled();
   });
 
-  it('releases the stock and charges nothing when saving fails', async () => {
+  it('charges nothing when placing the order fails', async () => {
     const { create, provider, transactions, stock } = setup();
     const failure = TransactionError.unavailable(new Error('table unreachable'));
-    jest.spyOn(transactions, 'save').mockReturnValue(errAsync(failure));
+    jest.spyOn(transactions, 'placeOrder').mockReturnValue(errAsync(failure));
 
     expect(await create.execute(order)).toEqual(err(failure));
     expect(provider.charge).not.toHaveBeenCalled();

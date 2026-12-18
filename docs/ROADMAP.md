@@ -43,14 +43,16 @@ Goal: deployed, secure, documented.
 
 - DynamoDB adapters, passing the same port tests as the in-memory ones; seed.
 - CI: a job runs the DynamoDB adapter tests against DynamoDB Local as a service container, so the conditional writes (stock, transaction status) are proven before deploy. No Docker needed locally.
-- CDK: tables, Lambda + HTTP API (throttling), S3 + CloudFront (OAC, security headers, SPA fallback), SSM secrets.
+- CDK: tables, Lambda + HTTP API (throttling), S3 + CloudFront (OAC, security headers), SSM secrets.
 - CD: on every merge to `main`, GitHub Actions runs `cdk deploy` with an IAM role it assumes through GitHub OIDC. No AWS keys are stored in GitHub; provider keys stay in SSM.
 - Responsive and cross-browser pass (Chrome, Safari / WebKit, Firefox; iPhone SE up to desktop), Mozilla Observatory scan.
 - README: setup, architecture, data model, API docs link, coverage results, deployed URLs.
 
 Done when: a merge to `main` deploys by itself, the public URLs work end to end over HTTPS, and the README is complete.
 
-Needs: an AWS account and a configured AWS CLI (the user is creating the account), plus one manual first deploy of the stack that creates the GitHub deploy role.
+Needs: an AWS account and a configured AWS CLI, plus one manual first deploy of the stack that creates the GitHub deploy role.
+
+As built ([spec 004](specs/004/SPEC.md)): live at https://dzq2z0zm9wys1.cloudfront.net, in `us-east-1`. No SPA fallback (the app has no router, and an error page would hide the API's `404`s). Every deploy resets the stock to the seed. The cross-browser pass is automated: Playwright smoke tests run in Chromium, WebKit and Firefox after each deploy. Throttling is 10 requests/s with bursts of 10, matching the account's Lambda concurrency.
 
 ## Rubric coverage
 

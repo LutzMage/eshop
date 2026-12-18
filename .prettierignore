@@ -1,6 +1,10 @@
 node_modules
 dist
+dist-lambda
+cdk.out
 coverage
+playwright-report
+test-results
 package-lock.json
 docs
 .claude
