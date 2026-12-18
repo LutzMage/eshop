@@ -59,16 +59,16 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 5: First deploy
 
-- [ ] User bootstraps CDK in `us-east-1`
-- [ ] User puts both SSM SecureStrings
-- [ ] User deploys `YunoGithubDeploy` and sets the three GitHub variables
-- [ ] User deploys `YunoShop`; the shop URL loads over HTTPS
-- [ ] Agent checks AC-02 to AC-04 on the live URL
-- [ ] Agent checks AC-05 headers and AC-06 throttling
-- [ ] Agent checks AC-07 concurrency against the live API
-- [ ] AC-08: a redeploy puts the stock back
-- [ ] AC-09: secrets absent from the template, the Lambda's env and live responses
-- [ ] User commits: `fix: adjust the stack after the first deploy` (if anything changed)
+- [x] User bootstraps CDK in `us-east-1`
+- [x] User puts both SSM SecureStrings (the Lambda starts, and its config requires both)
+- [x] User deploys `YunoGithubDeploy` and sets the three GitHub variables
+- [x] User deploys `YunoShop`; the shop URL loads over HTTPS
+- [x] Agent checks AC-02 to AC-04 on the live URL (AC-02, the card purchases, done by the user: agents don't type card numbers outside local hosts)
+- [x] Agent checks AC-05 headers and AC-06 throttling (Observatory A+, 115; 60 at once: 27–32 `200`, 28–33 `429`, no `5xx`)
+- [x] Agent checks AC-07 concurrency against the live API (last unit: 201 and 409; one key: 201 and 200, one transaction, one charge at the provider)
+- [x] AC-08: a redeploy puts the stock back (Jimin BTS 2 → 3 after a redeploy)
+- [x] AC-09: secrets absent from the template, the Lambda's env and live responses (also the served JS and the CloudWatch logs)
+- [x] User commits: `fix: adjust the stack after the first deploy` (if anything changed)
 
 ## Phase 6: CD and smoke tests
 

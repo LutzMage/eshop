@@ -63,7 +63,7 @@ A new `infra` workspace with two stacks:
 - **`YunoShop`**, deployed by CD:
   - The four tables, and the seed: an `AwsCustomResource` that runs `BatchWriteItem` with the six products on every deploy (its input includes the deploy time), so **every deploy resets stock to the seed**.
   - The Lambda, its log group (two weeks), and read access to the tables and the two SSM parameters.
-  - The HTTP API with default-route throttling (20 requests/s, burst 40); above it, `429`.
+  - The HTTP API with default-route throttling (10 requests/s, burst 10, the account's Lambda concurrency); above it, `429`.
   - The S3 bucket (private, encrypted, Block Public Access, OAC only) with the web build deployed by `BucketDeployment`, which also invalidates CloudFront's cache so a deploy shows at once.
   - CloudFront: HTTP redirected to HTTPS, HTTP/2 and 3, compression. Default behavior: S3, cached, with the response-headers policy below. `/api/*`: the HTTP API, no cache, all methods, every viewer header except `Host` (so `Idempotency-Key` arrives).
   - Outputs: the shop URL and the API docs URL.

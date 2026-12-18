@@ -105,7 +105,8 @@ As built:
 - The handler uses serverless-express's named `configure` export: the package is CommonJS, so its default import isn't callable from ESM. Its types still ask for a callback, but the handler it returns is `async (event, context)`, so it's cast once.
 - A failed cold start isn't cached: the next call builds the app again.
 - External besides `@aws-sdk/*`: `@nestjs/microservices` (and its subpaths), `@nestjs/websockets/*` and `@fastify/static`, the only ones esbuild reported. `keepNames` keeps class names through minification, since Nest's logger and Swagger's schemas read them.
-- A banner defines `require`, `__filename` and `__dirname` for the bundled CommonJS packages. Swagger UI's files are copied without their source maps (the folder goes from 20 MB to 15 MB with our own map).
+- A banner defines `require`, `__filename` and `__dirname` for the bundled CommonJS packages.
+- `@nestjs/swagger` finds Swagger UI with a `require()` it makes at runtime, which esbuild can't follow, so `swagger-ui-dist` ships as a real package in `dist-lambda/node_modules/` (without its source maps). The first deploy found this: the Phase 3 check ran inside the repo, where `node_modules` hid the missing package. A faithful local check copies `dist-lambda` to an empty folder whose parent holds only the AWS SDK, as on Lambda.
 - `dist-lambda/` is ignored by git, ESLint and Prettier.
 
 ## Phase 4: Infrastructure
@@ -155,6 +156,11 @@ Goal: the shop live on its CloudFront URL, deployed by hand once.
 3. Anything found is fixed here, redeployed by the user, and noted in the plan.
 
 Done when: AC-02 to AC-09 pass on the live URL.
+
+As found on the first deploy:
+- The Lambda crashed on start: `@nestjs/swagger` loads Swagger UI with a runtime `require()` esbuild can't follow. `swagger-ui-dist` now ships in `dist-lambda/node_modules/` (see Phase 3).
+- Vite inlined one small font subset as a `data:` URL, which the CSP's `font-src 'self'` blocks. The web build never inlines fonts now.
+- New accounts allow 10 concurrent Lambda executions, below the stage's burst of 40, so a burst got `503`s from Lambda; and at 20 requests/s with bursts of 40, 60 requests from `curl` never got a `429`. The stage now throttles at 10 requests/s with bursts of 10, so the excess gets a clean `429`. Raising the account's concurrency quota later doesn't require changing it.
 Commit: `fix: adjust the stack after the first deploy` (only if anything changed)
 
 ## Phase 6: CD and smoke tests
