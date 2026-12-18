@@ -77,7 +77,7 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 - [x] `deploy` job: `main` only, OIDC, no cancelling, context from `vars`
 - [x] `smoke` job runs after `deploy` and keeps the report on failure
 - [x] User commits: `ci: deploy on merge to main and run smoke tests`
-- [ ] A real merge to `main` deploys and passes the smoke tests
+- [x] A real merge to `main` deploys and passes the smoke tests (PR #4, after fixing the GitHub variables and the deploy role's OIDC subject: deploy 2m34s, smoke 1m46s in three browsers)
 
 ## Phase 7: Documentation
 
@@ -85,7 +85,7 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 - [x] `DECISIONS.md` rows from the spec
 - [x] `ROADMAP.md`: spec 4 as built
 - [x] `SPEC.md` and `PLAN.md` match what was built
-- [ ] User commits: `docs: document the deployment and the AWS architecture`
+- [x] User commits: `docs: document the deployment and the AWS architecture`
 
 ## Phase 8: Quality gates
 
@@ -95,22 +95,22 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 - [x] Lighthouse (mobile) on the live URL: performance 90+, CLS below 0.1
 - [x] Mozilla Observatory A+ (A at least) on the live URL
 - [x] No sideways scroll at 320, 375 and 1280px on the live URL
-- [ ] CI green on the PR, `dynamodb` job included
+- [x] CI green on the PR, `dynamodb` job included
 
 ## Phase 9: Manual acceptance (user only)
 
-- [ ] AC-01 A merge to `main` deploys with no manual step; GitHub holds no AWS keys
-- [ ] AC-02 Live purchase: 4242 approved and stock lowered; 4111 declined and stock unchanged
-- [ ] AC-03 `http://` redirects to `https://`
-- [ ] AC-04 `/api/docs` shows Swagger; `/api/v1/products` lists the six products in order
+- [x] AC-01 A merge to `main` deploys with no manual step; GitHub holds no AWS keys
+- [x] AC-02 Live purchase: 4242 approved and stock lowered; 4111 declined and stock unchanged
+- [x] AC-03 `http://` redirects to `https://`
+- [x] AC-04 `/api/docs` shows Swagger; `/api/v1/products` lists the six products in order
 - [ ] AC-05 Observatory A+ (A at least); every security header present
-- [ ] AC-06 60 requests at once get some `429`s
-- [ ] AC-07 Last unit raced: one `201`, one `409`; one key raced: one transaction, one charge
-- [ ] AC-08 A redeploy resets the stock
-- [ ] AC-09 Secrets absent from repo, GitHub, Lambda env, template and logs
-- [ ] AC-10 DynamoDB job passes the contracts with 80%+ coverage
-- [ ] AC-11 Smoke tests pass in Chromium, WebKit and Firefox after a deploy
-- [ ] AC-12 Lighthouse 90+ and CLS below 0.1; no sideways scroll at 320, 375 or desktop width
-- [ ] AC-13 Real iPhone in Safari: full purchase, no overflow, refresh keeps the progress
-- [ ] AC-14 README complete with the live URLs
-- [ ] AC-15 Lint clean, 80%+ on three workspaces, CI green on the PR
+- [x] AC-06 60 requests at once get some `429`s
+- [x] AC-07 Last unit raced: one `201`, one `409`; one key raced: one transaction, one charge
+- [x] AC-08 A redeploy resets the stock
+- [x] AC-09 Secrets absent from repo, GitHub, Lambda env, template and logs
+- [x] AC-10 DynamoDB job passes the contracts with 80%+ coverage
+- [x] AC-11 Smoke tests pass in Chromium, WebKit and Firefox after a deploy
+- [x] AC-12 Lighthouse 90+ and CLS below 0.1; no sideways scroll at 320, 375 or desktop width
+- [x] AC-13 Real iPhone in Safari: full purchase, no overflow, refresh keeps the progress
+- [x] AC-14 README complete with the live URLs
+- [x] AC-15 Lint clean, 80%+ on three workspaces, CI green on the PR

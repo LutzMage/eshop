@@ -8,7 +8,11 @@ import { ShopStack } from '../lib/shop-stack.ts';
 const app = new App();
 const env = { region: 'us-east-1' };
 
-new GithubDeployStack(app, 'YunoGithubDeploy', { env, repository: 'LutzMage/eshop' });
+// The repo uses GitHub's immutable OIDC subjects: owner and name carry their numeric ids.
+new GithubDeployStack(app, 'YunoGithubDeploy', {
+  env,
+  repository: 'LutzMage@25846295/eshop@1499408045',
+});
 
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 new ShopStack(app, 'YunoShop', {

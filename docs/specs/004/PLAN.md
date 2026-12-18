@@ -180,6 +180,7 @@ Done when: AC-01 and AC-11 pass on a real merge.
 As built:
 - `deploy` has no `environment`: with one, the OIDC token's subject becomes `repo:…:environment:production`, which the deploy role (trusting only `ref:refs/heads/main`) refuses.
 - The workflow's `cancel-in-progress` is now off on `main`, so a new push can't cancel a run mid-deploy; other branches still cancel.
+- The first run on `main` found that this repository uses GitHub's immutable OIDC subjects: the token's `sub` is `repo:LutzMage@25846295/eshop@1499408045:ref:refs/heads/main`, so the role (trusting `repo:LutzMage/eshop:…`) refused it. `YunoGithubDeploy` now trusts the immutable form, redeployed by hand.
 - Tests are `e2e/*.e2e.ts`, so ESLint's Jest globals for `*.spec.ts` don't apply. No retries: a retried purchase would charge again.
 - Agents run them only against `localhost`; the live run is the user's and CI's, since it types card numbers into a public site.
 - The first local run found that the summary's stitched consent box sat on top of the real checkbox and took its clicks (people never noticed: it's inside the label). It now has `pointer-events: none`. Against `localhost` with the sandbox: 10 passed, 2 skipped (the approved flow outside Chromium).
