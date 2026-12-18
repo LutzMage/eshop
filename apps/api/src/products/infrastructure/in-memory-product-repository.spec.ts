@@ -10,7 +10,7 @@ productRepositoryContract(
 describe('InMemoryProductRepository', () => {
   it('never changes the seed it started from', async () => {
     const lowStock = PRODUCT_SEED.find((p) => p.stock === 2)!;
-    await new InMemoryProductRepository(PRODUCT_SEED).reserve(lowStock.id, 2);
+    new InMemoryProductRepository(PRODUCT_SEED).adjustStock(lowStock.id, -2);
 
     expect(lowStock.stock).toBe(2);
     const fresh = await new InMemoryProductRepository(PRODUCT_SEED).findById(lowStock.id);

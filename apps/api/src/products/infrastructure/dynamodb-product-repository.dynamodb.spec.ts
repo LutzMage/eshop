@@ -18,5 +18,4 @@ it('reports DynamoDB failures as repository_failure', async () => {
   const failure = err(ProductError.repositoryFailure(expect.anything()));
   expect(await missing.findAll()).toEqual(failure);
   expect(await missing.findById(PRODUCT_SEED[0].id)).toEqual(failure);
-  expect(await missing.reserve(PRODUCT_SEED[0].id, 1)).toEqual(failure);
 });

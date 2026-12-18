@@ -7,6 +7,7 @@ import { configureApp } from '../configure-app.js';
 import { TEST_CONFIG } from '../../test/test-config.js';
 import { PRODUCT_REPOSITORY, type ProductRepository } from './application/product-repository.js';
 import { ProductError } from './domain/product-error.js';
+import type { InMemoryProductRepository } from './infrastructure/in-memory-product-repository.js';
 import { PRODUCT_SEED } from './infrastructure/seed/products.js';
 
 async function createApp(repository?: ProductRepository): Promise<INestApplication> {
@@ -123,7 +124,7 @@ describe('Products API', () => {
 describe('Products API stock across app instances', () => {
   it('shows reserved stock, and every new app starts from the seed', async () => {
     const first = await createApp();
-    await first.get<ProductRepository>(PRODUCT_REPOSITORY).reserve(lowStock.id, 1);
+    first.get<InMemoryProductRepository>(PRODUCT_REPOSITORY).adjustStock(lowStock.id, -1);
     const reserved = await request(first.getHttpServer()).get(
       `/api/v1/products/${lowStock.id}/stock`,
     );
@@ -148,8 +149,6 @@ describe('Products API with a failing repository', () => {
     app = await createApp({
       findAll: () => errAsync(failure),
       findById: () => errAsync(failure),
-      reserve: () => errAsync(failure),
-      release: () => errAsync(failure),
     });
   });
   afterAll(() => app.close());

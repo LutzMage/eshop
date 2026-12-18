@@ -1,4 +1,4 @@
-import { type DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { type DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { ResultAsync } from 'neverthrow';
 import type { DeliveryRepository } from '../application/delivery-repository.js';
 import type { Delivery } from '../domain/delivery.js';
@@ -17,12 +17,5 @@ export class DynamoDbDeliveryRepository implements DeliveryRepository {
       ),
       DeliveryError.unavailable,
     ).map(({ Item }) => Item as Delivery | undefined);
-  }
-
-  save(delivery: Delivery): ResultAsync<void, DeliveryError> {
-    return ResultAsync.fromPromise(
-      this.client.send(new PutCommand({ TableName: this.table, Item: delivery })),
-      DeliveryError.unavailable,
-    ).map(() => undefined);
   }
 }

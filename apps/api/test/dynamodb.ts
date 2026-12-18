@@ -59,6 +59,16 @@ export async function seedProducts(table: string, products: readonly Product[]):
   );
 }
 
+/** Writes items as they are, for tables whose items need no extra attributes. */
+export async function putItems(table: string, items: readonly object[]): Promise<void> {
+  if (items.length === 0) return;
+  await client.send(
+    new BatchWriteCommand({
+      RequestItems: { [table]: items.map((item) => ({ PutRequest: { Item: { ...item } } })) },
+    }),
+  );
+}
+
 export async function deleteTables(): Promise<void> {
   await Promise.all(
     created.splice(0).map((name) => admin.send(new DeleteTableCommand({ TableName: name }))),

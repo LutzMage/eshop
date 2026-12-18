@@ -82,6 +82,13 @@ Goal: an order and its settlement each happen in one write, in memory and on Dyn
 Done when: the contracts pass on both adapters locally, a purchase through `npm run dev` still works against the sandbox, and API coverage stays at 80% or more.
 Commit: `feat(api): place and settle orders in one atomic write`
 
+As built:
+- `setProviderTransactionId` only requires the transaction to exist (`attribute_exists(pk)`), not `PENDING`: as in spec 003, a settle that lands first keeps its status and the provider id is still recorded.
+- DynamoDB cancels a transaction that collides with another on the same item even when both could succeed in turn, so both adapters retry `TransactionConflict` up to five times (`retryOnConflict` in `shared/dynamodb-client.ts`); the conditions, not the timing, decide.
+- The in-memory product and delivery repositories keep two methods outside their ports, `adjustStock` and `add`, which only the in-memory transaction repository and tests call.
+- The sandbox purchase ran on the built API against DynamoDB Local, the path AWS uses; the in-memory path is covered by the unit and HTTP tests.
+- A delivery's `createdAt` is the moment settling starts, not the transaction's new `updatedAt`; they differ by milliseconds.
+
 ## Phase 3: Lambda entry point
 
 Goal: the API runs as a Lambda function with its secrets from SSM.

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { err, errAsync, ok, okAsync, ResultAsync } from 'neverthrow';
+import { err, errAsync, ok, okAsync, type ResultAsync } from 'neverthrow';
 import {
   PAYMENTS_PROVIDER,
   type PaymentsProvider,
@@ -70,29 +70,12 @@ export class CreateTransaction {
   execute(order: PlaceOrder): ResultAsync<PlacedOrder, OrderError> {
     return this.transactions
       .findByIdempotencyKey(order.idempotencyKey)
-      .andThen((existing): ResultAsync<PlacedOrder, OrderError> => {
-        if (!existing)
-          return this.place(order).map((transaction) => ({ transaction, created: true }));
-        const { address, addressNotes = '', city, department } = order.shippingAddress;
-        const shipTo = existing.shippingAddress;
-        const same =
-          existing.productId === order.productId &&
-          existing.quantity === order.quantity &&
-          existing.customerId === order.customerId &&
-          shipTo.address === address &&
-          shipTo.addressNotes === addressNotes &&
-          shipTo.city === city &&
-          shipTo.department === department;
-        return same
-          ? okAsync({ transaction: existing, created: false })
-          : errAsync(TransactionError.idempotencyConflict());
-      });
+      .andThen((existing) => (existing ? alreadyPlaced(existing, order) : this.place(order)));
   }
 
-  // shortcut: two requests with one new key at the same instant can both place the order; the
-  // web app sends one per Pay, and spec 004's conditional put on the key closes the gap.
-  // product → customer → reserve → save PENDING → charge.
-  private place(order: PlaceOrder): ResultAsync<Transaction, OrderError> {
+  // product → customer → claim the key, take the stock and save PENDING in one write → charge.
+  // The key is checked again inside that write, so a simultaneous request with it can't place twice.
+  private place(order: PlaceOrder): ResultAsync<PlacedOrder, OrderError> {
     return this.products
       .findById(order.productId)
       .andThen((product) =>
@@ -108,14 +91,20 @@ export class CreateTransaction {
           ),
       )
       .andThen(({ product, customer }) =>
-        this.products
-          .reserve(product.id, order.quantity)
-          .andThen(() => this.saveNew(order, product))
-          .andThen((transaction) => this.charge(transaction, customer, order)),
+        this.transactions
+          .placeOrder(this.newTransaction(order, product))
+          .andThen(({ transaction, placed }) =>
+            placed
+              ? this.charge(transaction, customer, order).map((charged) => ({
+                  transaction: charged,
+                  created: true,
+                }))
+              : alreadyPlaced(transaction, order),
+          ),
       );
   }
 
-  private saveNew(order: PlaceOrder, product: Product): ResultAsync<Transaction, OrderError> {
+  private newTransaction(order: PlaceOrder, product: Product): Transaction {
     const now = new Date().toISOString();
     const transaction: Transaction = {
       id: randomUUID(),
@@ -136,19 +125,7 @@ export class CreateTransaction {
         addressNotes: order.shippingAddress.addressNotes ?? '',
       },
     };
-    return this.transactions
-      .save(transaction)
-      .map(() => transaction)
-      .orElse(
-        (error) =>
-          // Nothing was saved, so nothing would ever release these units: release them now.
-          new ResultAsync(
-            this.products.release(product.id, order.quantity).match(
-              () => err<Transaction, OrderError>(error),
-              () => err<Transaction, OrderError>(error),
-            ),
-          ),
-      );
+    return transaction;
   }
 
   // A refusal means no charge exists; anything unclear means one may, so it stays PENDING and
@@ -190,4 +167,24 @@ export class CreateTransaction {
         }
       });
   }
+}
+
+/** The key's earlier order: returned again if it's the same order, a conflict otherwise. */
+function alreadyPlaced(
+  existing: Transaction,
+  order: PlaceOrder,
+): ResultAsync<PlacedOrder, OrderError> {
+  const { address, addressNotes = '', city, department } = order.shippingAddress;
+  const shipTo = existing.shippingAddress;
+  const same =
+    existing.productId === order.productId &&
+    existing.quantity === order.quantity &&
+    existing.customerId === order.customerId &&
+    shipTo.address === address &&
+    shipTo.addressNotes === addressNotes &&
+    shipTo.city === city &&
+    shipTo.department === department;
+  return same
+    ? okAsync({ transaction: existing, created: false })
+    : errAsync(TransactionError.idempotencyConflict());
 }
