@@ -39,12 +39,12 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 3: Lambda entry point
 
-- [ ] `load-secrets.ts` reads both parameters in one call; errors name the parameter, never a value; unit-tested
-- [ ] `lambda.ts` builds the app once per cold start with `@codegenie/serverless-express`
-- [ ] `npm run bundle -w apps/api` produces `dist-lambda/index.mjs` with Swagger UI's files
-- [ ] Scratch check: the bundle answers products, docs and a keyless `POST /transactions` like the dev server
-- [ ] API coverage at 80% or more
-- [ ] User commits: `feat(api): run on Lambda with secrets from SSM`
+- [x] `load-secrets.ts` reads both parameters in one call; errors name the parameter, never a value; unit-tested
+- [x] `lambda.ts` builds the app once per cold start with `@codegenie/serverless-express`
+- [x] `npm run bundle -w apps/api` produces `dist-lambda/index.mjs` with Swagger UI's files
+- [x] Scratch check: the bundle answers products, docs and a keyless `POST /transactions` like the dev server (200, 200 with its CSS, 400; unknown path 404)
+- [x] API coverage at 80% or more (168 unit tests at 99.79%)
+- [x] User commits: `feat(api): run on Lambda with secrets from SSM`
 
 ## Phase 4: Infrastructure
 

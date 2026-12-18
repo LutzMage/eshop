@@ -101,6 +101,13 @@ Goal: the API runs as a Lambda function with its secrets from SSM.
 Done when: the bundle answers those three events correctly, and API coverage stays at 80% or more.
 Commit: `feat(api): run on Lambda with secrets from SSM`
 
+As built:
+- The handler uses serverless-express's named `configure` export: the package is CommonJS, so its default import isn't callable from ESM. Its types still ask for a callback, but the handler it returns is `async (event, context)`, so it's cast once.
+- A failed cold start isn't cached: the next call builds the app again.
+- External besides `@aws-sdk/*`: `@nestjs/microservices` (and its subpaths), `@nestjs/websockets/*` and `@fastify/static`, the only ones esbuild reported. `keepNames` keeps class names through minification, since Nest's logger and Swagger's schemas read them.
+- A banner defines `require`, `__filename` and `__dirname` for the bundled CommonJS packages. Swagger UI's files are copied without their source maps (the folder goes from 20 MB to 15 MB with our own map).
+- `dist-lambda/` is ignored by git, ESLint and Prettier.
+
 ## Phase 4: Infrastructure
 
 Goal: both stacks described and tested, without deploying anything.
