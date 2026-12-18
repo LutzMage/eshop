@@ -8,7 +8,10 @@ import {
 import type { Construct } from 'constructs';
 
 export interface GithubDeployStackProps extends StackProps {
-  /** `owner/name` of the GitHub repository whose main branch may deploy. */
+  /**
+   * The repository as its OIDC subject names it: `owner/name`, or `owner@<id>/name@<id>` when the
+   * repository uses immutable subjects (`GET /repos/{owner}/{repo}/actions/oidc/customization/sub`).
+   */
   readonly repository: string;
 }
 

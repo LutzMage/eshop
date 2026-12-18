@@ -5,7 +5,7 @@ import { Match, Template } from 'aws-cdk-lib/assertions';
 import { GithubDeployStack } from '../lib/github-deploy-stack.ts';
 
 const template = Template.fromStack(
-  new GithubDeployStack(new App(), 'Deploy', { repository: 'owner/repo' }),
+  new GithubDeployStack(new App(), 'Deploy', { repository: 'owner@1/repo@2' }),
 );
 
 describe('GithubDeployStack', () => {
@@ -25,7 +25,8 @@ describe('GithubDeployStack', () => {
             Condition: {
               StringEquals: {
                 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-                'token.actions.githubusercontent.com:sub': 'repo:owner/repo:ref:refs/heads/main',
+                'token.actions.githubusercontent.com:sub':
+                  'repo:owner@1/repo@2:ref:refs/heads/main',
               },
             },
           }),
