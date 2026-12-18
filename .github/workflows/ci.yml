@@ -47,6 +47,14 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Bundle the API for Lambda
+        run: npm run bundle -w apps/api
+
+      # Dummy context: this only proves the stacks synthesize; deploys pass the real values.
+      - name: Synthesize the stacks
+        working-directory: infra
+        run: npx cdk synth --quiet -c paymentsProviderApiUrl=https://provider.example.test/v1 -c paymentsProviderPublicKey=pub_test_dummy
+
   dynamodb:
     name: DynamoDB adapter tests
     runs-on: ubuntu-latest

@@ -127,6 +127,16 @@ Goal: both stacks described and tested, without deploying anything.
 Done when: `cdk synth` succeeds, the infra tests pass at 80% or more, and lint is clean.
 Commit: `feat(infra): describe the shop and deploy role with CDK`
 
+As built:
+- The infra tests run on Node's built-in test runner, not Jest: Node strips the types of the same `.ts` files `cdk` runs, so there's no transform or config; `--test-coverage-*` enforces 80% on `lib/`.
+- The table keys moved to `apps/api/src/shared/dynamodb-tables.ts`, and the stack itself uses them, so there's one source; the DynamoDB test harness imports them from there.
+- `bin/app.ts` imports the seed straight from `apps/api/src/products/infrastructure/seed/products.ts` (type stripping), so the seed doesn't need the API's build; the Lambda bundle and the web build still do.
+- `infra`'s `build` script is `tsc --noEmit`, so the root `npm run build` type-checks it.
+- CDK synthesizes the whole app, so even `cdk deploy YunoGithubDeploy` needs the two context values and both build folders.
+- The Lambda's env also sets `NO_COLOR=1`, so Nest's logs reach CloudWatch without terminal colors, and `NODE_OPTIONS=--enable-source-maps`.
+- The bucket empties itself on `cdk destroy` (`autoDeleteObjects`), so destroying the stack leaves nothing behind.
+- `cdk synth` warns that 87 feature flags aren't configured; the stacks set what they need explicitly.
+
 ## Phase 5: First deploy
 
 Goal: the shop live on its CloudFront URL, deployed by hand once.

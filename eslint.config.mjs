@@ -7,11 +7,11 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/dist-lambda', '**/coverage']),
+  globalIgnores(['**/dist', '**/dist-lambda', '**/cdk.out', '**/coverage']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['apps/api/**/*.ts', '**/*.{js,cjs,mjs}'],
+    files: ['apps/api/**/*.ts', 'infra/**/*.ts', '**/*.{js,cjs,mjs}'],
     languageOptions: { globals: globals.node },
   },
   {

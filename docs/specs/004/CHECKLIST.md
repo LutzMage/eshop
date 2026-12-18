@@ -10,7 +10,7 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 - [x] User creates `feature/004-ship-it` from `main` (spec 003 merged) and commits the spec, plan and checklist
 - [x] Java runtime and DynamoDB Local in the gitignored `.dynamodb-local/`, after the user approves; `npm run dynamodb:local` starts it
-- [ ] User: AWS account with root MFA, an admin user or Identity Center profile, AWS CLI v2 signed in (needed from Phase 5)
+- [x] User: AWS account with root MFA, an admin user or Identity Center profile, AWS CLI v2 signed in (needed from Phase 5)
 
 ## Phase 1: DynamoDB groundwork
 
@@ -48,14 +48,14 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 4: Infrastructure
 
-- [ ] `infra` workspace in root `npm test` and `npm run lint`
-- [ ] `YunoGithubDeploy`: OIDC provider and a role trusted only for `main` of this repo
-- [ ] `YunoShop`: tables and seed, Lambda and grants, throttled HTTP API, bucket with OAC, CloudFront with both behaviors and the headers policy
-- [ ] Synth fails clearly without the context values or the build folders
-- [ ] Template tests: trust condition, table keys, throttling, HTTPS redirect, OAC, headers, `/api/*` policy, env without secrets, six seeded products
-- [ ] `verify` runs `cdk synth` with dummy context
-- [ ] Infra coverage at 80% or more
-- [ ] User commits: `feat(infra): describe the shop and deploy role with CDK`
+- [x] `infra` workspace in root `npm test` and `npm run lint`
+- [x] `YunoGithubDeploy`: OIDC provider and a role trusted only for `main` of this repo
+- [x] `YunoShop`: tables and seed, Lambda and grants, throttled HTTP API, bucket with OAC, CloudFront with both behaviors and the headers policy
+- [x] Synth fails clearly without the context values or the build folders
+- [x] Template tests: trust condition, table keys, throttling, HTTPS redirect, OAC, headers, `/api/*` policy, env without secrets, six seeded products
+- [x] `verify` runs `cdk synth` with dummy context
+- [x] Infra coverage at 80% or more (17 tests at 100%)
+- [x] User commits: `feat(infra): describe the shop and deploy role with CDK`
 
 ## Phase 5: First deploy
 

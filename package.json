@@ -2,7 +2,8 @@
   "name": "eshop",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "infra"
   ],
   "engines": {
     "node": ">=24"

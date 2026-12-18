@@ -1,18 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { CreateTableCommand, DeleteTableCommand, DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
-import type { DynamoDbConfig } from '../src/config.js';
 import type { Product } from '../src/products/domain/product.js';
 import { toProductItem } from '../src/products/infrastructure/dynamodb-product-repository.js';
 import { documentClient } from '../src/shared/dynamodb-client.js';
-
-/** Each table's partition key. The CDK stack's tests check its tables use the same names. */
-export const TABLE_KEYS = {
-  products: 'id',
-  customers: 'pk',
-  transactions: 'pk',
-  deliveries: 'id',
-} as const satisfies Record<keyof DynamoDbConfig['tables'], string>;
+import { TABLE_KEYS } from '../src/shared/dynamodb-tables.js';
 
 const endpoint = process.env.DYNAMODB_ENDPOINT;
 if (!endpoint) {
