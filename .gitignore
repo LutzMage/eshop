@@ -4,6 +4,8 @@ dist/
 dist-lambda/
 build/
 coverage/
+playwright-report/
+test-results/
 cdk.out/
 *.tsbuildinfo
 *.log

@@ -176,6 +176,13 @@ Goal: merges deploy themselves, and three browsers prove it worked.
 4. **Check**: the user merges a small change to `main` (this branch's PR works); the run deploys and the smoke tests pass.
 
 Done when: AC-01 and AC-11 pass on a real merge.
+
+As built:
+- `deploy` has no `environment`: with one, the OIDC token's subject becomes `repo:…:environment:production`, which the deploy role (trusting only `ref:refs/heads/main`) refuses.
+- The workflow's `cancel-in-progress` is now off on `main`, so a new push can't cancel a run mid-deploy; other branches still cancel.
+- Tests are `e2e/*.e2e.ts`, so ESLint's Jest globals for `*.spec.ts` don't apply. No retries: a retried purchase would charge again.
+- Agents run them only against `localhost`; the live run is the user's and CI's, since it types card numbers into a public site.
+- The first local run found that the summary's stitched consent box sat on top of the real checkbox and took its clicks (people never noticed: it's inside the label). It now has `pointer-events: none`. Against `localhost` with the sandbox: 10 passed, 2 skipped (the approved flow outside Chromium).
 Commit: `ci: deploy on merge to main and run smoke tests`
 
 ## Phase 7: Documentation

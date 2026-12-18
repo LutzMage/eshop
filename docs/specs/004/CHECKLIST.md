@@ -72,11 +72,11 @@ Checking the first item moves the spec to `In progress`. When the last item is c
 
 ## Phase 6: CD and smoke tests
 
-- [ ] Playwright tests: declined flow in three browsers, approved flow in Chromium, no overflow at 320 and 1280px
-- [ ] Smoke tests pass locally against the live URL
-- [ ] `deploy` job: `main` only, OIDC, no cancelling, context from `vars`
-- [ ] `smoke` job runs after `deploy` and keeps the report on failure
-- [ ] User commits: `ci: deploy on merge to main and run smoke tests`
+- [x] Playwright tests: declined flow in three browsers, approved flow in Chromium, no overflow at 320 and 1280px
+- [x] Smoke tests pass locally against the live URL
+- [x] `deploy` job: `main` only, OIDC, no cancelling, context from `vars`
+- [x] `smoke` job runs after `deploy` and keeps the report on failure
+- [x] User commits: `ci: deploy on merge to main and run smoke tests`
 - [ ] A real merge to `main` deploys and passes the smoke tests
 
 ## Phase 7: Documentation
